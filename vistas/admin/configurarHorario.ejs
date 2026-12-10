@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configurar horarios - MesaLista</title>
+
+    <link rel="icon" href="/imagenes/logoMesaLista.svg"/>
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/generica.css">
+    <link rel="stylesheet" href="/tarjeta.css">
+    <link rel="stylesheet" href="/coloresAdmin.css">
+</head>
+
+<body class="paginaAdmin">
+
+    <header>
+        <nav>
+            <div class="marca">
+                <a href="/admin">
+                    <img src="/imagenes/logoMesaLista.svg" alt="Logo MesaLista">
+                </a>
+                <h1>MesaLista</h1>
+            </div>
+
+            <button id="botonMenu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+            <div class="botones">
+                <a href="/trabajador/miPerfil">
+                    <button type="button">Mi perfil</button>
+                </a>
+
+                <a href="/trabajador/cerrarLocal">
+                    <button type="button">Cerrar local</button>
+                </a>
+
+                <form action="/trabajador/cerrarSesion" method="POST">
+                    <button type="submit">Cerrar sesión</button>
+                </form>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="centro">
+            <div class="titulo">
+                <h2>Configuración de horarios</h2>
+                <p> Desde aquí puedes consultar los horarios habituales del restaurante y los días que están cerrados. </p>
+            </div>
+            <% if (mensaje) { %>
+                <p><%= mensaje %></p>
+            <% } %>
+            <% if (error) { %>
+                <p><%= error %></p>
+            <% } %>
+            <div class="tarjeta">
+                <h2>Franjas horarias</h2>
+                <p>Configura las horas de apertura y cierre para cada día de la semana.</p>
+                <form action="/admin/horarios/modificar" method="POST" id="formularioHorarios">
+                    <input type="hidden" name="franjas" id="franjas">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Día</th>
+                                <th>Hora de apertura</th>
+                                <th>Hora de cierre</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaFranjas">
+                            <% const diasSemana = {
+                                1: 'Lunes',
+                                2: 'Martes',
+                                3: 'Miércoles',
+                                4: 'Jueves',
+                                5: 'Viernes',
+                                6: 'Sábado',
+                                7: 'Domingo'
+                            }; %>
+                            <% franjas.forEach(franja => { %>
+                                <tr class="fila-franja">
+                                    <td>
+                                        <select class="dia-franja">
+                                            <% Object.entries(diasSemana).forEach(([numero, nombre]) => { %>
+                                                <option value="<%= numero %>" <%= Number(numero) === franja.weekday ? 'selected' : '' %>>
+                                                    <%= nombre %>
+                                                </option>
+                                            <% }) %>
+                                        </select>
+                                    </td>
+                                    <td> <input type="time" class="hora-apertura" value="<%= franja.open %>" required> </td>
+                                    <td> <input type="time" class="hora-cierre" value="<%= franja.close %>" required> </td>
+                                    <td> <button type="button" class="eliminar-franja">Eliminar</button> </td>
+                                </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                    <div class="botones">
+                        <button type="button" id="anadirFranja">Añadir franja</button>
+                        <button type="submit">Guardar horarios</button>
+                    </div>
+                </form>
+            </div>
+            <h5> </h5>
+            <div class="tarjeta">
+                <h2>Cerrar un día</h2>
+                <p>Selecciona la fecha en la que el restaurante permanecerá cerrado.</p>
+                <form action="/admin/horarios/cerrar" method="POST" class="datos">
+                    <label for="fecha">Fecha:</label>
+                    <input type="date" id="fecha" name="fecha" min="<%= new Date().toLocaleDateString('en-CA') %>" required>
+                    <div class="botones">
+                        <button type="submit">Cerrar día</button>
+                    </div>
+                </form>
+            </div>
+            <h5> </h5>
+            <div class="tarjeta">
+                <h2>Días cerrados</h2>
+                <% if (diasCerrados && diasCerrados.length > 0) { %>
+                    <p>Estos son los días en los que el restaurante permanecerá cerrado.</p>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% diasCerrados.forEach(dia => { %>
+                                <tr>
+                                    <td><%= dia %></td>
+                                    <td>
+                                        <form action="/admin/horarios/abrir" method="POST">
+                                            <input type="hidden" name="fecha" value="<%= dia %>">
+                                            <button type="submit">Volver a abrir</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                <% } else { %>
+                    <p>No hay días cerrados actualmente.</p>
+                <% } %>
+            </div>
+            <h5> </h5>
+            <div class="botones">
+                <a href="/admin">
+                    <button type="button">Volver al panel de administración</button>
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="contacto">
+            <h3>Contacto</h3>
+            <p>Correo electrónico: contacto@mesalista.es</p>
+            <p>Teléfono: +34 600 000 000</p>
+        </div>
+        <div>
+            <p>© 2026 MesaLista. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+    <script src="/src/cliente/index.js"></script>
+    <script>
+        const tablaFranjas = document.getElementById('tablaFranjas');
+        const diasSemana = [
+            { numero: 1, nombre: 'Lunes' },
+            { numero: 2, nombre: 'Martes' },
+            { numero: 3, nombre: 'Miércoles' },
+            { numero: 4, nombre: 'Jueves' },
+            { numero: 5, nombre: 'Viernes' },
+            { numero: 6, nombre: 'Sábado' },
+            { numero: 7, nombre: 'Domingo' }
+        ];
+        document.getElementById('anadirFranja').addEventListener('click', function() {
+            const fila = document.createElement('tr');
+            fila.classList.add('fila-franja');
+            const opcionesDias = diasSemana.map(dia =>
+                `<option value="${dia.numero}">${dia.nombre}</option>`
+            ).join('');
+            fila.innerHTML = `
+                <td>
+                    <select class="dia-franja">
+                        ${opcionesDias}
+                    </select>
+                </td>
+                <td>
+                    <input type="time" class="hora-apertura" value="13:00" required>
+                </td>
+                <td>
+                    <input type="time" class="hora-cierre" value="16:00" required>
+                </td>
+                <td>
+                    <button type="button" class="eliminar-franja">Eliminar</button>
+                </td>
+            `;
+            tablaFranjas.appendChild(fila);
+        });
+        tablaFranjas.addEventListener('click', function(event) {
+            if (event.target.classList.contains('eliminar-franja')) {
+                event.target.closest('tr').remove();
+            }
+        });
+        document.getElementById('formularioHorarios').addEventListener('submit', function(event) {
+            const filas = document.querySelectorAll('.fila-franja');
+            const franjas = [];
+            for (const fila of filas) {
+                const weekday = Number(fila.querySelector('.dia-franja').value);
+                const open = fila.querySelector('.hora-apertura').value;
+                const close = fila.querySelector('.hora-cierre').value;
+                if (!open || !close || (open >= close && close !== '00:00')) {
+                    event.preventDefault();
+                    alert('Comprueba las horas de apertura y cierre de todas las franjas.');
+                    return;
+                }
+                franjas.push({
+                    weekday: weekday,
+                    open: open,
+                    close: close
+                });
+            }
+            if (franjas.length === 0) {
+                event.preventDefault();
+                alert('Debes configurar al menos una franja horaria.');
+                return;
+            }
+            document.getElementById('franjas').value = JSON.stringify(franjas);
+        });
+    </script>
+
+</body>
+</html>

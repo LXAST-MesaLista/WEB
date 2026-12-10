@@ -1,0 +1,28 @@
+.reserva + .reserva{
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid #E3B9AB;
+}
+
+.reserva .info{
+    margin-bottom: 1rem;
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1.5rem;
+    flex-wrap: wrap;           /* si no caben, el QR baja solo (móvil) */
+}
+
+.reserva .infoTexto{
+    flex: 1;
+    min-width: 200px;
+}
+
+
+.reserva img{
+    display: block;
+    max-width: 100%;
+    width: 180px;
+    height: auto;
+}

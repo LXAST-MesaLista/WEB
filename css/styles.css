@@ -1,0 +1,231 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+body{
+    margin: 0;
+    background-color: #F5F0E8;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-family: 'Poppins', sans-serif;
+}
+
+main{
+    flex: 1;
+}
+
+header{
+    width: 100%;
+    padding: 1rem 5%;
+    box-sizing: border-box;
+    background-color: #CF594B;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    border-bottom: 1px solid #C45A50;
+}
+
+header nav{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+}
+
+header h1{
+    color:#F5F0E8;
+}
+
+#botonMenu{
+    display: none;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 5px;
+}
+
+#botonMenu span{
+    display: block;
+    width: 28px;
+    height: 3px;
+    background-color: #F5F0E8;
+    margin: 6px 0;
+    border-radius: 2px;
+}
+
+.marca{
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-shrink: 0;
+}
+
+.marca img{
+    width: 3rem;
+    height: 3rem;
+    object-fit: contain;
+}
+
+.marca h1{
+    margin: 0;
+    font-size: 1.5rem;
+}
+
+.botones{
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.botones button{
+    background-color: #B94B40;
+    padding: 0.65rem 1rem;
+    border-radius: 1rem;
+    border: 1px solid #A83F36;
+    cursor: pointer;
+    color:#F5F0E8;
+    font-family: inherit;
+    
+}
+
+
+.fotosMovimiento{
+    padding: 2rem;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    padding-bottom: 9rem;
+}
+
+
+.fotosMovimiento img{
+    width: 100%;
+    aspect-ratio: 8 / 10;
+    object-fit: cover;
+    border-radius: 20px;
+    transition: all 2s;
+}
+
+
+.fotosMovimiento img:nth-child(even){
+    transform: translateY(50px);
+}
+
+
+.fotosMovimiento.is-visible img:nth-child(odd){
+    transform: translateY(50px);
+}
+
+.fotosMovimiento.is-visible img:nth-child(even){
+    transform: translateY(0);
+}
+
+
+@media (min-width: 767px){
+    .fotosMovimiento img:nth-child(even){
+        transform: translateY(100px);
+    }
+
+    .fotosMovimiento.is-visible img:nth-child(odd){
+        transform: translateY(100px);
+    }
+}
+
+
+@media (max-width: 900px){
+    .fotosMovimiento{
+        padding: 1.5rem;
+        padding-bottom: 7rem;
+        gap: 8px;
+    }
+}
+
+@media (max-width: 750px){
+
+    #botonMenu{
+        display: block;
+    }
+
+    header .botones{
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        width: 100%;
+        background-color: #CF594B;
+        flex-direction: column;
+        padding: 1rem 0;
+    }
+
+    header .botones button{
+        background: none;
+        border: none;
+        border-radius: 0;
+        padding: 0.5rem;
+        font-family: inherit;
+    }
+
+    header .botones.abierto{
+        display: flex;
+    }
+
+    header nav{
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    }
+
+    .marca{
+    justify-content: flex-start;
+    }
+}
+
+@media (max-width: 600px){
+    .fotosMovimiento{
+        padding: 1rem;
+        padding-bottom: 7rem;
+        gap: 6px;
+    }
+
+    .fotosMovimiento img{
+        border-radius: 10px;
+    }
+}
+
+footer{
+    background-color: #CF594B;
+    width: 100%;
+    padding: 2rem 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    box-sizing: border-box;
+    border-top: 1px solid #C45A50;
+}
+
+
+footer h3{
+    color: #F5F0E8;
+    margin-top: 0;
+    margin-bottom: 0.5rem;
+}
+
+footer p{
+    color: #F5F0E8;
+    margin: 0.3rem 0;
+}
+
+footer .botones button{
+    background-color: #B94B40;
+    padding: 0.65rem 1rem;
+    border-radius: 1rem;
+    border: 1px solid #A83F36;
+    cursor: pointer;
+    color: #F5F0E8;
+    font-family: inherit;
+}
+

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solicitudes de grupo - MesaLista</title>
+
+    <link rel="icon" href="/imagenes/logoMesaLista.svg"/>
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/generica.css">
+    <link rel="stylesheet" href="/tarjeta.css">
+    <link rel="stylesheet" href="/coloresTrabajador.css">
+</head>
+
+<body class="paginaTrabajador">
+    <header>
+        <nav>
+            <div class="marca">
+                <a href="/trabajador">
+                    <img src="/imagenes/logoMesaLista.svg" alt="Logo MesaLista">
+                </a>
+                <h1>MesaLista</h1>
+            </div>
+
+            <button id="botonMenu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+            <div class="botones">
+                <a href="/trabajador">
+                    <button type="button">Volver</button>
+                </a>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="centro">
+            <div class="titulo">
+                <h1>Solicitudes de grupo</h1>
+                <p>Consulta y gestiona las solicitudes de reservas de grupo.</p>
+            </div>
+            <!-- MENSAJES -->
+            <% if (mensaje) { %>
+                <% if (tipoMensaje === 'exito') { %>
+                    <div class="tarjeta">
+                        <p role="status">
+                            <strong><%= mensaje %></strong>
+                        </p>
+                    </div>
+                <% } else { %>
+                    <div class="tarjeta">
+                        <p role="alert">
+                            <strong>Error: <%= mensaje %></strong>
+                        </p>
+                    </div>
+                <% } %>
+            <% } %>
+            <!-- RESULTADOS -->
+            <div class="titulo">
+                <h2>Resultados de la consulta</h2>
+            </div>
+            <% if (solicitudes.length === 0) { %>
+                <p>No hay solicitudes de reservas de grupo.</p>
+            <% } else { %>
+                    <p> Total de solicitudes encontradas: <strong><%= solicitudes.length %></strong> </p>
+                <h5> </h5>
+                <!-- RECORRER TODAS LAS SOLICITUDES -->
+                <% solicitudes.forEach(solicitud => { %>
+                    <div class="tarjeta">
+                        <h2>Solicitud #<%= solicitud.id %></h2>
+                        <!-- DATOS DEL CLIENTE -->
+                        <h3>Datos del cliente</h3>
+                        <p>
+                            <strong>Nombre:</strong>
+                            <%= solicitud.name || 'No disponible' %>
+                        </p>
+                        <p>
+                            <strong>Teléfono:</strong>
+                            <%= solicitud.phone || 'No disponible' %>
+                        </p>
+                        <p>
+                            <strong>Correo:</strong>
+                            <%= solicitud.email || 'No disponible' %>
+                        </p>
+
+                        <hr>
+                        <!-- DATOS DE LA SOLICITUD -->
+                        <h3>Información de la solicitud</h3>
+
+                        <p>
+                            <strong>Estado:</strong>
+                            <% if (solicitud.status === 'pending') { %>
+                                Pendiente
+                            <% } else if (solicitud.status === 'accepted') { %>
+                                Aceptada
+                            <% } else if (solicitud.status === 'rejected') { %>
+                                Rechazada
+                            <% } else if (solicitud.status === 'cancelled') { %>
+                                Cancelada
+                            <% } else { %>
+                                <%= solicitud.status || 'No disponible' %>
+                            <% } %>
+                        </p>
+                        <p>
+                            <strong>Fecha:</strong>
+                            <%= solicitud.date || 'No disponible' %>
+                        </p>
+                        <p>
+                            <strong>Hora:</strong>
+                            <%= solicitud.time || 'No disponible' %>
+                        </p>
+                        <p>
+                            <strong>Comensales:</strong>
+                            <%= solicitud.party ?? 'No disponible' %>
+                        </p>
+                        <p>
+                            <strong>Nota:</strong>
+                            <%= solicitud.note || 'Sin nota' %>
+                        </p>
+                        <p>
+                            <strong>Fecha de creación:</strong>
+                            <%= solicitud.created_at || 'No disponible' %>
+                        </p>
+                        <p>
+                            <strong>Respuesta del restaurante:</strong>
+                            <%= solicitud.reply || 'Sin respuesta' %>
+                        </p>
+                        <!-- ACCIONES PARA SOLICITUDES PENDIENTES -->
+                        <% if (solicitud.status === 'pending') { %>
+                            <hr>
+                            <h3>Gestionar solicitud</h3>
+                            <div class="botones">
+                                <a href="/trabajador/solicitudesGrupo/<%= solicitud.id %>/mesas"> Consultar mesas disponibles y aceptar </a>
+                            </div>
+                            <div class="datos">
+                                <form action="/trabajador/solicitudesGrupo/<%= solicitud.id %>/rechazar" method="POST">
+                                    <label for="reply-<%= solicitud.id %>"> Motivo del rechazo: </label>
+                                    <textarea id="reply-<%= solicitud.id %>" name="reply" maxlength="200" required></textarea>
+                                    <div class="botones">
+                                        <button type="submit">Rechazar solicitud</button>
+                                    </div>
+                                </form>
+                            </div>
+                        <% } %>
+                    </div>
+                    <h5> </h5>
+                <% }); %>
+            <% } %>
+        </section>
+    </main>
+
+    <footer>
+        <div class="contacto">
+            <h3>Contacto</h3>
+            <p>Correo electrónico: contacto@mesalista.es</p>
+            <p>Teléfono: +34 600 000 000</p>
+        </div>
+
+        <div>
+            <p>© 2026 MesaLista. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <script src="/src/cliente/index.js"></script>
+</body>
+
+</html>
