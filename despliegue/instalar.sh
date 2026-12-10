@@ -252,7 +252,7 @@ say "Listo"
 cat <<EOF
   Web:             https://${DOMAIN}/
   Panel:           https://${DOMAIN}/trabajador
-  API:             https://${DOMAIN}/api/v1/
+  API:             https://${DOMAIN}/api/v1/config
   Configuración:   ${CONFIG}
   Registros:       journalctl -u mesalista-web · /var/log/nginx/mesalista-*.log
   Para actualizar: git pull en la copia del proyecto y vuelve a ejecutar este script.
