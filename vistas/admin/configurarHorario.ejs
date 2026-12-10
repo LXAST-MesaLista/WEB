@@ -1,51 +1,4 @@
-<!DOCTYPE html>
-<html lang="es">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Configurar horarios - MesaLista</title>
-
-    <link rel="icon" href="/imagenes/logoMesaLista.svg"/>
-    <link rel="stylesheet" href="/styles.css">
-    <link rel="stylesheet" href="/generica.css">
-    <link rel="stylesheet" href="/tarjeta.css">
-    <link rel="stylesheet" href="/coloresAdmin.css">
-</head>
-
-<body class="paginaAdmin">
-
-    <header>
-        <nav>
-            <div class="marca">
-                <a href="/admin">
-                    <img src="/imagenes/logoMesaLista.svg" alt="Logo MesaLista">
-                </a>
-                <h1>MesaLista</h1>
-            </div>
-
-            <button id="botonMenu">
-                <span></span>
-                <span></span>
-                <span></span>
-            </button>
-
-            <div class="botones">
-                <a href="/trabajador/miPerfil">
-                    <button type="button">Mi perfil</button>
-                </a>
-
-                <a href="/trabajador/cerrarLocal">
-                    <button type="button">Cerrar local</button>
-                </a>
-
-                <form action="/trabajador/cerrarSesion" method="POST">
-                    <button type="submit">Cerrar sesión</button>
-                </form>
-            </div>
-        </nav>
-    </header>
-
+<%- include('../parciales/cabecera', { titulo: 'Configurar horarios', zona: 'admin' }) %>
     <main>
         <section class="centro">
             <div class="titulo">
@@ -106,7 +59,6 @@
                     </div>
                 </form>
             </div>
-            <h5> </h5>
             <div class="tarjeta">
                 <h2>Cerrar un día</h2>
                 <p>Selecciona la fecha en la que el restaurante permanecerá cerrado.</p>
@@ -118,7 +70,6 @@
                     </div>
                 </form>
             </div>
-            <h5> </h5>
             <div class="tarjeta">
                 <h2>Días cerrados</h2>
                 <% if (diasCerrados && diasCerrados.length > 0) { %>
@@ -148,7 +99,6 @@
                     <p>No hay días cerrados actualmente.</p>
                 <% } %>
             </div>
-            <h5> </h5>
             <div class="botones">
                 <a href="/admin">
                     <button type="button">Volver al panel de administración</button>
@@ -157,17 +107,7 @@
         </section>
     </main>
 
-    <footer>
-        <div class="contacto">
-            <h3>Contacto</h3>
-            <p>Correo electrónico: contacto@mesalista.es</p>
-            <p>Teléfono: +34 600 000 000</p>
-        </div>
-        <div>
-            <p>© 2026 MesaLista. Todos los derechos reservados.</p>
-        </div>
-    </footer>
-    <script src="/src/cliente/index.js"></script>
+    <%- include('../parciales/pie', { zona: 'admin' }) %>
     <script>
         const tablaFranjas = document.getElementById('tablaFranjas');
         const diasSemana = [

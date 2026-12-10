@@ -1,91 +1,19 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Agenda de reservas - MesaLista</title>
-
-    <link rel="icon" href="/imagenes/logoMesaLista.svg"/>
-    <link rel="stylesheet" href="/styles.css">
-    <link rel="stylesheet" href="/generica.css">
-    <link rel="stylesheet" href="/tarjeta.css">
-    <link rel="stylesheet" href="/coloresTrabajador.css">
-</head>
-
-<body class="paginaTrabajador">
-    <header>
-        <nav>
-            <div class="marca">
-                <a href="/trabajador">
-                    <img src="/imagenes/logoMesaLista.svg" alt="Logo MesaLista">
-                </a>
-                <h1>MesaLista</h1>
-            </div>
-            <button id="botonMenu">
-                <span></span>
-                <span></span>
-                <span></span>
-            </button>
-            <div class="botones">
-                <a href="/trabajador/miPerfil">
-                    <button type="button">Mi perfil</button>
-                </a>
-
-                <a href="/trabajador/cerrarLocal">
-                    <button type="button">Cerrar local</button>
-                </a>
-
-                <form action="/trabajador/cerrarSesion" method="POST">
-                    <button type="submit">Cerrar sesión</button>
-                </form>
-            </div>
-        </nav>
-    </header>
-
+<%- include('../parciales/cabecera', { titulo: 'Agenda de reservas', zona: 'trabajador' }) %>
     <main>
         <section class="centro">
             <div class="titulo">
                 <h1>Agenda de reservas</h1>
                 <p>Reservas del <strong><%= fecha %></strong>. Desde aquí se gestiona todo el servicio.</p>
             </div>
-            <!-- ACCESOS RÁPIDOS AL RESTO DEL PANEL -->
-            <div class="tarjeta">
-                <h2>Accesos rápidos</h2>
-                <div class="botones">
-                    <a href="/trabajador/registrarLlegadaQR">
-                        <button type="button">Llegada con QR</button>
-                    </a>
-                    <a href="/trabajador/crearReservaPresencial">
-                        <button type="button">Reserva en el local</button>
-                    </a>
-                    <a href="/trabajador/sentarClientes">
-                        <button type="button">Clientes sin reserva</button>
-                    </a>
-                    <a href="/trabajador/consultarSala">
-                        <button type="button">Sala</button>
-                    </a>
-                    <a href="/trabajador/solicitudesGrupo">
-                        <button type="button">Solicitudes de grupo</button>
-                    </a>
-                    <a href="/trabajador/bloqueos">
-                        <button type="button">Mesas bloqueadas</button>
-                    </a>
-                </div>
-            </div>
-            <h5> </h5>
             <!-- FILTROS Y EXPORTACIÓN -->
-            <div class="tarjeta">
+            <div class="tarjeta ancha">
                 <h2>Consultar reservas</h2>
                 <div class="datos">
                     <form action="/trabajador/reservas" method="GET">
                         <label for="date">Fecha:</label>
-                        <br>
                         <input type="date" id="date" name="date" value="<%= fecha %>">
-                        <br><br>
                         <label for="q">Buscar por nombre o teléfono (no distingue ni de mayúsculas ni de acentos):</label>
-                        <br>
                         <input type="text" id="q" name="q" maxlength="80" value="<%= busqueda %>" placeholder="Nombre o teléfono">
-                        <br><br>
                         <div class="botones">
                             <button type="submit">Consultar reservas</button>
                         </div>
@@ -94,23 +22,19 @@
                     <h2>Exportar agenda</h2>
                     <form action="/trabajador/reservas/exportarExcel" method="GET">
                         <label for="fechaExportacion">Fecha que quieres exportar:</label>
-                        <br>
                         <input type="date" id="fechaExportacion" name="date" value="<%= fecha %>" required>
-                        <br><br>
                         <div class="botones">
                             <button type="submit">Exportar agenda a Excel</button>
                         </div>
                     </form>
                 </div>
             </div>
-            <h5> </h5>
             <!-- RESULTADOS -->
             <div class="titulo"> <h2>Resultados de la consulta</h2> </div>
             <% if (reservas.length === 0) { %>
                 <p>No se han encontrado reservas.</p>
             <% } else { %>
                 <p>Total de reservas encontradas: <strong><%= reservas.length %></strong></p>
-                <h5> </h5>
                 <!-- RECORRER TODAS LAS RESERVAS -->
                 <% reservas.forEach(reserva => { %>
                     <div class="tarjeta">
@@ -244,7 +168,6 @@
                                     <input type="checkbox" name="early" value="true">
                                     Permitir llegada anticipada
                                 </label>
-                                <br>
                                 <div class="botones">
                                     <button type="submit">Registrar llegada</button>
                                 </div>
@@ -276,9 +199,7 @@
                                 <label for="party-<%= reserva.id %>">
                                     Nuevo número total de comensales:
                                 </label>
-                                <br>
                                 <input type="number" id="party-<%= reserva.id %>" name="party" min="1" value="<%= reserva.party %>" required>
-                                <br><br>
                                 <div class="botones">
                                     <button type="submit">Actualizar comensales</button>
                                 </div>
@@ -297,22 +218,11 @@
                             </form>
                         <% } %>
                     </div>
-                    <h5> </h5>
                 <% }) %>
             <% } %>
         </section>
     </main>
 
-    <footer>
-        <div class="contacto">
-            <h3>Contacto</h3>
-            <p>Correo electrónico: contacto@mesalista.es</p>
-            <p>Teléfono: +34 600 000 000</p>
-        </div>
-        <div>
-            <p>© 2026 MesaLista. Todos los derechos reservados.</p>
-        </div>
-    </footer>
-    <script src="/src/cliente/index.js"></script>
+    <%- include('../parciales/pie', { zona: 'trabajador' }) %>
 </body>
 </html>

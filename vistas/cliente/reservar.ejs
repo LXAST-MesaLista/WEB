@@ -1,75 +1,6 @@
-<!DOCTYPE html>
-<html lang="es">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Reservar mesa - MesaLista</title>
-    <link rel="icon" href="/imagenes/logoMesaLista.svg"/>
-    <link rel="stylesheet" href="/styles.css">
-    <link rel="stylesheet" href="/generica.css">
-    <link rel="stylesheet" href="/tarjeta.css">
-</head>
-<body>
-<header>
-    <nav>
-        <div class="marca">
-            <a href="/">
-                <img src="/imagenes/logoMesaLista.svg" alt="Logo MesaLista">
-            </a>
-            <h1>MesaLista</h1>
-        </div>
-
-        <button id="botonMenu">
-            <span></span>
-            <span></span>
-            <span></span>
-        </button>
-
-        <div class="botones">
-            <a href="/reservar">
-                <button type="button">Reservar</button>
-            </a>
-            <% if (sesion) { %>
-                <a href="/misReservas">
-                    <button type="button">Mis reservas</button>
-                </a>
-
-                <a href="/miPerfil">
-                    <button type="button">Mi perfil</button>
-                </a>
-
-                <a href="/solicitarReservaGrupo">
-                    <button type="button">Reserva de grupo</button>
-                </a>
-
-                <a href="/misSolicitudesGrupo">
-                    <button type="button">Mis solicitudes</button>
-                </a>
-
-                <a href="/vincularReserva">
-                    <button type="button">Vincular reserva</button>
-                </a>
-
-                <form action="/cerrarSesion" method="POST">
-                    <button type="submit">Cerrar sesión</button>
-                </form>
-            <% } else { %>
-                <a href="/registro">
-                    <button type="button">Registrarse</button>
-                </a>
-
-                <a href="/iniciarSesion">
-                    <button type="button">Iniciar sesión</button>
-                </a>
-            <% } %>
-        </div>
-    </nav>
-</header>
-
-
+<%- include('../parciales/cabecera', { titulo: 'Reservar mesa', zona: 'cliente' }) %>
     <main>
-        <section class="centro">
+        <section>
             <div class="titulo">
                 <h1>Reservar una mesa</h1>
                 <p>Indica cuándo quieres venir y cuántas personas seréis.</p>
@@ -102,7 +33,6 @@
                         </p>
                     <% } %>
                 </div>
-                <h5> </h5>
             <% } %>
             <!-- CONSULTAR DISPONIBILIDAD -->
             <% if (typeof reserva === 'undefined') { %>
@@ -128,7 +58,6 @@
                         </form>
                     </div>
                 </div>
-                <h5> </h5>
             <% } %>
             <!-- HORAS LIBRES: UN SOLO FORMULARIO, LA HORA SE ELIGE ARRIBA -->
             <% if (typeof horarios !== 'undefined') { %>
@@ -205,7 +134,6 @@
                     </div>
                 </div>
             <% } %>
-            <h5> </h5>
             <div class="botones">
                 <a href="/">
                     <button type="button">Volver al inicio</button>
@@ -234,25 +162,7 @@
             });
         });
     </script>
-    <footer>
-        <div class="contacto">
-            <h3>Contacto</h3>
-            <p>Correo electrónico: contacto@mesalista.es</p>
-            <p>Teléfono: +34 600 000 000</p>
-        </div>
-
-        <div class="botones">
-            <a href="/trabajador">
-                <button type="button">Acceso para trabajadores y admin</button>
-            </a>
-        </div>
-
-        <div>
-            <p>© 2026 MesaLista. Todos los derechos reservados.</p>
-        </div>
-    </footer>
-
-<script src="/src/cliente/index.js"></script>
+    <%- include('../parciales/pie', { zona: 'cliente' }) %>
 
 </body>
 </html>

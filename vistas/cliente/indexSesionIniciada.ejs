@@ -1,96 +1,57 @@
-<!DOCTYPE html>
-
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MesaLista</title>
-    <link rel="icon" href="/imagenes/logoMesaLista.svg"/>
-    <link rel="stylesheet" href="/styles.css">
-</head>
-
-<body>
-    <header>
-        <nav>
-            <div class="marca">
-                <a href="/">
-                    <img src="/imagenes/logoMesaLista.svg" alt="Logo MesaLista">
-                </a>
-                <h1>MesaLista</h1>
-            </div>
-
-            <button id="botonMenu">
-                <span></span>
-                <span></span>
-                <span></span>
-            </button>
-
-            <div class="botones">
-                <a href="/reservar">
-                    <button type="button">Reservar</button>
-                </a>
-
-                <a href="/misReservas">
-                    <button type="button">Mis reservas</button>
-                </a>
-
-                <a href="/miPerfil">
-                    <button type="button">Mi perfil</button>
-                </a>
-
-                <a href="/solicitarReservaGrupo">
-                    <button type="button">Reserva de grupo</button>
-                </a>
-
-                <a href="/misSolicitudesGrupo">
-                    <button type="button">Mis solicitudes</button>
-                </a>
-
-                <a href="/vincularReserva">
-                    <button type="button">Vincular reserva</button>
-                </a>
-
-                <form action="/cerrarSesion" method="POST">
-                    <button type="submit">Cerrar sesión</button>
-                </form>
-            </div>
-        </nav>
-    </header>
+<%- include('../parciales/cabecera', { titulo: 'MesaLista', zona: 'cliente' }) %>
     
     <main>
-        <h1>Bienvenido a MesaLista</h1>
-        <p>¡Reserva tu mesa!</p>
-
-
-        <section>
-            <div class="fotosMovimiento">
-                <img src="/imagenes/bar-and-back-bar.jpg" alt="Image 1">
-                <img src="/imagenes/lantern-pendant-lights.jpg" alt="Image 2">
-                <img src="/imagenes/dining-room-evening.jpg" alt="Image 3">
-                <img src="/imagenes/main-floor-staircase-to-mezzanine.jpg" alt="Image 4">
+        <section class="portada">
+            <div>
+                <h1>Hola<%= typeof usuarioCliente !== 'undefined' && usuarioCliente && usuarioCliente.name ? ', ' + usuarioCliente.name.split(' ')[0] : '' %></h1>
+                <p>¿Qué día te apetece venir? Reserva en un momento o revisa tus reservas.</p>
+                <div class="botones">
+                    <a class="boton" href="/reservar">Reservar mesa</a>
+                    <a class="boton secundario" href="/misReservas">Mis reservas</a>
+                </div>
             </div>
+        <div class="portada-fotos">
+            <img src="/imagenes/dining-room-evening.jpg" alt="Comedor por la noche">
+            <img src="/imagenes/bar-and-back-bar.jpg" alt="Barra del restaurante">
+        </div>
+        </section>
+
+        <h2 class="apartado">Tu cuenta</h2>
+        <div class="accesos">
+            <a class="acceso destacado" href="/reservar">
+                <strong>Reservar mesa</strong>
+                <span>Elige día, comensales y hora.</span>
+            </a>
+            <a class="acceso" href="/misReservas">
+                <strong>Mis reservas</strong>
+                <span>Tu código QR, cambiar la hora o cancelar.</span>
+            </a>
+            <a class="acceso" href="/solicitarReservaGrupo">
+                <strong>Reserva de grupo</strong>
+                <span>Para grupos más grandes que una reserva normal.</span>
+            </a>
+            <a class="acceso" href="/misSolicitudesGrupo">
+                <strong>Mis solicitudes</strong>
+                <span>Cómo van tus solicitudes de grupo y el pago de la señal.</span>
+            </a>
+            <a class="acceso" href="/vincularReserva">
+                <strong>Vincular reserva</strong>
+                <span>¿Reservaste por teléfono o en el local? Añádela a tu cuenta.</span>
+            </a>
+            <a class="acceso" href="/miPerfil">
+                <strong>Mi perfil</strong>
+                <span>Tus datos, la contraseña y la cuenta.</span>
+            </a>
+        </div>
+        <section class="fotosMovimiento" aria-label="Fotos del restaurante">
+            <img src="/imagenes/bar-and-back-bar.jpg" alt="Barra del restaurante">
+            <img src="/imagenes/lantern-pendant-lights.jpg" alt="Lámparas del comedor">
+            <img src="/imagenes/dining-room-evening.jpg" alt="Comedor por la noche">
+            <img src="/imagenes/main-floor-staircase-to-mezzanine.jpg" alt="Escalera al altillo">
         </section>
     </main>
 
-    <footer>
-        <div class="contacto">
-            <h3>Contacto</h3>
-            <p>Correo electrónico: contacto@mesalista.es</p>
-            <p>Teléfono: +34 600 000 000</p>
-        </div>
-
-        <div class="botones">
-            <a href="/trabajador">
-                <button type="button">Acceso para trabajadores y admin</button>
-            </a>
-        </div>
-
-        <div>
-            <p>© 2026 MesaLista. Todos los derechos reservados.</p>
-        </div>
-    </footer>
-
-<script src="/src/cliente/index.js"></script>
+    <%- include('../parciales/pie', { zona: 'cliente' }) %>
 
 </body>
 </html>

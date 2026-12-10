@@ -1,62 +1,4 @@
-<!DOCTYPE html>
-<html lang="es">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Estadísticas del restaurante</title>
-
-    <link rel="icon" href="/imagenes/logoMesaLista.svg"/>
-    <link rel="stylesheet" href="/styles.css">
-    <link rel="stylesheet" href="/generica.css">
-    <link rel="stylesheet" href="/tarjeta.css">
-    <link rel="stylesheet" href="/coloresAdmin.css">
-
-    <style>
-        /* COMO LA TABLA ES TAN GRANDE, PONEMOS ESTE ESTILO EXCEPCIONAL PARA QUE SE ADAPTE A PANTALLAS PEQUEÑAS */
-        .tabla-contenedor {
-            width: 100%;
-            overflow-x: auto;
-        }
-
-        main {
-            flex-direction: column;
-        }
-    </style>
-</head>
-
-<body class="paginaAdmin">
-    <header>
-        <nav>
-            <div class="marca">
-                <a href="/admin">
-                    <img src="/imagenes/logoMesaLista.svg" alt="Logo MesaLista">
-                </a>
-                <h1>MesaLista</h1>
-            </div>
-
-            <button id="botonMenu">
-                <span></span>
-                <span></span>
-                <span></span>
-            </button>
-
-            <div class="botones">
-                <a href="/trabajador/miPerfil">
-                    <button type="button">Mi perfil</button>
-                </a>
-
-                <a href="/trabajador/cerrarLocal">
-                    <button type="button">Cerrar local</button>
-                </a>
-
-                <form action="/trabajador/cerrarSesion" method="POST">
-                    <button type="submit">Cerrar sesión</button>
-                </form>
-            </div>
-        </nav>
-    </header>
-
+<%- include('../parciales/cabecera', { titulo: 'Estadísticas del restaurante', zona: 'admin' }) %>
     <main>
         <section class="centro">
             <div class="titulo">
@@ -78,7 +20,6 @@
                 </div>
                 <p>Si no seleccionas fechas, se consultarán los últimos 30 días.</p>
             </div>
-            <h5> </h5>
             <% if (error) { %>
                 <div class="tarjeta">
                     <h2>Error al consultar las estadísticas</h2>
@@ -91,7 +32,6 @@
                     <p>Desde: <strong><%= estadisticas.from %></strong></p>
                     <p>Hasta: <strong><%= estadisticas.to %></strong></p>
                 </div>
-                <h5> </h5>
                 <div class="tarjeta">
                     <h2>Porcentaje de ausencias y cancelaciones</h2>
                     <div class="info">
@@ -105,7 +45,6 @@
                         </p>
                     </div>
                 </div>
-                <h5> </h5>
                 <div class="tarjeta">
                     <h2>Reservas por estado</h2>
                     <div class="tabla-contenedor">
@@ -129,7 +68,6 @@
                         </table>
                     </div>
                 </div>
-                <h5> </h5>
                 <div class="tarjeta">
                     <h2>Reservas por procedencia</h2>
                     <% if (estadisticas.by_source) { %>
@@ -155,7 +93,6 @@
                         <p>No hay datos de procedencia.</p>
                     <% } %>
                 </div>
-                <h5> </h5>
                 <div class="tarjeta">
                     <h2>Reservas y comensales por día</h2>
                     <% if (estadisticas.by_day && estadisticas.by_day.length > 0) { %>
@@ -183,7 +120,6 @@
                         <p>No hay datos diarios para este periodo.</p>
                     <% } %>
                 </div>
-                <h5> </h5>
                 <div class="tarjeta">
                     <h2>Reservas y comensales por hora</h2>
                     <% if (estadisticas.by_hour && estadisticas.by_hour.length > 0) { %>
@@ -211,7 +147,6 @@
                         <p>No hay datos por hora para este periodo.</p>
                     <% } %>
                 </div>
-                <h5> </h5>
         </section>
                 <div class="tarjeta">
                     <h2>Ocupación por franja de servicio</h2>
@@ -252,7 +187,6 @@
                 </div>
             <% } %>
         <section class="centro">
-            <h5> </h5>
             <div class="botones">
                 <a href="/admin">
                     <button type="button">Volver al panel de administración</button>
@@ -260,18 +194,7 @@
             </div>
         </section>
     </main>
-    <footer>
-        <div class="contacto">
-            <h3>Contacto</h3>
-            <p>Correo electrónico: contacto@mesalista.es</p>
-            <p>Teléfono: +34 600 000 000</p>
-        </div>
-
-        <div>
-            <p>© 2026 MesaLista. Todos los derechos reservados.</p>
-        </div>
-    </footer>
-    <script src="/src/cliente/index.js"></script>
+    <%- include('../parciales/pie', { zona: 'admin' }) %>
 </body>
 
 </html>

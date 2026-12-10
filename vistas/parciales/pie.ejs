@@ -1,0 +1,29 @@
+<%#
+    PIE COMÚN DE TODAS LAS PÁGINAS. Se usa así:  include('../parciales/pie', { zona: 'cliente' })
+%>
+<% const zonaPie = typeof zona !== 'undefined' && zona ? zona : 'cliente'; %>
+    <footer class="pie">
+        <div class="pie-columna">
+            <p class="pie-marca">
+                <img src="/imagenes/logoMesaLista.svg" alt="">
+                MesaLista
+            </p>
+            <p>Reserva tu mesa sin esperas y entra con tu código QR.</p>
+        </div>
+        <div class="pie-columna">
+            <h3>Contacto</h3>
+            <p>Correo electrónico: contacto@mesalista.es</p>
+            <p>Teléfono: +34 600 000 000</p>
+        </div>
+        <div class="pie-columna">
+            <h3>Accesos</h3>
+            <% if (zonaPie === 'cliente') { %>
+                <p><a href="/trabajador">Acceso para trabajadores y admin</a></p>
+            <% } else { %>
+                <p><a href="/">Web de clientes</a></p>
+            <% } %>
+            <p><a href="/reservar">Reservar mesa</a></p>
+        </div>
+        <p class="pie-legal">© 2026 MesaLista. Todos los derechos reservados.</p>
+    </footer>
+    <script src="/src/cliente/index.js"></script>

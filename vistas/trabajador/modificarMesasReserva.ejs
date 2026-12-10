@@ -1,44 +1,4 @@
-<!DOCTYPE html>
-<html lang="es">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Modificar mesas - MesaLista</title>
-
-    <link rel="icon" href="/imagenes/logoMesaLista.svg"/>
-    <link rel="stylesheet" href="/styles.css">
-    <link rel="stylesheet" href="/generica.css">
-    <link rel="stylesheet" href="/tarjeta.css">
-    <link rel="stylesheet" href="/coloresTrabajador.css">
-    <link rel="stylesheet" href="/planoMesas.css">
-</head>
-
-<body class="paginaTrabajador">
-
-    <header>
-        <nav>
-            <div class="marca">
-                <a href="/trabajador">
-                    <img src="/imagenes/logoMesaLista.svg" alt="Logo MesaLista">
-                </a>
-                <h1>MesaLista</h1>
-            </div>
-
-            <button id="botonMenu">
-                <span></span>
-                <span></span>
-                <span></span>
-            </button>
-
-            <div class="botones">
-                <a href="/trabajador">
-                    <button type="button">Volver</button>
-                </a>
-            </div>
-        </nav>
-    </header>
-
+<%- include('../parciales/cabecera', { titulo: 'Modificar mesas', zona: 'trabajador', css: ['planoMesas'] }) %>
     <main>
             <div class="titulo">
                 <h1>Modificar mesas de reserva</h1>
@@ -72,7 +32,6 @@
                     </div>
                 </div>
             </section>
-            <h5> </h5>
             <!-- PESTAÑAS -->
             <section class="centro">
                 <div class="tarjeta">
@@ -172,7 +131,6 @@
                         %>
                             <div class="mesa-extra <%= claseEstado %>">
                                 <strong><%= mesa.code %></strong>
-                                <br>
                                 <%= asignada
                                     ? 'Asignada a la reserva'
                                     : (candidata
@@ -259,7 +217,6 @@
                         </div>
                         </section>
                     <% }); %>
-                    <h5> </h5>
                     <div class="ficha-mesa">
                         <h3>Nueva mesa principal</h3>
                         <p id="textoMover"> Todavía no has seleccionado ninguna mesa. </p>
@@ -345,7 +302,6 @@
                         </div>
                         </section>
                     <% }); %>
-                    <h5> </h5>
                     <div class="ficha-mesa">
                         <h3>Mesas auxiliares</h3>
                         <div class="mesas-extra">
@@ -362,7 +318,6 @@
                             %>
                                 <button type="button" class="mesa-extra <%= seleccionable ? 'disponible' : '' %>" data-mesa-id="<%= mesa.id %>" data-mesa-code="<%= mesa.code %>" <%= seleccionable ? '' : 'disabled' %>>
                                     <strong><%= mesa.code %></strong>
-                                    <br>
                                     <%= seleccionable
                                         ? 'Disponible para unir'
                                         : 'No disponible' %>
@@ -370,7 +325,6 @@
                             <% }); %>
                         </div>
                     </div>
-                    <h5></h5>
                     <div class="ficha-mesa">
                         <h3>Mesas seleccionadas</h3>
                         <p id="textoUnir"> Todavía no has seleccionado ninguna mesa. </p>
@@ -459,7 +413,6 @@
                             </div>
                             </section>
                         <% }); %>
-                        <h5> </h5>
                         <div class="ficha-mesa">
                             <h3>Mesas auxiliares</h3>
                             <div class="mesas-extra">
@@ -474,7 +427,6 @@
                                 %>
                                     <button type="button" class="mesa-extra <%= separable ? 'disponible' : '' %>" data-mesa-id="<%= mesa.id %>" data-mesa-code="<%= mesa.code %>" <%= separable ? '' : 'disabled' %>>
                                         <strong><%= mesa.code %></strong>
-                                        <br>
                                         <%= separable
                                             ? 'Unida a la reserva'
                                             : (esPrincipal
@@ -484,7 +436,6 @@
                                 <% }); %>
                             </div>
                         </div>
-                        <h5> </h5>
                         <div class="ficha-mesa">
                             <h3>Mesa seleccionada para separar</h3>
                             <p id="textoSeparar"> Todavía no has seleccionado ninguna mesa. </p>
@@ -504,19 +455,7 @@
             </div>
     </main>
 
-    <footer>
-        <div class="contacto">
-            <h3>Contacto</h3>
-            <p>Correo electrónico: contacto@mesalista.es</p>
-            <p>Teléfono: +34 600 000 000</p>
-        </div>
-
-        <div>
-            <p>© 2026 MesaLista. Todos los derechos reservados.</p>
-        </div>
-    </footer>
-
-    <script src="/src/cliente/index.js"></script>
+    <%- include('../parciales/pie', { zona: 'trabajador' }) %>
 
     <script>
         // CAMBIAR ENTRE LAS CUATRO PESTAÑAS

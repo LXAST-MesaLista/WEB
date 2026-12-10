@@ -1,66 +1,4 @@
-<!DOCTYPE html>
-<html lang="es">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Vincular reserva - MesaLista</title>
-
-    <link rel="icon" href="/imagenes/logoMesaLista.svg"/>
-    <link rel="stylesheet" href="/styles.css">
-    <link rel="stylesheet" href="/generica.css">
-</head>
-
-<body>
-
-    <header>
-        <nav>
-            <div class="marca">
-                <a href="/">
-                    <img src="/imagenes/logoMesaLista.svg" alt="Logo MesaLista">
-                </a>
-                <h1>MesaLista</h1>
-            </div>
-
-            <button id="botonMenu">
-                <span></span>
-                <span></span>
-                <span></span>
-            </button>
-
-            <div class="botones">
-                <a href="/reservar">
-                    <button type="button">Reservar</button>
-                </a>
-
-                <a href="/misReservas">
-                    <button type="button">Mis reservas</button>
-                </a>
-
-                <a href="/miPerfil">
-                    <button type="button">Mi perfil</button>
-                </a>
-
-                <a href="/solicitarReservaGrupo">
-                    <button type="button">Reserva de grupo</button>
-                </a>
-
-                <a href="/misSolicitudesGrupo">
-                    <button type="button">Mis solicitudes</button>
-                </a>
-
-                <a href="/vincularReserva">
-                    <button type="button">Vincular reserva</button>
-                </a>
-
-                <form action="/cerrarSesion" method="POST">
-                    <button type="submit">Cerrar sesión</button>
-                </form>
-            </div>
-        </nav>
-    </header>
-
+<%- include('../parciales/cabecera', { titulo: 'Vincular reserva', zona: 'cliente' }) %>
     <main>
         <section>
             <div class="titulo">
@@ -80,12 +18,10 @@
                     <input type="text" id="code" name="code" minlength="10" maxlength="10" required placeholder="Introduce los 10 caracteres">
                     <label for="phone">Teléfono:</label>
                     <input type="tel" id="phone" name="phone" required placeholder="Introduce tu teléfono">
-                    <h5> </h5>
                     <div class="botones">
                         <button type="submit">Vincular reserva</button>
                     </div>
                 </form>
-                <h5> </h5>
                 <div class="botones">
                     <a href="/misReservas">
                         <button type="button">Volver a mis reservas</button>
@@ -98,21 +34,6 @@
         </section>
     </main>
 
-    <footer>
-        <div class="contacto">
-            <h3>Contacto</h3>
-            <p>Correo electrónico: contacto@mesalista.es</p>
-            <p>Teléfono: +34 600 000 000</p>
-        </div>
-        <div class="botones">
-            <a href="/trabajador">
-                <button type="button">Acceso para trabajadores y admin</button>
-            </a>
-        </div>
-        <div>
-            <p>© 2026 MesaLista. Todos los derechos reservados.</p>
-        </div>
-    </footer>
-    <script src="/src/cliente/index.js"></script>
+    <%- include('../parciales/pie', { zona: 'cliente' }) %>
 </body>
 </html>

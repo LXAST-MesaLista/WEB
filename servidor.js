@@ -108,6 +108,15 @@ app.use(session({
 //RECORDAR LA PETICIÓN QUE SE ESTÁ ATENDIENDO (VA DESPUÉS DE LA SESIÓN)
 app.use(recordarPeticion);
 
+//DATOS QUE USA LA CABECERA COMÚN (vistas/parciales/cabecera.ejs): PÁGINA ACTUAL Y SESIONES
+app.use((req, res, next) => {
+    res.locals.rutaActual = req.path;
+    res.locals.sesionCliente = Boolean(req.session.token);
+    res.locals.usuarioCliente = req.session.usuario || null;
+    res.locals.rolPanel = req.session.panelToken ? (req.session.panelUser?.role || 'staff') : null;
+    next();
+});
+
 //LOS ERRORES SE ENSEÑAN CON EL ESTILO DE LA WEB: CUANDO UNA RUTA RESPONDE
 //res.status(4xx o 5xx).send('mensaje'), SE PINTA vistas/aviso.ejs CON ESE MENSAJE
 app.use((req, res, next) => {

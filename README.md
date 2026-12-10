@@ -64,8 +64,8 @@ Sin `config/config.json` usa la API de `http://127.0.0.1:8091` y guarda las sesi
 | `servidor.js` | Arranque: configuración, sesiones y rutas |
 | `src/cliente/`, `src/trabajador/`, `src/admin/` | Las rutas de cada zona (`APIcliente.js`, `APItrabajador.js`, `APIadmin.js`) y una función por llamada a la API |
 | `src/conexionAPI.js` | Dirección de la API y cabeceras de cada llamada |
-| `vistas/` | Plantillas EJS de cada zona |
-| `css/`, `imagenes/` | Estilos, logo y fotos |
+| `vistas/` | Plantillas EJS de cada zona; `vistas/parciales/` tiene la cabecera (con el menú de cada zona) y el pie comunes |
+| `css/`, `imagenes/` | Estilos (`mesalista.css` para toda la web, `planoMesas.css` para los planos), logo y fotos |
 | `config/` | `config.example.json` (`config.json` no se sube a Git) |
 | `despliegue/`, `bin/` | Instalador, nginx, systemd y el script que crea `config.json` |
 
