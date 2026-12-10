@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Confirmar llegada - MesaLista</title>
+</head>
+<body>
+    <h1>Confirmar llegada del cliente</h1>
+    <p>Se ha leído correctamente el código QR.</p>
+    <% if (error) { %>
+        <p><strong>Error:</strong> <%= error %></p>
+    <% } %>
+    <p>Selecciona cómo quieres registrar la llegada:</p>
+    <form action="/trabajador/registrarLlegadaQR/confirmar" method="POST">
+        <input type="hidden" name="qr" value="<%= qr %>">
+        <button type="submit" name="early" value="false"> Registrar llegada </button>
+        <button type="submit" name="early" value="true"> Permitir llegada anticipada </button>
+
+    </form>
+    <br>
+    <a href="/trabajador/registrarLlegadaQR"> Volver al escáner </a>
+    <br><br>
+    <a href="/trabajador"> Volver al inicio </a>
+</body>
+</html>

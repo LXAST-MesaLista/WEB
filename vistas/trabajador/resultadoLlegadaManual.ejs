@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Llegada registrada - MesaLista</title>
+
+    <link rel="icon" href="/imagenes/logoMesaLista.svg"/>
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/generica.css">
+    <link rel="stylesheet" href="/tarjeta.css">
+    <link rel="stylesheet" href="/coloresTrabajador.css">
+</head>
+
+<body class="paginaTrabajador">
+    <header>
+        <nav>
+            <div class="marca">
+                <a href="/trabajador">
+                    <img src="/imagenes/logoMesaLista.svg" alt="Logo MesaLista">
+                </a>
+                <h1>MesaLista</h1>
+            </div>
+
+            <button id="botonMenu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+            <div class="botones">
+                <a href="/trabajador/miPerfil">
+                    <button type="button">Mi perfil</button>
+                </a>
+
+                <a href="/trabajador/cerrarLocal">
+                    <button type="button">Cerrar local</button>
+                </a>
+
+                <form action="/trabajador/cerrarSesion" method="POST">
+                    <button type="submit">Cerrar sesión</button>
+                </form>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="centro">
+            <div class="titulo">
+                <h1>¡Llegada registrada correctamente!</h1>
+            </div>
+            <div class="tarjeta">
+                <h2 class="bienvenida">El cliente ha quedado registrado como llegado.</h2>
+                <h2>Información de la reserva</h2>
+                <div class="info">
+                    <p><strong>Identificador:</strong> <%= reserva.id %></p>
+                    <p><strong>Nombre:</strong> <%= reserva.name || 'No disponible' %></p>
+                    <p><strong>Teléfono:</strong> <%= reserva.phone || 'No disponible' %></p>
+                    <p><strong>Fecha:</strong> <%= reserva.date %></p>
+                    <p><strong>Hora:</strong> <%= reserva.time %></p>
+                    <p><strong>Comensales:</strong> <%= reserva.party %></p>
+                    <p><strong>Estado:</strong> <%= reserva.status %></p>
+                    <p><strong>Mesa:</strong> <%= reserva.table || 'No disponible' %></p>
+                </div>
+                <div class="botones">
+                    <a href="/trabajador/reservas">
+                        <button type="button">Volver a la agenda</button>
+                    </a>
+                    <a href="/trabajador">
+                        <button type="button">Volver al inicio</button>
+                    </a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="contacto">
+            <h3>Contacto</h3>
+            <p>Correo electrónico: contacto@mesalista.es</p>
+            <p>Teléfono: +34 600 000 000</p>
+        </div>
+
+        <div>
+            <p>© 2026 MesaLista. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+    <script src="/src/cliente/index.js"></script>
+</body>
+</html>
