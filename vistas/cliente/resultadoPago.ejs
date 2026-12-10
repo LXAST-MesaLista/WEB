@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Resultado del pago - MesaLista</title>
+
+    <link rel="icon" href="/imagenes/logoMesaLista.svg"/>
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/generica.css">
+</head>
+
+<body>
+
+    <header>
+        <nav>
+            <div class="marca">
+                <a href="/">
+                    <img src="/imagenes/logoMesaLista.svg" alt="Logo MesaLista">
+                </a>
+                <h1>MesaLista</h1>
+            </div>
+
+            <button id="botonMenu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+            <div class="botones">
+                <a href="/reservar">
+                    <button type="button">Reservar</button>
+                </a>
+
+                <a href="/misReservas">
+                    <button type="button">Mis reservas</button>
+                </a>
+
+                <a href="/miPerfil">
+                    <button type="button">Mi perfil</button>
+                </a>
+
+                <a href="/solicitarReservaGrupo">
+                    <button type="button">Reserva de grupo</button>
+                </a>
+
+                <a href="/misSolicitudesGrupo">
+                    <button type="button">Mis solicitudes</button>
+                </a>
+
+                <a href="/vincularReserva">
+                    <button type="button">Vincular reserva</button>
+                </a>
+
+                <form action="/cerrarSesion" method="POST">
+                    <button type="submit">Cerrar sesión</button>
+                </form>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section>
+            <div class="titulo">
+                <h1>Resultado del pago</h1>
+            </div>
+            <div class="datos">
+                <% if (pago === 'ok') { %>
+                    <h2>¡Pago realizado correctamente!</h2>
+                    <p>La señal de tu reserva se ha pagado correctamente.</p>
+                <% } else if (pago === 'error') { %>
+                    <h2>No se ha podido completar el pago</h2>
+                    <p>Ha ocurrido un error al procesar el pago.</p>
+                <% } else if (pago === 'caducado') { %>
+                    <h2>El plazo de pago ha caducado</h2>
+                    <p>Ya no es posible completar el pago de esta reserva.</p>
+                <% } else if (pago === 'cancelado') { %>
+                    <h2>Pago cancelado</h2>
+                    <p>Has cancelado el proceso de pago en PayPal.</p>
+                <% } else { %>
+                    <h2>Resultado desconocido</h2>
+                    <p>No hemos podido identificar el resultado del pago.</p>
+                <% } %>
+                <div class="botones">
+                    <a href="/misReservas">
+                        <button type="button">Consultar mis reservas</button>
+                    </a>
+                    <a href="/misSolicitudesGrupo">
+                        <button type="button">Consultar mis solicitudes de grupo</button>
+                    </a>
+                    <a href="/">
+                        <button type="button">Volver al inicio</button>
+                    </a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="contacto">
+            <h3>Contacto</h3>
+            <p>Correo electrónico: contacto@mesalista.es</p>
+            <p>Teléfono: +34 600 000 000</p>
+        </div>
+        <div class="botones">
+            <a href="/trabajador">
+                <button type="button">Acceso para trabajadores y admin</button>
+            </a>
+        </div>
+        <div>
+            <p>© 2026 MesaLista. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+    <script src="/src/cliente/index.js"></script>
+</body>
+</html>

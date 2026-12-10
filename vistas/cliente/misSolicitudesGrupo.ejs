@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis solicitudes de grupo - MesaLista</title>
+
+    <link rel="icon" href="/imagenes/logoMesaLista.svg"/>
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/generica.css">
+    <link rel="stylesheet" href="/tarjeta.css">
+    <link rel="stylesheet" href="/reservas.css">
+</head>
+
+<body>
+
+    <header>
+        <nav>
+            <div class="marca">
+                <a href="/">
+                    <img src="/imagenes/logoMesaLista.svg" alt="Logo MesaLista">
+                </a>
+                <h1>MesaLista</h1>
+            </div>
+
+            <button id="botonMenu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+            <div class="botones">
+                <a href="/reservar">
+                    <button type="button">Reservar</button>
+                </a>
+
+                <a href="/misReservas">
+                    <button type="button">Mis reservas</button>
+                </a>
+
+                <a href="/miPerfil">
+                    <button type="button">Mi perfil</button>
+                </a>
+
+                <a href="/solicitarReservaGrupo">
+                    <button type="button">Reserva de grupo</button>
+                </a>
+
+                <a href="/misSolicitudesGrupo">
+                    <button type="button">Mis solicitudes</button>
+                </a>
+
+                <a href="/vincularReserva">
+                    <button type="button">Vincular reserva</button>
+                </a>
+
+                <form action="/cerrarSesion" method="POST">
+                    <button type="submit">Cerrar sesión</button>
+                </form>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="centro">
+            <div class="titulo">
+                <h1>Mis solicitudes de grupo</h1>
+            </div>
+            <%
+                //SOLICITUDES QUE DEBEN APARECER EN EL APARTADO PRINCIPAL
+                const solicitudesActivas = solicitudes.filter(solicitud => {
+                    // SOLICITUDES QUE TODAVÍA ESTÁN PENDIENTES
+                    if (solicitud.status === 'pending') {
+                        return true;
+                    }
+
+                    //BUSCAR LA RESERVA ASOCIADA A LA SOLICITUD
+                    const reserva = reservas.find(
+                        reserva => String(reserva.id) === String(solicitud.reservation_id)
+                    );
+
+                    //SOLICITUDES ACEPTADAS CUYA RESERVA ESTÁ PENDIENTE DE PAGO
+                    return solicitud.status === 'accepted'
+                        && reserva
+                        && reserva.status === 'pending_payment';
+                });
+                //SOLICITUDES ANTERIORES QUE NO TIENEN UNA RESERVA ASOCIADA
+                const solicitudesAnteriores = solicitudes.filter(solicitud => {
+                    return ['expired', 'rejected', 'cancelled'].includes(solicitud.status)
+                        && !solicitud.reservation_id;
+                });
+            %>
+            <!-- SOLICITUDES ACTIVAS -->
+            <div class="tarjeta">
+                <h2>Solicitudes de grupo</h2>
+                <% if (solicitudesActivas.length === 0) { %>
+                    <p>No tienes solicitudes de grupo pendientes.</p>
+                <% } else { %>
+                    <% solicitudesActivas.forEach(solicitud => { %>
+                        <div class="reserva">
+                            <h3>Solicitud de grupo #<%= solicitud.id %></h3>
+                            <div class="info">
+                                <div class="infoTexto">
+                                    <p><strong>Fecha:</strong> <%= solicitud.date %></p>
+                                    <p><strong>Hora:</strong> <%= solicitud.time %></p>
+                                    <p><strong>Comensales:</strong> <%= solicitud.party %></p>
+                                    <% if (solicitud.note) { %>
+                                        <p><strong>Observaciones:</strong> <%= solicitud.note %></p>
+                                    <% } %>
+                                    <% if (solicitud.status === 'pending') { %>
+                                        <p><strong>Estado:</strong> Pendiente de respuesta del restaurante.</p>
+                                    <% } else if (solicitud.status === 'accepted') { %>
+                                        <p><strong>Estado:</strong> Solicitud aceptada.</p>
+                                        <p>Tu reserva está pendiente de pago de la señal.</p>
+                                    <% } %>
+                                </div>
+                            </div>
+                            <div class="botones">
+                                <% if (solicitud.status === 'pending') { %>
+                                    <form action="/retirarSolicitudGrupo/<%= solicitud.id %>" method="POST">
+                                        <button type="submit">Retirar solicitud</button>
+                                    </form>
+                                <% } else if (solicitud.status === 'accepted') { %>
+                                    <form action="/pagarReserva/<%= solicitud.reservation_id %>" method="POST">
+                                        <button type="submit">Pagar señal con PayPal</button>
+                                    </form>
+                                <% } %>
+                            </div>
+                        </div>
+                    <% }); %>
+                <% } %>
+            </div>
+            <!-- SOLICITUDES ANTERIORES -->
+            <div class="tarjeta">
+                <h2>Solicitudes anteriores</h2>
+                <% if (solicitudesAnteriores.length === 0) { %>
+                    <p>No tienes solicitudes anteriores.</p>
+                <% } else { %>
+                    <% solicitudesAnteriores.forEach(solicitud => { %>
+                        <div class="reserva">
+                            <h3>Solicitud de grupo #<%= solicitud.id %></h3>
+                            <div class="info">
+                                <div class="infoTexto">
+                                    <p><strong>Fecha:</strong> <%= solicitud.date %></p>
+                                    <p><strong>Hora:</strong> <%= solicitud.time %></p>
+                                    <p><strong>Comensales:</strong> <%= solicitud.party %></p>
+                                    <% if (solicitud.status === 'expired') { %>
+                                        <p><strong>Estado:</strong> Caducada.</p>
+                                    <% } else if (solicitud.status === 'rejected') { %>
+                                        <p><strong>Estado:</strong> Rechazada.</p>
+                                    <% } else if (solicitud.status === 'cancelled') { %>
+                                        <p><strong>Estado:</strong> Cancelada.</p>
+                                    <% } %>
+                                    <% if (solicitud.reply) { %>
+                                        <p><strong>Respuesta del restaurante:</strong> <%= solicitud.reply %></p>
+                                    <% } %>
+
+                                </div>
+                            </div>
+                        </div>
+                    <% }); %>
+                <% } %>
+            </div>
+            <h5> </h5>
+            <div class="botones">
+                <a href="/">
+                    <button type="button">Volver al inicio</button>
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="contacto">
+            <h3>Contacto</h3>
+            <p>Correo electrónico: contacto@mesalista.es</p>
+            <p>Teléfono: +34 600 000 000</p>
+        </div>
+        <div class="botones">
+            <a href="/trabajador">
+                <button type="button">Acceso para trabajadores y admin</button>
+            </a>
+        </div>
+        <div>
+            <p>© 2026 MesaLista. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+    <script src="/src/cliente/index.js"></script>
+
+</body>
+</html>

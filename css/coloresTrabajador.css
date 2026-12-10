@@ -1,0 +1,88 @@
+/* FONDO GENERAL */
+.paginaTrabajador {
+    background-color: #F0F1E9;
+}
+
+/* CABECERA */
+.paginaTrabajador header {
+    background-color: #657C68;
+    border-bottom: 1px solid #536A56;
+}
+
+.paginaTrabajador header h1 {
+    color: #F5F0E8;
+}
+
+/* BOTONES DE LA CABECERA */
+.paginaTrabajador header .botones button {
+    background-color: #536A56;
+    border: 1px solid #435846;
+    color: #F5F0E8;
+}
+
+/* MENÚ MÓVIL */
+.paginaTrabajador #botonMenu span {
+    background-color: #F5F0E8;
+}
+
+@media (max-width: 750px) {
+    .paginaTrabajador header .botones {
+        background-color: #657C68;
+    }
+
+    .paginaTrabajador header .botones button {
+        background: none;
+        border: none;
+    }
+}
+
+/* TARJETAS */
+.paginaTrabajador .tarjeta {
+    background-color: #E1E8DD;
+    border: 1px solid #C2D0BE;
+    color: #354A38;
+}
+
+/* CAMPOS DE FORMULARIO */
+.paginaTrabajador .datos input,
+.paginaTrabajador .datos select,
+.paginaTrabajador .datos textarea {
+    background-color: #F0F1E9;
+    border: 1px solid #A8B9A5;
+    color: #354A38;
+}
+
+/* BOTONES DE FORMULARIOS Y TARJETAS */
+.paginaTrabajador .datos .botones button,
+.paginaTrabajador .tarjeta .botones button {
+    background-color: #536A56;
+    border: 1px solid #435846;
+    color: #F5F0E8;
+}
+
+/* PIE DE PÁGINA */
+.paginaTrabajador footer {
+    background-color: #657C68;
+    border-top: 1px solid #536A56;
+}
+
+.paginaTrabajador footer h3,
+.paginaTrabajador footer p {
+    color: #F5F0E8;
+}
+
+.paginaTrabajador footer .botones button {
+    background-color: #536A56;
+    border: 1px solid #435846;
+    color: #F5F0E8;
+}
+
+.paginaTrabajador .tarjeta hr {
+    border-top-color: #C2D0BE;
+}
+
+.paginaTrabajador .botones button {
+    background-color: #536A56;
+    border: 1px solid #435846;
+    color: #F5F0E8;
+}

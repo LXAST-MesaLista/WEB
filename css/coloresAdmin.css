@@ -1,0 +1,124 @@
+/* FONDO GENERAL */
+.paginaAdmin {
+    background-color: #EAF0F2;
+}
+
+/* CABECERA */
+.paginaAdmin header {
+    background-color: #365B68;
+    border-bottom: 1px solid #294854;
+}
+
+.paginaAdmin header h1 {
+    color: #F5F0E8;
+}
+
+/* BOTONES DE LA CABECERA */
+.paginaAdmin header .botones button {
+    background-color: #294854;
+    border: 1px solid #203B45;
+    color: #F5F0E8;
+}
+
+/* MENÚ MÓVIL */
+.paginaAdmin #botonMenu span {
+    background-color: #F5F0E8;
+}
+
+@media (max-width: 750px) {
+    .paginaAdmin header .botones {
+        background-color: #365B68;
+    }
+
+    .paginaAdmin header .botones button {
+        background: none;
+        border: none;
+    }
+}
+
+/* TARJETAS */
+.paginaAdmin .tarjeta {
+    background-color: #DCE8EB;
+    border: 1px solid #B8CDD2;
+    color: #263F47;
+}
+
+/* CAMPOS DE FORMULARIO */
+.paginaAdmin .datos input,
+.paginaAdmin .datos select,
+.paginaAdmin .datos textarea {
+    background-color: #EAF0F2;
+    border: 1px solid #A8BEC4;
+    color: #263F47;
+}
+
+/* BOTONES DE FORMULARIOS Y TARJETAS */
+.paginaAdmin .datos .botones button,
+.paginaAdmin .tarjeta .botones button {
+    background-color: #294854;
+    border: 1px solid #203B45;
+    color: #F5F0E8;
+}
+
+/* PIE DE PÁGINA */
+.paginaAdmin footer {
+    background-color: #365B68;
+    border-top: 1px solid #294854;
+}
+
+.paginaAdmin footer h3,
+.paginaAdmin footer p {
+    color: #F5F0E8;
+}
+
+.paginaAdmin footer .botones button {
+    background-color: #294854;
+    border: 1px solid #203B45;
+    color: #F5F0E8;
+}
+
+/* SEPARADORES DE LAS TARJETAS */
+.paginaAdmin .tarjeta hr {
+    border-top-color: #B8CDD2;
+}
+
+/* BOTONES GENERALES */
+.paginaAdmin .botones button {
+    background-color: #294854;
+    border: 1px solid #203B45;
+    color: #F5F0E8;
+}
+
+/* TABLAS */
+.paginaAdmin .tarjeta table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1rem 0;
+}
+
+.paginaAdmin .tarjeta th,
+.paginaAdmin .tarjeta td {
+    padding: 0.7rem;
+    border: 1px solid #B8CDD2;
+    text-align: center;
+}
+
+.paginaAdmin .tarjeta th {
+    background-color: #C8D9DE;
+}
+
+.paginaAdmin .zona,
+.paginaAdmin .ficha-mesa,
+.paginaAdmin .formulario-mesa {
+    background-color: #DCE8EB;
+    border-color: #B8CDD2;
+    color: #263F47;
+}
+
+.paginaAdmin .zona h2,
+.paginaAdmin .zona h3,
+.paginaAdmin .ficha-mesa h2,
+.paginaAdmin .ficha-mesa h3,
+.paginaAdmin .formulario-mesa h2 {
+    color: #263F47;
+}

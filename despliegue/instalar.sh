@@ -12,12 +12,12 @@
 # conserva config/config.json y las sesiones abiertas.
 #
 # Queda así en el servidor:
-#   /opt/mesalista-web                      la web (src/, vistas/, publico/, node_modules/)
-#   /opt/mesalista-web/config/config.json   dirección de la API, puerto y sesiones
+#   /opt/mesalista-web                      la web (servidor.js, src/, vistas/, css/, imagenes/, node_modules/)
+#   /opt/mesalista-web/config/config.json   dirección de la API, puerto, sesiones y su clave
 #   mesalista-web.service                   el proceso de Node.js, en 127.0.0.1:8092
 #   /var/lib/mesalista-web/sesiones         sesiones de la web
-#   nginx                                   HTTPS en https://<dominio>/: sirve /assets,
-#                                           reenvía /api/v1 a la API y el resto a la web
+#   nginx                                   HTTPS en https://<dominio>/: reenvía /api/v1
+#                                           a la API y el resto a la web
 
 set -euo pipefail
 
@@ -56,8 +56,8 @@ leer_env() {  # leer_env CLAVE: valor guardado por el servidor en install.env
 }
 
 [[ $EUID -eq 0 ]] || { warn "Ejecuta el script con sudo."; exit 1; }
-[[ -f "$REPO_DIR/src/servidor.js" && -d "$REPO_DIR/vistas" && -d "$REPO_DIR/publico" ]] \
-    || { warn "No encuentro src/, vistas/ y publico/ en $REPO_DIR."; exit 1; }
+[[ -f "$REPO_DIR/servidor.js" && -d "$REPO_DIR/src" && -d "$REPO_DIR/vistas" && -d "$REPO_DIR/css" ]] \
+    || { warn "No encuentro servidor.js, src/, vistas/ y css/ en $REPO_DIR."; exit 1; }
 # shellcheck source=/dev/null
 source /etc/os-release
 [[ "$ID" == "ubuntu" && "$VERSION_ID" == "24.04" ]] \
@@ -136,11 +136,12 @@ rsync -a --delete \
     "$REPO_DIR/" "$APP_DIR/"
 (cd "$APP_DIR" && npm ci --omit=dev --no-audit --no-fund --loglevel=error)
 
-# Crea config.json la primera vez; si ya existe, solo corrige el puerto de la API.
-node "$APP_DIR/bin/escribir-config.js" "$CONFIG" "$API_PORT"
+# Crea config.json la primera vez (con una clave aleatoria para las sesiones);
+# si ya existe, solo corrige el puerto de la API.
+node "$APP_DIR/bin/escribir-config.mjs" "$CONFIG" "$API_PORT"
 
 # El código es de root y solo se lee: el servicio no puede cambiarlo. nginx
-# (www-data) lee publico/ para servir /assets.
+# (www-data) lee imagenes/ para el icono de la pestaña.
 chown -R root:root "$APP_DIR"
 find "$APP_DIR" -type d -exec chmod 755 {} +
 find "$APP_DIR" -type f -exec chmod 644 {} +
@@ -226,16 +227,17 @@ else
 fi
 
 # ---------------------------------------------------------------------------
-# Comprobación: la portada responde por nginx y llega a la API (muestra el buscador)
+# Comprobación: la portada responde por nginx y la página de reservar llega a la API
 # ---------------------------------------------------------------------------
 say "Comprobación"
 CURL_OPTS=(-s --max-time 15 --resolve "$DOMAIN:443:127.0.0.1")
 [[ $CERT_OK -eq 1 ]] || CURL_OPTS+=(-k)   # solo para ver la portada desde aquí
 sleep 1
-PORTADA=$(curl "${CURL_OPTS[@]}" "https://$DOMAIN/" || true)
-if grep -q 'Ver horas libres' <<<"$PORTADA"; then
+PORTADA=$(curl "${CURL_OPTS[@]}" -o /dev/null -w '%{http_code}' "https://$DOMAIN/" || true)
+RESERVAR=$(curl "${CURL_OPTS[@]}" -o /dev/null -w '%{http_code}' "https://$DOMAIN/reservar" || true)
+if [[ "$PORTADA" == "200" && "$RESERVAR" == "200" ]]; then
     echo "La web responde en https://$DOMAIN/ y se comunica con la API."
-elif grep -q 'No se puede conectar con el servidor de reservas' <<<"$PORTADA"; then
+elif [[ "$PORTADA" == "200" ]]; then
     warn "La web responde, pero no llega a la API (http://127.0.0.1:${API_PORT}/api/v1)."
     warn "Revisa: systemctl status mesalista-api · journalctl -u mesalista-web"
 else
@@ -249,7 +251,7 @@ fi
 say "Listo"
 cat <<EOF
   Web:             https://${DOMAIN}/
-  Panel:           https://${DOMAIN}/panel/entrar
+  Panel:           https://${DOMAIN}/trabajador
   API:             https://${DOMAIN}/api/v1/
   Configuración:   ${CONFIG}
   Registros:       journalctl -u mesalista-web · /var/log/nginx/mesalista-*.log

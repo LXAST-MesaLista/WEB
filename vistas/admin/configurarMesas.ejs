@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configurar mesas - MesaLista</title>
+
+    <link rel="icon" href="/imagenes/logoMesaLista.svg"/>
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/generica.css">
+    <link rel="stylesheet" href="/tarjeta.css">
+    <link rel="stylesheet" href="/coloresAdmin.css">
+    <link rel="stylesheet" href="/planoMesas.css">
+</head>
+
+<body class="paginaAdmin">
+
+    <!-- CABECERA -->
+    <header>
+        <nav>
+            <div class="marca">
+                <a href="/admin">
+                    <img src="/imagenes/logoMesaLista.svg" alt="Logo MesaLista">
+                </a>
+                <h1>MesaLista</h1>
+            </div>
+
+            <button id="botonMenu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+            <div class="botones">
+                <a href="/trabajador/miPerfil">
+                    <button type="button">Mi perfil</button>
+                </a>
+
+                <a href="/trabajador/cerrarLocal">
+                    <button type="button">Cerrar local</button>
+                </a>
+
+                <form action="/trabajador/cerrarSesion" method="POST">
+                    <button type="submit">Cerrar sesión</button>
+                </form>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <!-- TÍTULO -->
+        <section class="centro">
+            <div class="titulo">
+                <h2>Configuración de mesas</h2>
+                <p> Consulta y administra la distribución de las mesas del restaurante. </p>
+            </div>
+        </section>
+
+        <!-- CREAR UNA MESA -->
+                <h2>Crear una mesa</h2>
+                <% if (typeof mensaje !== 'undefined' && mensaje) { %>
+                    <p class="mensaje-mesa exito"><%= mensaje %></p>
+                <% } %>
+                <% if (typeof error !== 'undefined' && error) { %>
+                    <p class="mensaje-mesa error"><%= error %></p>
+                <% } %>
+                <section class="centro">
+                        <div class="tarjeta">
+                            <div class="datos">
+                                <form action="/admin/mesas" method="POST" class="formulario-ancho">                                    
+                                    <label for="number">Número de la mesa</label>
+                                    <input type="number" id="number" name="number" min="1" required>  
+                                    <label for="zone">Zona</label>
+                                    <select id="zone" name="zone" required>
+                                        <option value="">Selecciona una zona</option>
+                                        <option value="Sala">Sala</option>
+                                        <option value="Terraza">Terraza</option>
+                                    </select>                             
+                                    <label for="min_capacity">Capacidad mínima</label>
+                                    <input type="number" id="min_capacity" name="min_capacity" min="1" required>                                       
+                                    <label for="max_capacity">Capacidad máxima</label>
+                                    <input type="number" id="max_capacity" name="max_capacity" min="1" required>                                       
+                                    <label>
+                                        <input type="checkbox" name="active" checked>
+                                        Mesa activa
+                                    </label>
+                                    <label>
+                                        <input type="checkbox" name="join_only">
+                                        Mesa auxiliar (solo para unir)
+                                    </label>                            
+                                    <div class="botones">
+                                        <button type="submit">Crear mesa</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                </section>
+            
+        <!-- PLANO DE LAS MESAS -->
+        <% const zonas = ['Sala', 'Terraza']; %>
+        <section class="centro">
+            <div class="tarjeta">
+                <h2>Modificar distribución del plano</h2>
+                <p>
+                    Arrastra las mesas para cambiar su posición.
+                    Puedes moverlas dentro de su zona o devolverlas a
+                    «Mesas sin colocar».
+                </p>
+                <div class="controles-plano">
+                    <div class="botones">
+                        <label for="formaMesa">Forma de la mesa seleccionada:</label>
+                        <select id="formaMesa">
+                            <option value="rect">Rectangular</option>
+                            <option value="round">Redonda</option>
+                        </select>
+                        <button type="button" id="aplicarFormaMesa">
+                            Aplicar forma
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+            <% zonas.forEach(nombreZona => { %>
+                <section class="sala-contenedor">
+                        <div class="tarjeta tarjeta-plano">
+                            <h3><%= nombreZona %></h3>
+                            <div class="contenedor-plano">
+                                <div class="plano" data-zona="<%= nombreZona %>">
+                                    <% mesas
+                                        .filter(mesa =>
+                                            !mesa.join_only &&
+                                            mesa.zone === nombreZona &&
+                                            mesa.pos_x !== null &&
+                                            mesa.pos_y !== null
+                                        )
+                                        .forEach(mesa => { %>
+                                            <button type="button" class="mesa <%= mesa.shape || 'rect' %>" data-mesa-id="<%= mesa.id %>" data-layout-id="<%= mesa.id %>" draggable="true" style="left: <%= mesa.pos_x %>px; top: <%= mesa.pos_y %>px;">
+                                                <strong><%= mesa.code %></strong>
+                                                <span>
+                                                    <%= mesa.min_capacity %>-<%= mesa.max_capacity %> personas
+                                                </span>
+                                            </button>
+                                    <% }); %>
+                                </div>
+                            </div>
+                            <h3>Mesas sin colocar - <%= nombreZona %></h3>
+                            <div class="mesas-sin-colocar" data-zona="<%= nombreZona %>">
+                                <% mesas
+                                    .filter(mesa =>
+                                        !mesa.join_only &&
+                                        mesa.zone === nombreZona &&
+                                        (mesa.pos_x === null || mesa.pos_y === null)
+                                    )
+                                    .forEach(mesa => { %>
+                                        <button type="button" class="mesa mesa-pendiente <%= mesa.shape || 'rect' %>" data-mesa-id="<%= mesa.id %>" data-layout-id="<%= mesa.id %>" draggable="true">
+                                            <strong><%= mesa.code %></strong>
+                                            <span>
+                                                <%= mesa.min_capacity %>-<%= mesa.max_capacity %> personas
+                                            </span>
+                                        </button>
+                        
+                                    <% }); %>
+                            </div>
+                        </div>
+                </section>
+            <% }); %>
+
+            <form action="/admin/mesas/plano" method="POST" id="formularioPlano">
+                <div class="botones">
+                    <input type="hidden" name="mesas" id="datosPlano">
+                    <button type="submit"> Guardar distribución </button>
+                </div>
+            </form>
+            <p class="mensaje-plano"> Recuerda guardar los cambios para que se mantengan. </p>
+        <!-- MESAS AUXILIARES -->
+        <section class="zona">
+            <h2>Mesas auxiliares</h2>
+            <p>
+                Estas mesas no tienen una posición fija en el plano.
+                Se utilizan para unirlas a otras mesas.
+            </p>
+            <div class="mesas-extra">
+                <% mesas
+                    .filter(mesa => mesa.join_only)
+                    .forEach(mesa => { %>
+                        <button type="button" class="mesa-extra" data-mesa-id="<%= mesa.id %>">
+                            <strong><%= mesa.code %></strong>
+                            <p> Capacidad: <%= mesa.min_capacity %>-<%= mesa.max_capacity %> </p>
+                        </button>
+                <% }); %>
+            </div>
+        </section>
+
+        <!-- FICHA DE INFORMACIÓN DE LA MESA -->
+        <section class="ficha-mesa" id="fichaMesa">
+            <h2>Información de la mesa</h2>
+            <p class="sin-datos"> Selecciona una mesa del plano o de las mesas auxiliares para consultar su configuración. </p>
+        </section>
+
+        <!-- LISTADO DE TODAS LAS MESAS -->
+        <div class="tarjeta">
+            <h2>Todas las mesas</h2>
+            <% if (mesas.length === 0) { %>
+                <p>No hay mesas registradas.</p>
+            <% } else { %>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Número</th>
+                            <th>Código</th>
+                            <th>Zona</th>
+                            <th>Capacidad</th>
+                            <th>Tipo</th>
+                            <th>Estado</th>
+                            <th>Información</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% mesas.forEach(mesa => { %>
+                            <tr>
+                                <td><%= mesa.number %></td>
+                                <td><%= mesa.code %></td>
+                                <td><%= mesa.zone %></td>
+                                <td>
+                                    <%= mesa.min_capacity %> -
+                                    <%= mesa.max_capacity %>
+                                </td>
+                                <td> <%= mesa.join_only ? 'Auxiliar' : 'Normal' %> </td>
+                                <td> <%= mesa.active ? 'Activa' : 'Inactiva' %> </td>
+                                <td>
+                                    <button type="button" data-mesa-id="<%= mesa.id %>">
+                                        Ver información
+                                    </button>
+                                    <button type="button" data-modificar-mesa-id="<%= mesa.id %>">
+                                        Modificar
+                                    </button>
+                                    <form action="/admin/mesas/<%= mesa.id %>/eliminar" method="POST" onsubmit="return confirm('¿Estás seguro de que quieres eliminar esta mesa? Esta acción no se puede deshacer.');">
+                                        <button type="submit">Eliminar</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        <% }) %>
+                    </tbody>
+                </table>
+            <% } %>
+        </div>
+        <!-- FORMULARIO PARA MODIFICAR UNA MESA -->
+        <section class="centro" id="seccionModificarMesa">
+            <div class="tarjeta">
+                <h2>Modificar mesa</h2>
+                <div class="datos">  
+                    <p id="identificadorMesaModificar"></p>
+                    <form id="formularioModificarMesa" method="POST">
+                        <label for="modificarNumber">Número de mesa</label>
+                        <input type="number" id="modificarNumber" name="number" min="1" required>                    
+                        <label for="modificarZone">Zona</label>
+                        <select id="modificarZone" name="zone" required>
+                            <option value="">Selecciona una zona</option>
+                            <option value="Sala">Sala</option>
+                            <option value="Terraza">Terraza</option>
+                        </select>                       
+                        <label for="modificarMinCapacity">Capacidad mínima</label>
+                        <input type="number" id="modificarMinCapacity" name="min_capacity" min="1" required>
+                        <label for="modificarMaxCapacity">Capacidad máxima</label>
+                        <input type="number" id="modificarMaxCapacity" name="max_capacity" min="1" required>
+                        <input type="checkbox" id="modificarActive" name="active">
+                        Mesa activa
+                        <input type="checkbox" id="modificarJoinOnly" name="join_only">
+                        Mesa auxiliar
+                        <div class="botones">
+                            <button type="submit">Guardar cambios</button>
+                            <button type="button" id="cancelarModificarMesa">Cancelar</button>
+                        </div>
+                    </form>
+                </div> 
+            </div>
+        </section>
+        <!-- VOLVER -->
+        <section class="centro">
+            <div class="botones">
+                <a href="/admin">
+                    <button type="button">Volver al panel de administración</button>
+                </a>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- PIE DE PÁGINA -->
+    <footer>
+        <div class="contacto">
+            <h3>Contacto</h3>
+            <p>Correo electrónico: contacto@mesalista.es</p>
+            <p>Teléfono: +34 600 000 000</p>
+        </div>
+
+        <div>
+            <p>© 2026 MesaLista. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT DE LA PÁGINA -->
+    <script>
+        //RECUPERAR LOS DATOS DE TODAS LAS MESAS
+        const mesas = <%- JSON.stringify(mesas).replace(/</g, '\\u003c') %>;
+        //DATOS DEL PLANO QUE SE ENVIARÁN AL SERVIDOR
+        const mesasPlano = mesas
+            .filter(mesa => !mesa.join_only)
+            .map(mesa => ({
+                id: mesa.id,
+                pos_x: mesa.pos_x,
+                pos_y: mesa.pos_y,
+                shape: mesa.shape || 'rect'
+            }));
+        let mesaArrastrada = null;
+        //BUSCAR LOS DATOS DE UNA MESA EN EL PLANO
+        function obtenerMesaPlano(idMesa) {
+            return mesasPlano.find(mesa => String(mesa.id) === String(idMesa));
+        }
+        //INICIAR EL ARRASTRE
+        document.querySelectorAll('[data-layout-id]').forEach(elemento => {
+            elemento.addEventListener('dragstart', evento => {
+                mesaArrastrada = elemento;
+                evento.dataTransfer.setData('text/plain', elemento.dataset.layoutId);
+                evento.dataTransfer.effectAllowed = 'move';
+            });
+            elemento.addEventListener('dragend', () => {
+                mesaArrastrada = null;
+                document.querySelectorAll('.plano').forEach(plano => {
+                    plano.classList.remove('arrastrando');
+                });
+            });
+        });
+        //PERMITIR SOLTAR MESAS EN LOS PLANOS
+        document.querySelectorAll('.plano').forEach(plano => {
+            plano.addEventListener('dragover', evento => {
+                evento.preventDefault();
+                plano.classList.add('arrastrando');
+            });
+            plano.addEventListener('dragleave', () => {
+                plano.classList.remove('arrastrando');
+            });
+            plano.addEventListener('drop', evento => {
+                evento.preventDefault();
+                plano.classList.remove('arrastrando');
+                if (!mesaArrastrada) {
+                    return;
+                }
+                const zonaMesa = mesas.find(mesa => String(mesa.id) === mesaArrastrada.dataset.layoutId);
+                //No permitimos mover una mesa a otra zona.
+                if (!zonaMesa || zonaMesa.zone !== plano.dataset.zona) {
+                    return;
+                }
+                const rectangulo = plano.getBoundingClientRect();
+                //Centramos la mesa en el punto donde se suelta.
+                let x = evento.clientX - rectangulo.left - 50;
+                let y = evento.clientY - rectangulo.top - 40;
+                //Evitamos que la mesa salga de los límites del plano.
+                x = Math.max(0, Math.min(900, x));
+                y = Math.max(0, Math.min(540, y));
+                x = Math.round(x);
+                y = Math.round(y);
+                //Actualizamos la posición.
+                const datosMesa = obtenerMesaPlano(mesaArrastrada.dataset.layoutId);
+                datosMesa.pos_x = x;
+                datosMesa.pos_y = y;
+                //Colocamos visualmente la mesa.
+                mesaArrastrada.classList.remove('mesa-pendiente');
+                mesaArrastrada.style.position = 'absolute';
+                mesaArrastrada.style.left = x + 'px';
+                mesaArrastrada.style.top = y + 'px';
+                plano.appendChild(mesaArrastrada);
+            });
+        });
+        //PERMITIR DEVOLVER UNA MESA A "MESAS SIN COLOCAR"
+        document.querySelectorAll('.mesas-sin-colocar').forEach(contenedor => {
+            contenedor.addEventListener('dragover', evento => {
+                evento.preventDefault();
+            });
+            contenedor.addEventListener('drop', evento => {
+                evento.preventDefault();
+                if (!mesaArrastrada) {
+                    return;
+                }
+                const zonaMesa = mesas.find(mesa => String(mesa.id) === mesaArrastrada.dataset.layoutId);
+                if (!zonaMesa || zonaMesa.zone !== contenedor.dataset.zona) {
+                    return;
+                }
+                const datosMesa = obtenerMesaPlano(mesaArrastrada.dataset.layoutId);
+                //La mesa deja de tener posición en el plano.
+                datosMesa.pos_x = null;
+                datosMesa.pos_y = null;
+                mesaArrastrada.style.position = 'relative';
+                mesaArrastrada.style.left = 'auto';
+                mesaArrastrada.style.top = 'auto';
+                mesaArrastrada.classList.add('mesa-pendiente');
+                contenedor.appendChild(mesaArrastrada);
+            });
+        });
+        //CAMBIAR LA FORMA DE LA MESA SELECCIONADA
+        document.getElementById('aplicarFormaMesa').addEventListener('click', () => {
+            const seleccionada = document.querySelector('[data-layout-id].seleccionada');
+            if (!seleccionada) {
+                alert('Primero selecciona una mesa del plano.');
+                return;
+            }
+            const forma = document.getElementById('formaMesa').value;
+            const datosMesa = obtenerMesaPlano(seleccionada.dataset.layoutId);
+            if (!datosMesa) {
+                return;
+            }
+            datosMesa.shape = forma;
+            seleccionada.classList.remove('rect', 'round');
+            seleccionada.classList.add(forma);
+        });
+        //ACTUALIZAR EL SELECTOR CUANDO SE SELECCIONA UNA MESA
+        document.querySelectorAll('[data-layout-id]').forEach(elemento => {
+            elemento.addEventListener('click', () => {
+                const datosMesa = obtenerMesaPlano(elemento.dataset.layoutId);
+                if (datosMesa) {
+                    document.getElementById('formaMesa').value =
+                        datosMesa.shape || 'rect';
+                }
+            });
+        });
+        //ENVIAR TODA LA DISTRIBUCIÓN AL SERVIDOR
+        document.getElementById('formularioPlano').addEventListener('submit', () => {
+            document.getElementById('datosPlano').value = JSON.stringify(mesasPlano);
+        });
+        //RECUPERAR LA FICHA DE INFORMACIÓN
+        const fichaMesa = document.getElementById('fichaMesa');
+        //AÑADIR UN DATO A LA FICHA
+        function agregarDato(etiqueta, valor) {
+            const parrafo = document.createElement('p');
+            const negrita = document.createElement('strong');
+            negrita.textContent = etiqueta + ': ';
+            const texto = document.createElement('span');
+            texto.textContent =
+                valor !== null && valor !== undefined && valor !== ''
+                    ? valor
+                    : 'No disponible';
+            parrafo.appendChild(negrita);
+            parrafo.appendChild(texto);
+            fichaMesa.appendChild(parrafo);
+        }
+        //MOSTRAR LA INFORMACIÓN DE UNA MESA
+        function mostrarMesa(idMesa) {
+            const mesa = mesas.find(
+                elemento => String(elemento.id) === String(idMesa)
+            );
+            if (!mesa) {
+                return;
+            }
+            //LIMPIAR LA FICHA ANTERIOR
+            fichaMesa.replaceChildren();
+            //MOSTRAR EL TÍTULO
+            const titulo = document.createElement('h2');
+            titulo.textContent = 'Mesa ' + mesa.code;
+            fichaMesa.appendChild(titulo);
+            //MOSTRAR LOS DATOS DE LA MESA
+            agregarDato('Identificador', mesa.id);
+            agregarDato('Número', mesa.number);
+            agregarDato('Código', mesa.code);
+            agregarDato('Zona', mesa.zone);
+            agregarDato('Capacidad mínima', mesa.min_capacity);
+            agregarDato('Capacidad máxima', mesa.max_capacity);
+            agregarDato('Mesa auxiliar', mesa.join_only ? 'Sí' : 'No');
+            agregarDato('Activa', mesa.active ? 'Sí' : 'No');
+            agregarDato('Posición X', mesa.pos_x);
+            agregarDato('Posición Y', mesa.pos_y);
+            agregarDato('Forma', mesa.shape === 'round' ? 'Redonda' : 'Rectangular');
+        }
+        //PERMITIR SELECCIONAR LAS MESAS
+        document.querySelectorAll('[data-mesa-id]').forEach(elemento => {
+            elemento.addEventListener('click', () => {
+                //QUITAR LA SELECCIÓN ANTERIOR
+                document.querySelectorAll('[data-mesa-id]').forEach(mesa => {
+                    mesa.classList.remove('seleccionada');
+                });
+                //MARCAR LA MESA SELECCIONADA
+                elemento.classList.add('seleccionada');
+                //MOSTRAR SU INFORMACIÓN
+                mostrarMesa(elemento.dataset.mesaId);
+            });
+
+        });
+        //PARA MODIFICAR MESAS
+        const seccionModificarMesa = document.getElementById('seccionModificarMesa');
+        const formularioModificarMesa = document.getElementById('formularioModificarMesa');
+        const identificadorMesaModificar = document.getElementById('identificadorMesaModificar');
+        document.querySelectorAll('[data-modificar-mesa-id]').forEach(boton => {
+            boton.addEventListener('click', () => {
+                const idMesa = boton.dataset.modificarMesaId;
+                const mesa = mesas.find(elemento =>
+                    String(elemento.id) === String(idMesa)
+                );
+                if (!mesa) {
+                    return;
+                }
+                //Cargamos los datos actuales de la mesa.
+                document.getElementById('modificarNumber').value = mesa.number;
+                document.getElementById('modificarZone').value = mesa.zone;
+                document.getElementById('modificarMinCapacity').value = mesa.min_capacity;
+                document.getElementById('modificarMaxCapacity').value = mesa.max_capacity;
+                document.getElementById('modificarActive').checked = mesa.active;
+                document.getElementById('modificarJoinOnly').checked = mesa.join_only;
+                //Indicamos qué mesa estamos modificando.
+                identificadorMesaModificar.textContent =
+                    `Estás modificando la mesa ${mesa.code} (ID: ${mesa.id})`;
+                //Configuramos la ruta del formulario.
+                formularioModificarMesa.action =
+                    `/admin/mesas/${mesa.id}/modificar`;
+                seccionModificarMesa.hidden = false;
+                seccionModificarMesa.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            });
+        });
+        //Cancelamos la modificación y ocultamos el formulario.
+        document.getElementById('cancelarModificarMesa').addEventListener('click', () => {
+            formularioModificarMesa.reset();
+            seccionModificarMesa.hidden = true;
+        });
+    </script>
+    <script src="/src/cliente/index.js"></script>
+</body>
+</html>

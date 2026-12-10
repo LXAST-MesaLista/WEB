@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de bloqueos - MesaLista</title>
+
+    <link rel="icon" href="/imagenes/logoMesaLista.svg"/>
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/generica.css">
+    <link rel="stylesheet" href="/tarjeta.css">
+    <link rel="stylesheet" href="/coloresTrabajador.css">
+    <link rel="stylesheet" href="/planoMesas.css">
+</head>
+
+<body class="paginaTrabajador">
+
+    <header>
+        <nav>
+            <div class="marca">
+                <a href="/trabajador">
+                    <img src="/imagenes/logoMesaLista.svg" alt="Logo MesaLista">
+                </a>
+                <h1>MesaLista</h1>
+            </div>
+
+            <button id="botonMenu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+            <div class="botones">
+                <a href="/trabajador"><button type="button">Volver</button></a>
+                <a href="/trabajador/miPerfil"><button type="button">Mi perfil</button></a>
+                <a href="/trabajador/cerrarLocal"><button type="button">Cerrar local</button></a>
+                <form action="/trabajador/cerrarSesion" method="POST">
+                    <button type="submit">Cerrar sesión</button>
+                </form>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+            <div class="titulo">
+                <h1>Gestión de bloqueos</h1>
+            </div>
+            <% if (mensaje) { %>
+                <p class="mensaje"><%= mensaje %></p>
+            <% } %>
+            <% if (error) { %>
+                <p class="mensaje"><%= error %></p>
+            <% } %>
+            <!-- CONSULTAR BLOQUEOS -->
+            <section class="centro">
+                <div class="tarjeta">
+                    <h2>Consultar bloqueos</h2>
+                    <div class="datos">
+                        <form action="/trabajador/bloqueos" method="GET">
+                            <label for="date">Fecha:</label>
+                            <input type="date" id="date" name="date" value="<%= fecha || '' %>" required>
+                            <label for="time">Hora:</label>
+                            <input type="time" id="time" name="time" value="<%= hora || '' %>" required>
+                            <div class="botones">
+                                <button type="submit">Consultar bloqueos</button>
+                            </div>
+                            <a href="/trabajador/bloqueos">Consultar todos</a>
+                        </form>
+                    </div>
+                </div>
+            </section>
+            <h5> </h5>
+            <!-- FORMULARIO PARA CREAR BLOQUEOS -->
+            <form action="/trabajador/bloqueos/crear" method="POST" id="formCrearBloqueo" class="formulario-ancho">
+                <!-- DATOS DEL BLOQUEO -->
+                <section class="centro">
+                    <div class="tarjeta">
+                        <h2>Crear un bloqueo</h2>
+                        <div class="datos">
+                            <label for="fechaBloqueo">Fecha:</label>
+                            <input type="date" id="fechaBloqueo" name="date" value="<%= fecha || '' %>" required>
+                            <label for="from">Hora de inicio:</label>
+                            <input type="time" id="from" name="from" required>
+                            <label for="to">Hora de finalización:</label>
+                            <input type="time" id="to" name="to" required>
+                            <label for="reason">Motivo del bloqueo:</label>
+                            <input type="text" id="reason" name="reason" maxlength="120" required>
+                            <label>
+                                <input type="checkbox" id="bloquearTodas" name="all" value="true">
+                                Bloquear todas las mesas del restaurante
+                            </label>
+                        </div>
+                    </div>
+                </section>
+                <h5></h5>
+                <!-- SELECCIÓN DE MESAS -->
+                <div id="seleccionMesas">
+                    <section class="centro" style="width: 100%; max-width: 600px; margin: 1.5rem auto; align-items: center; text-align: center;">
+                        <h2>Seleccionar mesas</h2>
+                        <p>
+                            Selecciona una o varias mesas de los planos.
+                            Las mesas seleccionadas aparecerán marcadas.
+                        </p>
+                        <div class="leyenda">
+                            <div class="elemento-leyenda">
+                                <div class="color-leyenda leyenda-disponible"></div>
+                                Disponible para bloquear
+                            </div>
+                            <div class="elemento-leyenda">
+                                <div class="color-leyenda leyenda-bloqueada"></div>
+                                Bloqueada
+                            </div>
+                            <div class="elemento-leyenda">
+                                <div class="color-leyenda seleccion"></div>
+                                Seleccionada
+                            </div>
+                        </div>
+                    </section>
+                    <!-- PLANOS DE SALA Y TERRAZA -->
+                    <% const zonas = ['Sala', 'Terraza']; %>
+                    <% zonas.forEach(nombreZona => { %>
+                        <section class="sala-contenedor">
+                        <div class="tarjeta tarjeta-plano">
+                            <h2>Plano de <%= nombreZona %></h2>
+                            <div class="contenedor-plano">
+                                <div class="plano">
+                                    <% sala.tables
+                                        .filter(mesa =>
+                                            mesa.zone === nombreZona &&
+                                            mesa.pos_x !== null &&
+                                            mesa.pos_y !== null
+                                        )
+                                        .forEach(mesa => {
+                                            //COMPROBAR SI LA MESA TIENE UN BLOQUEO EN LA FECHA Y HORA CONSULTADAS
+                                            const bloqueoAplicable = fecha && hora && bloqueos.some(bloqueo =>
+                                                bloqueo.date === fecha &&
+                                                hora >= bloqueo.from &&
+                                                hora < bloqueo.to &&
+                                                (bloqueo.table === null || bloqueo.table === mesa.code)
+                                            );
+                                            const claseEstado = bloqueoAplicable
+                                                ? 'bloqueada'
+                                                : 'libre';
+                                    %>
+                                        <button type="button" class="mesa <%= mesa.shape %> <%= claseEstado %>" data-mesa-id="<%= mesa.id %>" style="left: <%= mesa.pos_x %>px; top: <%= mesa.pos_y %>px;">
+                                            <strong><%= mesa.code %></strong>
+                                            <span> <%= mesa.min_capacity %>-<%= mesa.max_capacity %> personas </span>
+                                            <% if (bloqueoAplicable) { %>
+                                                <span>Bloqueada en consulta</span>
+                                            <% } else { %>
+                                                <span>Disponible para bloquear</span>
+                                            <% } %>
+                                        </button>
+                                    <% }); %>
+                                </div>
+                            </div>
+                        </div>
+                        </section>
+                    <% }); %>
+                    <!-- MESAS AUXILIARES -->
+                    <section class="sala-contenedor">
+                        <div class="tarjeta">
+                            <h2>Mesas auxiliares</h2>
+                            <div class="mesas-extra">
+                                <% sala.tables
+                                    .filter(mesa => mesa.join_only)
+                                    .forEach(mesa => {
+                                        const bloqueoAplicable = fecha && hora && bloqueos.some(bloqueo =>
+                                            bloqueo.date === fecha &&
+                                            hora >= bloqueo.from &&
+                                            hora < bloqueo.to &&
+                                            (bloqueo.table === null || bloqueo.table === mesa.code)
+                                        );
+                                %>
+                                    <button type="button" class="mesa-extra <%= bloqueoAplicable ? 'bloqueada' : '' %>" data-mesa-id="<%= mesa.id %>">
+                                        <strong><%= mesa.code %></strong>
+                                        <p> Capacidad: <%= mesa.min_capacity %>-<%= mesa.max_capacity %> </p>
+                                        <% if (bloqueoAplicable) { %>
+                                            <p>Bloqueada en consulta</p>
+                                        <% } else { %>
+                                            <p>Disponible para bloquear</p>
+                                        <% } %>
+                                    </button>
+                                <% }); %>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+                <!-- IDENTIFICADORES DE MESAS SELECCIONADAS -->
+                <div id="camposMesas"></div>
+                <!-- RESUMEN DE LA SELECCIÓN -->
+                <section class="centro">
+                    <div class="tarjeta">
+                        <h2>Mesas seleccionadas</h2>
+                        <p id="textoMesas"> Todavía no has seleccionado ninguna mesa. </p>
+                        <div class="botones"> <button type="submit">Crear bloqueo</button> </div>
+                    </div>
+                </section>
+            </form>
+            <h5> </h5>
+            <!-- LISTADO DE BLOQUEOS -->
+            <section class="centro">
+            <div class="tarjeta">
+                <h2>Bloqueos registrados</h2>
+                <% if (bloqueos.length === 0) { %>
+                    <p>No se han encontrado bloqueos.</p>
+                <% } else { %>
+                    <p>Total de bloqueos encontrados: <%= bloqueos.length %></p>
+                    <% bloqueos.forEach(bloqueo => { %>
+                        <hr>
+                        <h3>Bloqueo #<%= bloqueo.id %></h3>
+                        <p>Mesa: <%= bloqueo.table || 'Todas las mesas' %></p>
+                        <p>Fecha: <%= bloqueo.date %></p>
+                        <p>Desde: <%= bloqueo.from %></p>
+                        <p>Hasta: <%= bloqueo.to %></p>
+                        <p>Vigente hasta: <%= bloqueo.until %></p>
+                        <p>Motivo: <%= bloqueo.reason %></p>
+                        <p>Estado: <%= bloqueo.active ? 'Activo' : 'Inactivo' %></p>
+                        <div class="botones">
+                            <form action="/trabajador/bloqueos/<%= bloqueo.id %>/eliminar" method="POST" onsubmit="return confirm('¿Estás seguro de que quieres eliminar este bloqueo?');">
+                                <button type="submit">Eliminar bloqueo</button>
+                            </form>
+                        </div>
+                    <% }); %>
+                <% } %>
+            </div>
+            </section>
+    </main>
+
+    <footer>
+        <div>
+            <h3>Contacto</h3>
+            <p>Email: contacto@mesalista.com</p>
+            <p>Teléfono: 971 00 00 00</p>
+        </div>
+
+        <p>© 2026 MesaLista. Todos los derechos reservados.</p>
+    </footer>
+    <script src="/src/cliente/index.js"></script>
+    <script>
+        //RECUPERAR LOS ELEMENTOS DEL FORMULARIO
+        const formulario = document.getElementById('formCrearBloqueo');
+        const bloquearTodas = document.getElementById('bloquearTodas');
+        const seleccionMesas = document.getElementById('seleccionMesas');
+        const camposMesas = document.getElementById('camposMesas');
+        const textoMesas = document.getElementById('textoMesas');
+        //GUARDAR LOS IDENTIFICADORES DE LAS MESAS SELECCIONADAS
+        const mesasSeleccionadas = new Set();
+        //ACTUALIZAR LOS CAMPOS OCULTOS DEL FORMULARIO
+        function actualizarSeleccion() {
+            camposMesas.replaceChildren();
+            const codigos = [];
+            mesasSeleccionadas.forEach(id => {
+                const campo = document.createElement('input');
+                campo.type = 'hidden';
+                campo.name = 'table_ids';
+                campo.value = id;
+                camposMesas.appendChild(campo);
+                const mesa = document.querySelector(
+                    `[data-mesa-id="${id}"]`
+                );
+                if (mesa) {
+                    const codigo = mesa.querySelector('strong');
+                    codigos.push(codigo ? codigo.textContent : id);
+                }
+            });
+            textoMesas.textContent = codigos.length > 0
+                ? codigos.join(', ')
+                : 'Todavía no has seleccionado ninguna mesa.';
+        }
+        //PERMITIR SELECCIONAR Y DESELECCIONAR MESAS
+        document.querySelectorAll('[data-mesa-id]').forEach(elemento => {
+            elemento.addEventListener('click', () => {
+                if (bloquearTodas.checked) {
+                    return;
+                }
+                const id = elemento.dataset.mesaId;
+                if (mesasSeleccionadas.has(id)) {
+                    mesasSeleccionadas.delete(id);
+                    elemento.classList.remove('seleccionada');
+                } else {
+                    mesasSeleccionadas.add(id);
+                    elemento.classList.add('seleccionada');
+                }
+                actualizarSeleccion();
+            });
+        });
+        //BLOQUEAR TODO EL RESTAURANTE
+        bloquearTodas.addEventListener('change', () => {
+            seleccionMesas.style.display = bloquearTodas.checked
+                ? 'none'
+                : 'block';
+            if (bloquearTodas.checked) {
+                mesasSeleccionadas.clear();
+                document.querySelectorAll('[data-mesa-id]').forEach(elemento => {
+                    elemento.classList.remove('seleccionada');
+                });
+                actualizarSeleccion();
+            }
+        });
+        //COMPROBAR LA SELECCIÓN ANTES DE ENVIAR
+        formulario.addEventListener('submit', event => {
+            if (!bloquearTodas.checked && mesasSeleccionadas.size === 0) {
+                event.preventDefault();
+                alert('Selecciona al menos una mesa o marca la opción de bloquear todas las mesas.');
+            }
+            const desde = document.getElementById('from').value;
+            const hasta = document.getElementById('to').value;
+            if (desde >= hasta) {
+                event.preventDefault();
+                alert('La hora de inicio debe ser anterior a la hora de finalización.');
+            }
+        });
+    </script>
+</body>
+</html>

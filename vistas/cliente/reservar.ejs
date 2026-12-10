@@ -1,70 +1,189 @@
-<%#
-  Reservar: tira de días, comensales y horas libres.
-  Variables: cfg, hoy, maxDia, fecha, personas, comidas, cenas y error.
-%>
-<% const enlaceHora = (hora) => url('/reservar/confirmar', { fecha, personas, hora }); -%>
-<h1 class="h3 mb-3">Reservar mesa</h1>
+<!DOCTYPE html>
+<html lang="es">
 
-<div class="row g-4">
-  <div class="col-lg-5">
-    <form class="card card-body shadow-sm" method="get" action="/reservar" data-auto-enviar>
-      <h2 class="h6 text-body-secondary text-uppercase mb-3">¿Qué día?</h2>
-      <div class="tira-dias d-flex gap-2 overflow-auto pb-2 mb-3" aria-label="Próximos días">
-<% for (const dia of Formato.dias(hoy, Math.min(13, Number(cfg.max_advance_days)))) { -%>
-        <a class="btn btn-sm <%= dia === fecha ? 'btn-primary' : 'btn-outline-primary' %> dia"
-           href="<%= url('/reservar', { fecha: dia, personas }) %>"
-           <%- dia === fecha ? 'aria-current="date"' : '' %>>
-          <span class="d-block small"><%= Formato.diaRelativo(dia, hoy) %></span>
-          <span class="d-block fw-semibold fs-5"><%= Number(dia.slice(8, 10)) %></span>
-        </a>
-<% } -%>
-      </div>
-      <div class="mb-3">
-        <label class="form-label" for="f-fecha">Otra fecha</label>
-        <input class="form-control" type="date" id="f-fecha" name="fecha" value="<%= fecha %>"
-               min="<%= hoy %>" max="<%= maxDia %>" required>
-      </div>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reservar mesa - MesaLista</title>
+    <link rel="icon" href="/imagenes/logoMesaLista.svg"/>
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/generica.css">
+    <link rel="stylesheet" href="/tarjeta.css">
+</head>
+<header>
+    <nav>
+        <div class="marca">
+            <a href="/">
+                <img src="/imagenes/logoMesaLista.svg" alt="Logo MesaLista">
+            </a>
+            <h1>MesaLista</h1>
+        </div>
 
-      <h2 class="h6 text-body-secondary text-uppercase mb-2 mt-2">¿Cuántos sois?</h2>
-      <label class="visually-hidden" for="f-personas">Personas</label>
-      <select class="form-select mb-2" id="f-personas" name="personas">
-<% for (let n = Number(cfg.min_party); n <= Number(cfg.max_party); n++) { -%>
-        <option value="<%= n %>"<%- n === personas ? ' selected' : '' %>><%= Formato.personas(n) %></option>
-<% } -%>
-      </select>
-      <p class="form-text mb-3">
-        ¿Sois más de <%= Number(cfg.max_party) %>?
-        <a href="/grupos">Envía una solicitud de grupo</a> (hasta <%= Number(cfg.max_group_party) %> personas).
-      </p>
-      <button class="btn btn-outline-primary sin-js" type="submit">Ver horas libres</button>
-    </form>
-  </div>
+        <button id="botonMenu">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
 
-  <div class="col-lg-7">
-    <section class="card card-body shadow-sm" aria-live="polite">
-      <h2 class="h5 mb-1">Horas libres</h2>
-      <p class="text-body-secondary mb-3"><%= mayuscula(Formato.fechaLarga(fecha)) %> · <%= Formato.personas(personas) %></p>
+        <div class="botones">
+            <a href="/reservar">
+                <button type="button">Reservar</button>
+            </a>
 
-<% if (error !== null) { -%>
-      <div class="alert alert-danger mb-0" role="alert"><%= error %></div>
-<% } else if (!comidas.length && !cenas.length) { -%>
-      <div class="text-center py-4">
-        <p class="mb-1">No quedan horas libres para <%= Formato.personas(personas) %> el <%= Formato.fechaLarga(fecha) %>.</p>
-        <p class="text-body-secondary mb-0">Prueba otro día o con otro número de comensales.</p>
-      </div>
-<% } else { -%>
-<% for (const [turno, lista] of [['Comidas', comidas], ['Cenas', cenas]]) { -%>
-<% if (lista.length) { -%>
-      <h3 class="h6 mt-2"><%= turno %></h3>
-      <div class="d-flex flex-wrap gap-2 mb-3">
-<% for (const hora of lista) { -%>
-        <a class="btn btn-outline-primary hora" href="<%= enlaceHora(hora) %>"><%= hora %></a>
-<% } -%>
-      </div>
-<% } -%>
-<% } -%>
-      <p class="form-text mb-0">Elige una hora para confirmar la reserva. Cada mesa se reserva <%= Number(cfg.duration_min) %> minutos.</p>
-<% } -%>
-    </section>
-  </div>
-</div>
+            <a href="/misReservas">
+                <button type="button">Mis reservas</button>
+            </a>
+
+            <a href="/miPerfil">
+                <button type="button">Mi perfil</button>
+            </a>
+
+            <a href="/solicitarReservaGrupo">
+                <button type="button">Reserva de grupo</button>
+            </a>
+
+            <a href="/misSolicitudesGrupo">
+                <button type="button">Mis solicitudes</button>
+            </a>
+
+            <a href="/vincularReserva">
+                <button type="button">Vincular reserva</button>
+            </a>
+
+            <form action="/cerrarSesion" method="POST">
+                <button type="submit">Cerrar sesión</button>
+            </form>
+        </div>
+    </nav>
+</header>
+
+<body>
+
+    <main>
+        <section class="centro">
+            <div class="titulo">
+                <h1>Reservar una mesa</h1>
+                <p>Indica cuándo quieres venir y cuántas personas seréis.</p>
+            </div>
+            <!-- CONSULTAR DISPONIBILIDAD -->
+            <div class="tarjeta">
+                <h2>Datos de la reserva</h2>
+                <div class="datos">
+                    <form action="/reservar" method="POST">
+                        <label for="fecha">Fecha:</label>
+                        <input type="date" id="fecha" name="fecha" value="<%= fecha || '' %>" required>
+                        <label for="comensales">Número de comensales:</label>
+                        <input type="number" id="comensales" name="comensales" min="1" value="<%= comensales || 2 %>" required>
+                        <div class="botones">
+                            <button type="submit">Consultar disponibilidad</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            <h5> </h5>
+            <!-- HORARIOS DISPONIBLES -->
+            <% if (typeof horarios !== 'undefined') { %>
+                <div class="tarjeta">
+                    <h2>Horarios disponibles</h2>
+                    <% if (horarios.length > 0) { %>
+                        <% horarios.forEach(hora => { %>
+                            <div class="datos">
+                                <form action="/confirmarReserva" method="POST">
+                                    <input type="hidden" name="fecha" value="<%= fecha %>">
+                                    <input type="hidden" name="comensales" value="<%= comensales %>">
+                                    <input type="hidden" name="hora" value="<%= hora %>">
+                                    <h2>Horario: <%= hora %></h2>
+                                    <h3>Opciones adicionales</h3>
+                                    <p> Si necesitas alguna opción especial de menú o quieres añadir una petición, puedes indicarlo a continuación. </p>
+                                    <% configuracion.menu_options.forEach(opcion => { %>
+                                        <label>
+                                            <input type="checkbox" name="menu_options" value="<%= opcion.id %>" class="opcion-menu">
+                                            <%= opcion.name %>
+                                        </label>
+                                    <% }); %>
+                                    <label for="nota">Nota o petición especial:</label>
+                                    <textarea id="nota" name="note" maxlength="200" rows="3" class="nota-reserva"></textarea>
+                                    <label>
+                                        <input type="checkbox" name="consent" value="true" class="consentimiento">
+                                        Acepto compartir mis preferencias alimentarias con el restaurante.
+                                    </label>
+                                    <div class="botones">
+                                        <button type="submit">Confirmar reserva</button>
+                                    </div>
+                                </form>
+                            </div>
+                        <% }); %>
+                    <% } else { %>
+                        <p>No hay horarios disponibles para esta fecha.</p>
+                    <% } %>
+                </div>
+            <% } %>
+            <!-- RESERVA REALIZADA -->
+            <% if (typeof reserva !== 'undefined') { %>
+                <div class="tarjeta">
+                    <h2 class="bienvenida">¡Reserva realizada correctamente!</h2>
+                    <div class="info">
+                        <p><strong>Fecha:</strong> <%= reserva.date %></p>
+                        <p><strong>Hora:</strong> <%= reserva.time %></p>
+                        <p><strong>Comensales:</strong> <%= reserva.party %></p>
+                        <p><strong>Estado:</strong> <%= reserva.status %></p>
+                    </div>
+                    <% if (qrImagen) { %>
+                        <h3>Tu código QR</h3>
+                        <img src="<%= qrImagen %>" alt="Código QR de la reserva">
+                    <% } else { %>
+                        <p>El QR todavía no está disponible para esta reserva.</p>
+                    <% } %>
+                </div>
+            <% } %>
+            <h5> </h5>
+            <div class="botones">
+                <a href="/">
+                    <button type="button">Volver al inicio</button>
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <%# CON ESTE SCRIPT OBLIGAMOS A QUE SI EL CLIENTE SELECCIONA UN TIPO DE MENU Y/O MANDA UNA NOTA SOBRE LA RESERVA, ESTE OBLIGADO A ACEPTAR LA CASILLA DE LOS CONSENTIMIENTOS %>
+    <script>
+        document.querySelectorAll('form[action="/confirmarReserva"]').forEach(form => {
+            form.addEventListener('submit', function(event) {
+                const consentimiento = form.querySelector('.consentimiento');
+                const opciones = form.querySelectorAll('.opcion-menu:checked');
+                const nota = form.querySelector('.nota-reserva');
+                const hayPreferencias =
+                    opciones.length > 0 ||
+                    nota.value.trim() !== '';
+                if (hayPreferencias && !consentimiento.checked) {
+                    event.preventDefault();
+                    alert(
+                        'Debes aceptar el consentimiento para indicar opciones de menú o escribir una nota.'
+                    );
+                    consentimiento.focus();
+                }
+            });
+        });
+    </script>
+    <footer>
+        <div class="contacto">
+            <h3>Contacto</h3>
+            <p>Correo electrónico: contacto@mesalista.es</p>
+            <p>Teléfono: +34 600 000 000</p>
+        </div>
+
+        <div class="botones">
+            <a href="/trabajador">
+                <button type="button">Acceso para trabajadores y admin</button>
+            </a>
+        </div>
+
+        <div>
+            <p>© 2026 MesaLista. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+<script src="/src/cliente/index.js"></script>
+
+</body>
+</html>
