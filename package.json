@@ -1,19 +1,18 @@
 {
-  "name": "web-mesalista",
+  "name": "mesalista-web",
   "version": "1.0.0",
-  "description": "Web integrada con el servidor de MesaLista",
-  "main": "servidor.js",
+  "description": "MesaLista · web de reservas para clientes y panel del restaurante (Node.js, Bootstrap 5.3)",
+  "private": true,
+  "type": "module",
+  "main": "src/servidor.js",
   "engines": {
-    "node": ">=20"
+    "node": ">=20.11"
   },
   "scripts": {
-    "start": "node servidor.js"
+    "start": "node src/servidor.js"
   },
   "dependencies": {
-    "ejs": "^3.1.10",
-    "express": "^5.1.0",
-    "express-session": "^1.19.0",
-    "qrcode": "^1.5.4",
-    "session-file-store": "^1.5.0"
-  }
+    "ejs": "3.1.10"
+  },
+  "license": "UNLICENSED"
 }
