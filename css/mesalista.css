@@ -894,3 +894,323 @@ main .formulario-ancho > * {
 main .formulario-ancho > section.centro {
     max-width: 680px;
 }
+
+
+/* ---------------------------------------------------------------- AGENDA: VISTA DETALLE
+   Como la vista «Detalles» del Explorador de Windows: una fila por reserva, columnas
+   que se ordenan al pulsar su cabecera y filas que se despliegan con todos los datos. */
+.vista-detalle {
+    padding: 0;
+    overflow: hidden;
+}
+
+.detalle-barra {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--tarjeta-borde);
+}
+
+.detalle-barra h2 {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.detalle-cuenta {
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.1rem 0.6rem;
+    border-radius: 999px;
+    background-color: var(--boton);
+    color: var(--texto-claro);
+}
+
+.detalle-herramientas {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.tarjeta .detalle-herramientas input,
+.tarjeta .detalle-herramientas select {
+    width: auto;
+    min-width: 11rem;
+    padding: 0.4rem 0.8rem;
+    font-size: 0.9rem;
+}
+
+.tarjeta .detalle-herramientas button {
+    padding: 0.4rem 0.9rem;
+    font-size: 0.9rem;
+}
+
+.detalle-vacio,
+.detalle-pie {
+    padding: 1.25rem;
+    margin: 0;
+    text-align: center;
+}
+
+.detalle-contenedor {
+    overflow-x: auto;
+}
+
+/* LA TABLA */
+.detalle-tabla {
+    margin: 0;
+    font-size: 0.92rem;
+    min-width: 640px;
+}
+
+.detalle-tabla thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 0;
+    border-radius: 0 !important;
+    border-right: 1px solid var(--tarjeta-borde);
+    white-space: nowrap;
+}
+
+.detalle-tabla thead th:last-child {
+    border-right: none;
+}
+
+/* LA CABECERA DE CADA COLUMNA ES UN BOTÓN PARA ORDENAR */
+.tarjeta .detalle-tabla th button {
+    all: unset;
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    padding: 0.55rem 0.75rem;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.tarjeta .detalle-tabla th button:hover {
+    background-color: rgba(255, 255, 255, 0.35);
+    transform: none;
+    box-shadow: none;
+}
+
+.tarjeta .detalle-tabla th button:focus-visible {
+    outline: 3px solid var(--boton);
+    outline-offset: -3px;
+}
+
+.detalle-tabla th[aria-sort="ascending"] button::after { content: ' ▲'; font-size: 0.7em; }
+.detalle-tabla th[aria-sort="descending"] button::after { content: ' ▼'; font-size: 0.7em; }
+
+.detalle-tabla td {
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--tarjeta-borde);
+}
+
+.col-flecha {
+    width: 2rem;
+    text-align: center !important;
+    padding-left: 0.5rem !important;
+    padding-right: 0 !important;
+}
+
+.col-numero {
+    text-align: right !important;
+}
+
+/* FILAS: SE RESALTAN AL PASAR Y AL ELEGIRLAS */
+.detalle-tabla tr.fila {
+    cursor: pointer;
+    background-color: var(--campo);
+}
+
+.detalle-tabla tbody:nth-of-type(even) tr.fila {
+    background-color: transparent;
+}
+
+.detalle-tabla tr.fila:hover {
+    background-color: rgba(255, 255, 255, 0.55);
+}
+
+.detalle-tabla tr.fila.seleccionada,
+.detalle-tabla tr.fila:focus-visible {
+    background-color: var(--tabla-cabecera);
+    outline: 1px solid var(--boton);
+    outline-offset: -1px;
+}
+
+.flecha {
+    display: inline-block;
+    transition: transform 0.15s;
+}
+
+.reserva-fila.abierta .flecha {
+    transform: rotate(90deg);
+}
+
+.hasta {
+    opacity: 0.65;
+    font-size: 0.85em;
+}
+
+.marca-cuenta {
+    color: var(--boton);
+    font-size: 0.7em;
+    vertical-align: middle;
+}
+
+/* ESTADO DE LA RESERVA (COLORES DE LA LEYENDA DE LA SALA) */
+.estado {
+    display: inline-block;
+    padding: 0.1rem 0.55rem;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    border: 1px solid;
+    white-space: nowrap;
+}
+
+.estado-confirmed { background-color: #C5DCC3; border-color: #657C68; }
+.estado-seated { background-color: #A8C6A5; border-color: #536A56; }
+.estado-completed { background-color: #D1D5D0; border-color: #858D84; }
+.estado-cancelled,
+.estado-no_show { background-color: #E8B9B3; border-color: #B85B52; }
+.estado-pending_payment { background-color: #F1DDA5; border-color: #B99A45; }
+
+/* LO QUE SE DESPLIEGA */
+.detalle-tabla tr.fila-detalle > td {
+    padding: 0;
+    background-color: var(--fondo);
+    border-bottom: 2px solid var(--boton);
+}
+
+.detalle-panel {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+    gap: 1rem 1.5rem;
+    padding: 1rem 1.25rem 0.5rem 2.75rem;
+}
+
+.detalle-grupo h3 {
+    margin: 0 0 0.4rem;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    opacity: 0.8;
+}
+
+.detalle-grupo dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.2rem 0.75rem;
+    margin: 0;
+}
+
+.detalle-grupo dt {
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.detalle-grupo dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.detalle-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+    padding: 0.75rem 1.25rem 1rem 2.75rem;
+    border-top: 1px dashed var(--tarjeta-borde);
+}
+
+.detalle-acciones form {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    flex-wrap: wrap;
+}
+
+.tarjeta .detalle-acciones input[type="number"] {
+    width: 5rem;
+    min-width: 0;
+    padding: 0.35rem 0.6rem;
+}
+
+.tarjeta .detalle-acciones button {
+    padding: 0.4rem 0.9rem;
+    font-size: 0.9rem;
+}
+
+.tarjeta .detalle-acciones button.peligro {
+    background-color: transparent;
+    color: var(--boton);
+}
+
+/* EN PANTALLAS ESTRECHAS SE OCULTAN LAS COLUMNAS MENOS IMPORTANTES (SIGUEN AL DESPLEGAR) */
+@media (max-width: 760px) {
+    .detalle-tabla {
+        min-width: 0;
+        display: table;
+    }
+
+    .col-opcional {
+        display: none;
+    }
+
+    .detalle-panel,
+    .detalle-acciones {
+        padding-left: 1rem;
+    }
+
+    .tarjeta .detalle-herramientas input,
+    .tarjeta .detalle-herramientas select {
+        min-width: 0;
+        flex: 1 1 9rem;
+    }
+}
+
+/* COMO EN EL EXPLORADOR: COLUMNAS DE ANCHO FIJO, CADA CELDA EN UNA LÍNEA Y LO QUE NO
+   CABE TERMINA EN «…» (AL PASAR EL RATÓN SE VE ENTERO). ASÍ LA TABLA NUNCA ES MÁS
+   ANCHA QUE LA TARJETA Y LO DESPLEGADO SE VE COMPLETO. */
+.detalle-tabla {
+    table-layout: fixed;
+    min-width: 0;
+}
+
+.detalle-tabla tr.fila > td,
+.detalle-tabla thead th {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.detalle-tabla th:nth-child(1) { width: 2.2rem; }
+.detalle-tabla th:nth-child(2) { width: 11%; }
+.detalle-tabla th:nth-child(4) { width: 12%; }
+.detalle-tabla th:nth-child(5) { width: 6%; }
+.detalle-tabla th:nth-child(6) { width: 12%; }
+.detalle-tabla th:nth-child(7) { width: 9%; }
+.detalle-tabla th:nth-child(8) { width: 13%; }
+.detalle-tabla th:nth-child(9) { width: 10%; }
+.detalle-tabla th:nth-child(10) { width: 7%; }
+
+/* EN EL MÓVIL, CON MENOS COLUMNAS, CADA UNA ES MÁS ANCHA */
+@media (max-width: 760px) {
+    .detalle-tabla th:nth-child(2) { width: 18%; }
+    .detalle-tabla th:nth-child(5) { width: 15%; }
+    .detalle-tabla th:nth-child(8) { width: 32%; }
+
+    /* LA MESA Y LA HORA DE FIN SE VEN AL DESPLEGAR */
+    .detalle-tabla th:nth-child(6),
+    .detalle-tabla td:nth-child(6),
+    .detalle-tabla .hasta {
+        display: none;
+    }
+}
