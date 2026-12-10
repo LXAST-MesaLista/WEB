@@ -15,7 +15,7 @@ Group=mesalista-web
 WorkingDirectory=__APP_DIR__
 Environment=NODE_ENV=production
 Environment=TZ=Europe/Madrid
-ExecStart=__NODE__ __APP_DIR__/servidor.js
+ExecStart=__NODE__ __APP_DIR__/src/servidor.js
 # El servicio vuelve a arrancar solo si se cae.
 Restart=always
 RestartSec=2
