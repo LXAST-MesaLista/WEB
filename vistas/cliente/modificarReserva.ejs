@@ -68,7 +68,7 @@
                 <form action="/modificarReserva/<%= reserva.id %>" method="POST">
                     <label for="fecha">Fecha:</label>
                     <br>
-                    <input type="date" id="fecha" name="fecha" value="<%= reserva.date %>" required>
+                    <input type="date" id="fecha" name="fecha" value="<%= reserva.date %>" min="<%= configuracion.today %>" required>
                     <br><br>
                     <label for="hora">Hora:</label>
                     <br>
@@ -76,7 +76,7 @@
                     <br><br>
                     <label for="comensales">Número de comensales:</label>
                     <br>
-                    <input type="number" id="comensales" name="comensales" value="<%= reserva.party %>" min="1" required>
+                    <input type="number" id="comensales" name="comensales" value="<%= reserva.party %>" min="<%= configuracion.min_party || 1 %>" max="<%= Math.max(Number(configuracion.max_party) || reserva.party, reserva.party) %>" required>
                     <br><br>
                     <h3>Preferencias de menú</h3>
                     <% configuracion.menu_options.forEach(opcion => { %>

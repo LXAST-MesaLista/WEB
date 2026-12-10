@@ -108,6 +108,30 @@ app.use(session({
 //RECORDAR LA PETICIÓN QUE SE ESTÁ ATENDIENDO (VA DESPUÉS DE LA SESIÓN)
 app.use(recordarPeticion);
 
+//LOS ERRORES SE ENSEÑAN CON EL ESTILO DE LA WEB: CUANDO UNA RUTA RESPONDE
+//res.status(4xx o 5xx).send('mensaje'), SE PINTA vistas/aviso.ejs CON ESE MENSAJE
+app.use((req, res, next) => {
+    const enviar = res.send.bind(res);
+    res.send = (cuerpo) => {
+        const esTexto = typeof cuerpo === 'string' && !cuerpo.trimStart().startsWith('<');
+        if (res.statusCode < 400 || !esTexto || res.get('Content-Type')) {
+            return enviar(cuerpo);
+        }
+        res.send = enviar;
+        const zona = req.originalUrl.startsWith('/admin') ? 'admin'
+            : req.originalUrl.startsWith('/trabajador') ? 'trabajador' : 'cliente';
+        const datos = {
+            zona,
+            estado: res.statusCode,
+            mensaje: cuerpo,
+            inicio: zona === 'admin' ? '/admin' : zona === 'trabajador' ? '/trabajador' : '/',
+            entrar: zona === 'cliente' ? '/iniciarSesion' : '/trabajador/iniciarSesion'
+        };
+        return res.render('aviso', datos, (error, html) => enviar(error ? cuerpo : html));
+    };
+    next();
+});
+
 //Conectar las rutas de cliente, trabajador y administrador
 app.use(APIcliente);
 app.use('/trabajador', APItrabajador);
@@ -115,7 +139,7 @@ app.use('/admin', APIadmin);
 
 //PÁGINA QUE NO EXISTE
 app.use((req, res) => {
-    res.status(404).send('La página que buscas no existe.');
+    res.status(404).send('La página que buscas no existe o ha cambiado de dirección.');
 });
 
 //ERROR NO PREVISTO EN UNA RUTA: SE APUNTA EN LA CONSOLA Y NO SE ENSEÑA AL NAVEGADOR

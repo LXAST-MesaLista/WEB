@@ -15,7 +15,7 @@ async function consultarDisponibilidad(fecha, comensales) {
     //ESPERAMOS LA RESPUESTA DEL SERVIDOR
     const resultado = await respuesta.json();
     if (!respuesta.ok) {
-        const error = new Error('Error al consultar la disponibilidad');
+        const error = new Error(resultado?.error?.message || 'Error al consultar la disponibilidad');
         error.status = respuesta.status;
         throw error;
     }

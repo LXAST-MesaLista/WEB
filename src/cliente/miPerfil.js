@@ -19,7 +19,7 @@ async function obtenerPerfil(token) {
 
     // COMPROBAR SI LA PETICIÓN HA SIDO CORRECTA
     if (!respuesta.ok) {
-        const error = new Error('Error al obtener el perfil');
+        const error = new Error(resultado?.error?.message || 'Error al obtener el perfil');
 
         error.status = respuesta.status;
         throw error;

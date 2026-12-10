@@ -20,7 +20,7 @@ async function recuperarContrasena(email) {
 
     // COMPROBAR SI LA PETICIÓN HA SIDO CORRECTA
     if (!respuesta.ok) {
-        const error = new Error('Error al solicitar la recuperción');
+        const error = new Error(resultado?.error?.message || 'Error al solicitar la recuperción');
 
         error.status = respuesta.status;
         error.code = resultado.error?.code;

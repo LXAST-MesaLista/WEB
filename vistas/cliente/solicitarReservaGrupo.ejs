@@ -9,6 +9,7 @@
     <link rel="icon" href="/imagenes/logoMesaLista.svg"/>
     <link rel="stylesheet" href="/styles.css">
     <link rel="stylesheet" href="/generica.css">
+    <link rel="stylesheet" href="/tarjeta.css">
 </head>
 
 <body>
@@ -72,6 +73,7 @@
                     <!-- PRIMER PASO: CONSULTAR HORARIOS -->
                     <h2>1. Selecciona una fecha</h2>
                     <form action="/consultarHorariosGrupo" method="POST">
+                        <input type="hidden" name="comensales" value="<%= typeof comensales !== 'undefined' ? comensales : '' %>">
                         <label for="fecha">Fecha:</label>
                         <br>
                         <input type="date" id="fecha" name="fecha" value="<%= fecha %>" min="<%= configuracion.today %>" required>
@@ -98,7 +100,7 @@
                                 <br><br>
                                 <label for="comensales">Número de comensales:</label>
                                 <br>
-                                <input type="number" id="comensales" name="comensales" min="<%= configuracion.max_party + 1 %>" max="<%= configuracion.max_group_party %>" required>
+                                <input type="number" id="comensales" name="comensales" min="<%= Number(configuracion.max_party) + 1 %>" max="<%= configuracion.max_group_party %>" value="<%= typeof comensales !== 'undefined' ? comensales : '' %>" required>
                                 <p>
                                     Las solicitudes de grupo son para más de
                                     <%= configuracion.max_party %> personas y hasta

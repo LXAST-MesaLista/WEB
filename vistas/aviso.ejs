@@ -1,0 +1,82 @@
+<%#
+    PÁGINA DE AVISO: LA PINTA servidor.js CUANDO UNA RUTA RESPONDE CON UN ERROR EN TEXTO
+    (res.status(4xx/5xx).send('mensaje')). ASÍ LOS ERRORES SE VEN CON EL ESTILO DE LA WEB.
+    Variables: zona ('cliente', 'trabajador' o 'admin'), estado, mensaje, inicio, entrar.
+%>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aviso - MesaLista</title>
+
+    <link rel="icon" href="/imagenes/logoMesaLista.svg"/>
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/generica.css">
+    <link rel="stylesheet" href="/tarjeta.css">
+    <% if (zona === 'trabajador') { %>
+        <link rel="stylesheet" href="/coloresTrabajador.css">
+    <% } else if (zona === 'admin') { %>
+        <link rel="stylesheet" href="/coloresAdmin.css">
+    <% } %>
+</head>
+
+<body class="<%= zona === 'trabajador' ? 'paginaTrabajador' : zona === 'admin' ? 'paginaAdmin' : '' %>">
+    <header>
+        <nav>
+            <div class="marca">
+                <a href="<%= inicio %>">
+                    <img src="/imagenes/logoMesaLista.svg" alt="Logo MesaLista">
+                </a>
+                <h1>MesaLista</h1>
+            </div>
+            <div class="botones">
+                <a href="<%= inicio %>">
+                    <button type="button">Inicio</button>
+                </a>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="centro">
+            <div class="titulo">
+                <h1><%= estado === 404 ? 'Página no encontrada' : estado === 401 ? 'Sesión caducada' : 'No se ha podido completar' %></h1>
+            </div>
+            <div class="tarjeta">
+                <p class="aviso error"><%= mensaje %></p>
+                <div class="botones">
+                    <% if (estado === 401) { %>
+                        <a href="<%= entrar %>">
+                            <button type="button">Iniciar sesión</button>
+                        </a>
+                    <% } else if (estado !== 404) { %>
+                        <button type="button" id="volverAtras">Volver atrás</button>
+                    <% } %>
+                    <a href="<%= inicio %>">
+                        <button type="button">Ir al inicio</button>
+                    </a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="contacto">
+            <h3>Contacto</h3>
+            <p>Correo electrónico: contacto@mesalista.es</p>
+            <p>Teléfono: +34 600 000 000</p>
+        </div>
+        <div>
+            <p>© 2026 MesaLista. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+    <script>
+        //VOLVER AL FORMULARIO ANTERIOR CONSERVANDO LO QUE SE HABÍA ESCRITO
+        const volverAtras = document.getElementById('volverAtras');
+        if (volverAtras) {
+            volverAtras.addEventListener('click', () => history.back());
+        }
+    </script>
+</body>
+</html>
