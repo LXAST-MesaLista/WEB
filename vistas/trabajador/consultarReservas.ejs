@@ -27,9 +27,17 @@
                 <span></span>
             </button>
             <div class="botones">
-                <a href="/trabajador">
-                    <button type="button">Volver</button>
+                <a href="/trabajador/miPerfil">
+                    <button type="button">Mi perfil</button>
                 </a>
+
+                <a href="/trabajador/cerrarLocal">
+                    <button type="button">Cerrar local</button>
+                </a>
+
+                <form action="/trabajador/cerrarSesion" method="POST">
+                    <button type="submit">Cerrar sesión</button>
+                </form>
             </div>
         </nav>
     </header>
@@ -38,8 +46,33 @@
         <section class="centro">
             <div class="titulo">
                 <h1>Agenda de reservas</h1>
-                <p>Consulta y gestiona las reservas del restaurante.</p>
+                <p>Reservas del <strong><%= fecha %></strong>. Desde aquí se gestiona todo el servicio.</p>
             </div>
+            <!-- ACCESOS RÁPIDOS AL RESTO DEL PANEL -->
+            <div class="tarjeta">
+                <h2>Accesos rápidos</h2>
+                <div class="botones">
+                    <a href="/trabajador/registrarLlegadaQR">
+                        <button type="button">Llegada con QR</button>
+                    </a>
+                    <a href="/trabajador/crearReservaPresencial">
+                        <button type="button">Reserva en el local</button>
+                    </a>
+                    <a href="/trabajador/sentarClientes">
+                        <button type="button">Clientes sin reserva</button>
+                    </a>
+                    <a href="/trabajador/consultarSala">
+                        <button type="button">Sala</button>
+                    </a>
+                    <a href="/trabajador/solicitudesGrupo">
+                        <button type="button">Solicitudes de grupo</button>
+                    </a>
+                    <a href="/trabajador/bloqueos">
+                        <button type="button">Mesas bloqueadas</button>
+                    </a>
+                </div>
+            </div>
+            <h5> </h5>
             <!-- FILTROS Y EXPORTACIÓN -->
             <div class="tarjeta">
                 <h2>Consultar reservas</h2>

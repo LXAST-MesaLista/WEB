@@ -97,11 +97,11 @@
                     <div class="info">
                         <p>
                             Porcentaje de ausencias:
-                            <strong><%= estadisticas.no_show_rate %></strong>
+                            <strong><%= estadisticas.no_show_rate === null ? '—' : estadisticas.no_show_rate + ' %' %></strong>
                         </p>
                         <p>
                             Porcentaje de cancelaciones:
-                            <strong><%= estadisticas.cancel_rate %></strong>
+                            <strong><%= estadisticas.cancel_rate === null ? '—' : estadisticas.cancel_rate + ' %' %></strong>
                         </p>
                     </div>
                 </div>
@@ -240,7 +240,7 @@
                                             <td><%= franja.reservations %></td>
                                             <td><%= franja.people %></td>
                                             <td><%= franja.capacity %></td>
-                                            <td><%= (franja.occupancy * 100).toFixed(1) %>%</td>
+                                            <td><%= franja.occupancy === null ? '—' : franja.occupancy + ' %' %></td>
                                         </tr>
                                     <% }) %>
                                 </tbody>

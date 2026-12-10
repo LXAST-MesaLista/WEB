@@ -210,7 +210,15 @@
                 return;
             }
             agregarDato('Identificador', reserva.id);
-            agregarDato('Estado', reserva.status);
+            const estadosReserva = {
+                pending_payment: 'Pendiente de pago',
+                confirmed: 'Confirmada',
+                seated: 'En curso',
+                completed: 'Terminada',
+                cancelled: 'Cancelada',
+                no_show: 'No se presentó'
+            };
+            agregarDato('Estado', estadosReserva[reserva.status] || reserva.status);
             agregarDato('Origen', reserva.source);
             agregarDato('Nombre', reserva.name);
             agregarDato('Teléfono', reserva.phone);
@@ -252,7 +260,8 @@
                 const tituloBloqueo = document.createElement('h3');
                 tituloBloqueo.textContent = 'Información del bloqueo';
                 fichaMesa.appendChild(tituloBloqueo);
-                agregarDato('Bloqueo', JSON.stringify(mesa.hold));
+                agregarDato('Motivo', mesa.hold.reason);
+                agregarDato('Hasta', mesa.hold.until);
             }
             //MOSTRAR RESERVA ACTUAL
             mostrarReserva('Reserva actual', mesa.current);

@@ -672,8 +672,10 @@ router.post('/personal/:id/modificar', comprobarAdmin, async (req, res) => {
         if (req.body.rol) {
             cambios.role = req.body.rol;
         }
-        if (req.body.activa !== undefined) {
-            cambios.active = req.body.activa === 'true';
+        //EL FORMULARIO DEL PERSONAL LO ENVÍA COMO «activo»
+        const activa = req.body.activa ?? req.body.activo;
+        if (activa !== undefined) {
+            cambios.active = activa === 'true';
         }
         if (req.body.contrasena) {
             cambios.password = req.body.contrasena;

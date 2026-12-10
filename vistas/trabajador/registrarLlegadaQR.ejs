@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="/coloresTrabajador.css">
 
     <!-- BIBLIOTECA PARA LEER CODIGOS QR -->
-    <script src="https://unpkg.com/html5-qrcode"></script>
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 </head>
 
 <body class="paginaTrabajador">
@@ -93,9 +93,10 @@
                     mensaje.textContent = 'No se ha detectado ninguna cámara.';
                     return;
                 }
-                mensaje.textContent = 'Cámara detectada: ' + camaras[0].label;
+                mensaje.textContent = 'Cámara detectada.';
+                //EN EL MÓVIL SE USA LA CÁMARA TRASERA (LA PRIMERA DE LA LISTA SUELE SER LA FRONTAL)
                 await lector.start(
-                    camaras[0].id,
+                    camaras.length > 1 ? { facingMode: 'environment' } : camaras[0].id,
                     { fps: 10, qrbox: { width: 250, height: 250 } },
                     // CUANDO SE DETECTA UN QR
                     async (textoQR) => {
