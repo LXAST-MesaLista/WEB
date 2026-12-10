@@ -3,7 +3,7 @@
 
 //ESTA CLASE PERMITE AL ADMIN CONSULTAR LOS HORARIOS DEL RESTAURANTE
 async function consultarHorario(token, ip) {
-    const { API_URL, fetch } = require('../conexionAPI');
+    const API_URL = process.env.API_URL;
     const respuesta = await fetch(`${API_URL}/api/v1/admin/schedule`, {
         method: 'GET',
         headers: {

@@ -1,4 +1,56 @@
-<%- include('../parciales/cabecera', { titulo: 'Gestión del personal', zona: 'admin' }) %>
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión del personal</title>
+
+    <link rel="icon" href="/imagenes/logoMesaLista.svg"/>
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/generica.css">
+    <link rel="stylesheet" href="/tarjeta.css">
+    <link rel="stylesheet" href="/coloresAdmin.css">
+
+    <style>
+        main {
+            flex-direction: column;
+        }
+    </style>
+</head>
+
+<body class="paginaAdmin">
+    <header>
+        <nav>
+            <div class="marca">
+                <a href="/admin">
+                    <img src="/imagenes/logoMesaLista.svg" alt="Logo MesaLista">
+                </a>
+                <h1>MesaLista</h1>
+            </div>
+
+            <button id="botonMenu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+            <div class="botones">
+                <a href="/trabajador/miPerfil">
+                    <button type="button">Mi perfil</button>
+                </a>
+
+                <a href="/trabajador/cerrarLocal">
+                    <button type="button">Cerrar local</button>
+                </a>
+
+                <form action="/trabajador/cerrarSesion" method="POST">
+                    <button type="submit">Cerrar sesión</button>
+                </form>
+            </div>
+        </nav>
+    </header>
+
     <main>
         <section class="centro">
             <div class="titulo">
@@ -33,6 +85,7 @@
                             <option value="staff">Trabajador</option>
                             <option value="admin">Administrador</option>
                         </select>
+                        <h5> </h5>
                         <div class="botones">
                             <button type="submit">Crear cuenta</button>
                         </div>
@@ -40,6 +93,7 @@
                 </div>
             </div>
         </section>
+        <h5> </h5>
         <section class="centro">
             <div class="titulo">
                 <h2>Cuentas del personal</h2>
@@ -64,6 +118,7 @@
                                         Administrador
                                     </option>
                                 </select>
+                                <h5> </h5>
                                 <label for="contrasena-<%= persona.id %>">Nueva contraseña:</label>
                                 <input type="password" id="contrasena-<%= persona.id %>" name="contrasena" minlength="10" placeholder="Dejar vacío para no cambiarla">
 
@@ -76,12 +131,14 @@
                                         Desactivada
                                     </option>
                                 </select>
+                                <h5> </h5>
                                 <div class="botones">
                                     <button type="submit">Guardar cambios</button>
                                 </div>
                             </form>
                         </div>
                     </div>
+                    <h5> </h5>
                 <% }) %>
             <% } else if (!error) { %>
                 <div class="tarjeta">
@@ -97,8 +154,19 @@
             </div>
         </section>
     </main>
-    <%- include('../parciales/pie', { zona: 'admin' }) %>
+    <footer>
+        <div class="contacto">
+            <h3>Contacto</h3>
+            <p>Correo electrónico: contacto@mesalista.es</p>
+            <p>Teléfono: +34 600 000 000</p>
+        </div>
 
+        <div>
+            <p>© 2026 MesaLista. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <script src="/src/cliente/index.js"></script>
 </body>
 
 </html>

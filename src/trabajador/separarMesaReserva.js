@@ -1,12 +1,10 @@
-const { API_URL, fetch } = require('../conexionAPI');
-
 //LA FUNCION ES ASINCRONA PORQUE VA A COMUNICARSE CON OTRO SERVIDOR
 //FUNCION separarMesaReserva QUE UTILIZARÁ SERVIDOR.JS
 
 //ESTA CLASE PERMITE PERMITE UNIR UNA MESA(O MESAS) A UNA RESERVA
 async function separarMesaReserva(token, idReserva, idMesa) {
     const respuesta = await fetch(
-        `${API_URL}/api/v1/panel/reservations/${idReserva}/separate`,
+        `${process.env.API_URL}/api/v1/panel/reservations/${idReserva}/separate`,
         {
             method: 'POST',
             headers: {

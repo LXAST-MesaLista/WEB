@@ -1,4 +1,43 @@
-<%- include('../parciales/cabecera', { titulo: 'Registrar llegada', zona: 'trabajador' }) %>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrar llegada - Trabajador</title>
+
+    <link rel="icon" href="/imagenes/logoMesaLista.svg"/>
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/generica.css">
+    <link rel="stylesheet" href="/coloresTrabajador.css">
+
+    <!-- BIBLIOTECA PARA LEER CODIGOS QR -->
+    <script src="https://unpkg.com/html5-qrcode"></script>
+</head>
+
+<body class="paginaTrabajador">
+    <header>
+        <nav>
+            <div class="marca">
+                <a href="/trabajador">
+                    <img src="/imagenes/logoMesaLista.svg" alt="Logo MesaLista">
+                </a>
+                <h1>MesaLista</h1>
+            </div>
+
+            <button id="botonMenu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+            <div class="botones">
+                <a href="/trabajador">
+                    <button type="button">Volver</button>
+                </a>
+            </div>
+        </nav>
+    </header>
+
     <main>
         <section>
             <div class="titulo">
@@ -21,7 +60,17 @@
         </section>
     </main>
 
-    <%- include('../parciales/pie', { zona: 'trabajador' }) %>
+    <footer>
+        <div class="contacto">
+            <h3>Contacto</h3>
+            <p>Correo electrónico: contacto@mesalista.es</p>
+            <p>Teléfono: +34 600 000 000</p>
+        </div>
+        <div>
+            <p>© 2026 MesaLista. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+    <script src="/src/cliente/index.js"></script>
     <script>
         // CREAR EL LECTOR QR
         const lector = new Html5Qrcode("lectorQR");
@@ -44,10 +93,9 @@
                     mensaje.textContent = 'No se ha detectado ninguna cámara.';
                     return;
                 }
-                mensaje.textContent = 'Cámara detectada.';
-                //EN EL MÓVIL SE USA LA CÁMARA TRASERA (LA PRIMERA DE LA LISTA SUELE SER LA FRONTAL)
+                mensaje.textContent = 'Cámara detectada: ' + camaras[0].label;
                 await lector.start(
-                    camaras.length > 1 ? { facingMode: 'environment' } : camaras[0].id,
+                    camaras[0].id,
                     { fps: 10, qrbox: { width: 250, height: 250 } },
                     // CUANDO SE DETECTA UN QR
                     async (textoQR) => {

@@ -1,7 +1,7 @@
 //LA FUNCION ES ASINCRONA PORQUE VA A COMUNICARSE CON OTRO SERVIDOR
 //FUNCION obtenerConfiguracion QUE UTILIZARÁ SERVIDOR.JS
-async function obtenerConfiguracion(ip) {
-    const { API_URL, fetch } = require('../conexionAPI');
+async function obtenerConfiguracion() {
+    const API_URL = process.env.API_URL;
     const cabeceras = {
         'X-Forwarded-For': ip
     };

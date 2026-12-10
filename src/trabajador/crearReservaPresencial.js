@@ -1,7 +1,7 @@
 //FUNCION UTILIZADA EN APItrabajador.js PARA QUE EL TRABAJADOR PUEDA CREAR UNA RESERVA PRESENCIAL/TELEFONICA
-async function crearReservaPresencial(token, datos, ip) {
+async function crearReservaPresencial(token, datos) {
     //DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
-    const { API_URL, fetch } = require('../conexionAPI');
+    const API_URL = process.env.API_URL;
     
     //CABECERAS DE LA PETICIÓN
     const cabeceras = {

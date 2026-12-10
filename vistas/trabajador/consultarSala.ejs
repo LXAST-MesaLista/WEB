@@ -1,4 +1,44 @@
-<%- include('../parciales/cabecera', { titulo: 'Estado de la sala', zona: 'trabajador', css: ['planoMesas'] }) %>
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estado de la sala - MesaLista</title>
+
+    <link rel="icon" href="/imagenes/logoMesaLista.svg"/>
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/generica.css">
+    <link rel="stylesheet" href="/tarjeta.css">
+    <link rel="stylesheet" href="/coloresTrabajador.css">
+    <link rel="stylesheet" href="/planoMesas.css">
+</head>
+
+<body class="paginaTrabajador">
+
+    <header>
+        <nav>
+            <div class="marca">
+                <a href="/trabajador">
+                    <img src="/imagenes/logoMesaLista.svg" alt="Logo MesaLista">
+                </a>
+                <h1>MesaLista</h1>
+            </div>
+
+            <button id="botonMenu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+            <div class="botones">
+                <a href="/trabajador">
+                    <button type="button">Volver</button>
+                </a>
+            </div>
+        </nav>
+    </header>
+
     <main>
         <section class="sala-contenedor">
 
@@ -115,7 +155,17 @@
         </section>
     </main>
 
-    <%- include('../parciales/pie', { zona: 'trabajador' }) %>
+    <footer>
+        <div class="contacto">
+            <h3>Contacto</h3>
+            <p>Correo electrónico: contacto@mesalista.es</p>
+            <p>Teléfono: +34 600 000 000</p>
+        </div>
+        <div>
+            <p>© 2026 MesaLista. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+    <script src="/src/cliente/index.js"></script>
     <script>
         //RECUPERAR LOS DATOS DE TODAS LAS MESAS
         const mesas = <%- JSON.stringify(sala ? sala.tables : []).replace(/</g, '\\u003c') %>;
@@ -160,15 +210,7 @@
                 return;
             }
             agregarDato('Identificador', reserva.id);
-            const estadosReserva = {
-                pending_payment: 'Pendiente de pago',
-                confirmed: 'Confirmada',
-                seated: 'En curso',
-                completed: 'Terminada',
-                cancelled: 'Cancelada',
-                no_show: 'No se presentó'
-            };
-            agregarDato('Estado', estadosReserva[reserva.status] || reserva.status);
+            agregarDato('Estado', reserva.status);
             agregarDato('Origen', reserva.source);
             agregarDato('Nombre', reserva.name);
             agregarDato('Teléfono', reserva.phone);
@@ -210,8 +252,7 @@
                 const tituloBloqueo = document.createElement('h3');
                 tituloBloqueo.textContent = 'Información del bloqueo';
                 fichaMesa.appendChild(tituloBloqueo);
-                agregarDato('Motivo', mesa.hold.reason);
-                agregarDato('Hasta', mesa.hold.until);
+                agregarDato('Bloqueo', JSON.stringify(mesa.hold));
             }
             //MOSTRAR RESERVA ACTUAL
             mostrarReserva('Reserva actual', mesa.current);

@@ -1,7 +1,7 @@
 async function obtenerPerfil(token) {
 
     // DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
-    const { API_URL, fetch } = require('../conexionAPI');
+    const API_URL = process.env.API_URL;
 
     // ENVIAR PETICIÓN GET PARA OBTENER EL PERFIL
     const respuesta = await fetch(
@@ -19,7 +19,7 @@ async function obtenerPerfil(token) {
 
     // COMPROBAR SI LA PETICIÓN HA SIDO CORRECTA
     if (!respuesta.ok) {
-        const error = new Error(resultado?.error?.message || 'Error al obtener el perfil');
+        const error = new Error('Error al obtener el perfil');
 
         error.status = respuesta.status;
         throw error;

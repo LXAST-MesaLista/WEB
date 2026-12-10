@@ -15,9 +15,6 @@ observador.observe(galeria);
 const botonMenu = document.getElementById("botonMenu");
 const botones = document.querySelector(".botones");
 
-//ALGUNAS PÁGINAS NO TIENEN MENÚ DESPLEGABLE: SIN ESTA COMPROBACIÓN EL SCRIPT SE PARARÍA
-if (botonMenu && botones) {
-    botonMenu.addEventListener("click", () => {
-        botones.classList.toggle("abierto");
-    });
-}
+botonMenu.addEventListener("click", () => {
+    botones.classList.toggle("abierto");
+});

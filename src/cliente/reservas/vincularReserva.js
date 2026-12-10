@@ -5,7 +5,7 @@
 async function vincularReserva(token, datos) {
 
     //DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
-    const { API_URL, fetch } = require('../../conexionAPI');
+    const API_URL = process.env.API_URL;
 
     //ENVIAR PETICIÓN POST PARA VINCULAR LA RESERVA
     const respuesta = await fetch(

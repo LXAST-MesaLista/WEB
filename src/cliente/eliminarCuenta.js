@@ -1,7 +1,7 @@
 async function eliminarCuenta(token, password) {
 
     // DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
-    const { API_URL, fetch } = require('../conexionAPI');
+    const API_URL = process.env.API_URL;
 
     // ENVIAR PETICIÓN GET PARA OBTENER EL PERFIL
     const respuesta = await fetch(
@@ -21,7 +21,7 @@ async function eliminarCuenta(token, password) {
 
     // COMPROBAR SI LA PETICIÓN HA SIDO CORRECTA
     if (!respuesta.ok) {
-        const error = new Error(resultado?.error?.message || 'Error al eliminar la cuenta');
+        const error = new Error('Error al eliminar la cuenta');
 
         error.status = respuesta.status;
         error.code = resultado.error?.code;

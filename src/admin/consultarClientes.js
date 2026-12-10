@@ -3,7 +3,7 @@
 
 //ESTA CLASE PERMITE AL ADMIN CONSULTAR TODA LA INFORMACION DE LOS CLIENTES, OJO NO PERMITE MODIFICARLA
 async function consultarClientes(token, busqueda, ip) {
-    const { API_URL, fetch } = require('../conexionAPI');
+    const API_URL = process.env.API_URL;
     const parametros = new URLSearchParams();
     if (busqueda) {
         parametros.append('q', busqueda);

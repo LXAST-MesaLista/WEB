@@ -9,8 +9,6 @@ const fs = require('fs');
 const APIcliente = require('./src/cliente/APIcliente');
 const APItrabajador = require('./src/trabajador/APItrabajador');
 const APIadmin = require('./src/admin/APIadmin');
-//PARA QUE LAS LLAMADAS A LA API LLEVEN LA IP Y EL PROTOCOLO DEL NAVEGADOR
-const { recordarPeticion } = require('./src/conexionAPI');
 
 const app = express();
 
@@ -42,23 +40,12 @@ app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'vistas'));
 app.use(express.static(path.join(__dirname, 'css')));
 app.use('/imagenes', express.static(path.join(__dirname, 'imagenes')));
-//EL JAVASCRIPT DEL NAVEGADOR (MENÚ DEL MÓVIL Y GALERÍA): LAS VISTAS LO PIDEN EN /src/cliente/index.js
-app.get('/src/cliente/index.js', (req, res) => {
-    res.sendFile(path.join(__dirname, 'src', 'cliente', 'index.js'));
-});
 
 //Permitir recibir datos de formularios
 app.use(express.urlencoded({ extended: true }));
-//EN EXPRESS 5, SI UN POST LLEGA SIN FORMULARIO req.body ES undefined Y req.body.email FALLARÍA
-app.use((req, res, next) => {
-    req.body = req.body || {};
-    next();
-});
 
 //Configuración de sesiones
-//EN EL SERVIDOR, instalar.sh GUARDA UNA CLAVE ALEATORIA EN config.json (sesiones.secreto)
 const SESSION_SECRET = process.env.SESSION_SECRET ||
-    CONFIGURACION.sesiones?.secreto ||
     (!PRODUCCION ? 'clave-de-desarrollo' : null);
 
 if (!SESSION_SECRET) {
@@ -105,64 +92,10 @@ app.use(session({
     }
 }));
 
-//RECORDAR LA PETICIÓN QUE SE ESTÁ ATENDIENDO (VA DESPUÉS DE LA SESIÓN)
-app.use(recordarPeticion);
-
-//DATOS QUE USA LA CABECERA COMÚN (vistas/parciales/cabecera.ejs): PÁGINA ACTUAL Y SESIONES
-app.use((req, res, next) => {
-    res.locals.rutaActual = req.path;
-    res.locals.sesionCliente = Boolean(req.session.token);
-    res.locals.usuarioCliente = req.session.usuario || null;
-    res.locals.rolPanel = req.session.panelToken ? (req.session.panelUser?.role || 'staff') : null;
-    next();
-});
-
-//LOS ERRORES SE ENSEÑAN CON EL ESTILO DE LA WEB: CUANDO UNA RUTA RESPONDE
-//res.status(4xx o 5xx).send('mensaje'), SE PINTA vistas/aviso.ejs CON ESE MENSAJE
-app.use((req, res, next) => {
-    const enviar = res.send.bind(res);
-    res.send = (cuerpo) => {
-        const esTexto = typeof cuerpo === 'string' && !cuerpo.trimStart().startsWith('<');
-        if (res.statusCode < 400 || !esTexto || res.get('Content-Type')) {
-            return enviar(cuerpo);
-        }
-        res.send = enviar;
-        const zona = req.originalUrl.startsWith('/admin') ? 'admin'
-            : req.originalUrl.startsWith('/trabajador') ? 'trabajador' : 'cliente';
-        const datos = {
-            zona,
-            estado: res.statusCode,
-            mensaje: cuerpo,
-            inicio: zona === 'admin' ? '/admin' : zona === 'trabajador' ? '/trabajador' : '/',
-            entrar: zona === 'cliente' ? '/iniciarSesion' : '/trabajador/iniciarSesion'
-        };
-        return res.render('aviso', datos, (error, html) => enviar(error ? cuerpo : html));
-    };
-    next();
-});
-
 //Conectar las rutas de cliente, trabajador y administrador
 app.use(APIcliente);
 app.use('/trabajador', APItrabajador);
 app.use('/admin', APIadmin);
-
-//PÁGINA QUE NO EXISTE
-app.use((req, res) => {
-    res.status(404).send('La página que buscas no existe o ha cambiado de dirección.');
-});
-
-//ERROR NO PREVISTO EN UNA RUTA: SE APUNTA EN LA CONSOLA Y NO SE ENSEÑA AL NAVEGADOR
-app.use((error, req, res, next) => {
-    console.error(`Error en ${req.method} ${req.originalUrl}:`, error);
-    if (res.headersSent) {
-        return next(error);
-    }
-    res.status(error.status || 500).send(
-        error.status && error.status < 500
-            ? (error.message || 'La petición no es válida.')
-            : 'Ha habido un problema. Inténtalo de nuevo en un momento.'
-    );
-});
 
 //Iniciar el servidor
 app.listen(PUERTO, HOST, () => {

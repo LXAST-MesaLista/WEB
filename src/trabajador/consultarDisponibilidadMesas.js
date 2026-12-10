@@ -1,8 +1,8 @@
 //FUNCION UTILIZADA EN APItrabajador.js PARA QUE EL TRABAJADOR PUEDA CONSULTAR CUANTAS MESAS HAY EN X FECHA
-async function consultarDisponibilidadMesas(token, fecha, comensales, ip) {
+async function consultarDisponibilidadMesas(token, fecha, comensales) {
 
     //DIRECCION DE LA API DEL SERVIDOR MESALISTA
-    const { API_URL, fetch } = require('../conexionAPI');
+    const API_URL = process.env.API_URL;
 
     //CONSTRUIR LOS PARAMETROS DE LA CONSULTA
     const parametros = new URLSearchParams({

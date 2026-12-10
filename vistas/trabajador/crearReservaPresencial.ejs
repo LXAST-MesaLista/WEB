@@ -1,4 +1,42 @@
-<%- include('../parciales/cabecera', { titulo: 'Crear reserva presencial', zona: 'trabajador' }) %>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crear reserva presencial - MesaLista</title>
+
+    <link rel="icon" href="/imagenes/logoMesaLista.svg"/>
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/generica.css">
+    <link rel="stylesheet" href="/tarjeta.css">
+    <link rel="stylesheet" href="/coloresTrabajador.css">
+</head>
+
+<body class="paginaTrabajador">
+
+    <header>
+        <nav>
+            <div class="marca">
+                <a href="/trabajador">
+                    <img src="/imagenes/logoMesaLista.svg" alt="Logo MesaLista">
+                </a>
+                <h1>MesaLista</h1>
+            </div>
+
+            <button id="botonMenu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+            <div class="botones">
+                <a href="/trabajador">
+                    <button type="button">Volver</button>
+                </a>
+            </div>
+        </nav>
+    </header>
+
     <main>
         <section class="centro">
             <div class="titulo">
@@ -12,9 +50,13 @@
                     <div class="datos">
                         <form action="/trabajador/consultarDisponibilidadMesas" method="GET">
                             <label for="date">Fecha:</label>
+                            <br>
                             <input type="date" id="date" name="date" value="<%= fecha %>" min="<%= configuracion.today %>" required>
+                            <br><br>
                             <label for="party">Número de comensales:</label>
+                            <br>
                             <input type="number" id="party" name="party" value="<%= comensales %>" min="<%= configuracion.min_party %>" max="<%= configuracion.max_party %>" required>
+                            <br><br>
                             <div class="botones">
                                 <button type="submit">Consultar disponibilidad</button>
                             </div>
@@ -22,6 +64,7 @@
                         </form>
                     </div>
                 </div>
+                <h5> </h5>
                 <!-- HORARIOS DISPONIBLES -->
                 <div class="tarjeta">
                     <h2>Horas disponibles</h2>
@@ -35,31 +78,42 @@
                                 <% horarios.forEach((horario, i) => { %>
                                     <input type="radio" id="horario<%= i %>" name="time" value="<%= horario %>" required <%= (typeof datos !== 'undefined' && datos && datos.time === horario) ? 'checked' : '' %>>
                                     <label for="horario<%= i %>"><%= horario %></label>
+                                    <br>
                                 <% }); %>
                                 <hr>
 
                                 <!-- DATOS DEL CLIENTE -->
                                 <h3>Datos del cliente</h3>
                                 <label for="name">Nombre:</label>
+                                <br>
                                 <input type="text" id="name" name="name" value="<%= (typeof datos !== 'undefined' && datos) ? datos.name : '' %>" required>
+                                <br><br>
                                 <label for="phone">Teléfono:</label>
+                                <br>
                                 <input type="tel" id="phone" name="phone" value="<%= (typeof datos !== 'undefined' && datos) ? datos.phone : '' %>" required>
                                 <hr>
+                                <br><br>
                                 <!-- OPCIONES ADICIONALES -->
                                 <h3>Opciones adicionales</h3>
                                 <label for="menu_options">Opciones de menú:</label>
+                                <br>
                                 <% configuracion.menu_options.forEach(opcion => { %>
                                     <input type="checkbox" id="menu<%= opcion.id %>" name="menu_options" value="<%= opcion.id %>">
                                     <label for="menu<%= opcion.id %>"><%= opcion.name %></label>
+                                    <br>
                                 <% }); %>
+                                <br>
                                 <label for="note">Nota:</label>
+                                <br>
                                 <textarea id="note" name="note" maxlength="200" rows="4" cols="40"><%= (typeof datos !== 'undefined' && datos) ? datos.note : '' %></textarea>
+                                <br><br>
                                 <p> Si el cliente da su consentimiento, puedes indicar las opciones de menú y añadir una nota para la reserva.
                                 </p>
                                 <label>
                                     <input type="checkbox" name="consent" value="true">
                                     El cliente da su consentimiento para incluir esta información.
                                 </label>
+                                <br><br>                        
                                 <div class="botones">
                                     <button type="submit">Crear reserva presencial</button>
                                 </div>
@@ -81,6 +135,16 @@
         </section>
     </main>
 
-    <%- include('../parciales/pie', { zona: 'trabajador' }) %>
+    <footer>
+        <div class="contacto">
+            <h3>Contacto</h3>
+            <p>Correo electrónico: contacto@mesalista.es</p>
+            <p>Teléfono: +34 600 000 000</p>
+        </div>
+        <div>
+            <p>© 2026 MesaLista. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+    <script src="/src/cliente/index.js"></script>
 </body>
 </html>
