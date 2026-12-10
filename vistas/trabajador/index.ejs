@@ -1,62 +1,20 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MesaLista - Trabajador</title>
-
-    <link rel="icon" href="/imagenes/logoMesaLista.svg"/>
-    <link rel="stylesheet" href="/styles.css">
-    <link rel="stylesheet" href="/coloresTrabajador.css">
-</head>
-
-<body class="paginaTrabajador">
-    <header>
-        <nav>
-            <div class="marca">
-                <a href="/trabajador">
-                    <img src="/imagenes/logoMesaLista.svg" alt="Logo MesaLista">
-                </a>
-                <h1>MesaLista</h1>
-            </div>
-            <button id="botonMenu">
-                <span></span>
-                <span></span>
-                <span></span>
-            </button>
-            <div class="botones">
-                <a href="/trabajador/iniciarSesion">
-                    <button type="button">Iniciar sesión</button>
-                </a>
-                <a href="/">
-                    <button type="button">Volver a la página principal</button>
-                </a>
-            </div>
-        </nav>
-    </header>
-
+<%- include('../parciales/cabecera', { titulo: 'Panel del restaurante', zona: 'trabajador' }) %>
     <main>
-        <h1>Bienvenido al área de trabajadores y administradores de MesaLista</h1>
-        <p>Accede al panel de gestión del restaurante.</p>
-        <section>
-            <div class="fotosMovimiento">
-                <img src="/imagenes/bar-and-back-bar.jpg" alt="Barra del restaurante">
-                <img src="/imagenes/lantern-pendant-lights.jpg" alt="Iluminación del restaurante">
-                <img src="/imagenes/dining-room-evening.jpg" alt="Comedor del restaurante">
-                <img src="/imagenes/main-floor-staircase-to-mezzanine.jpg" alt="Interior del restaurante">
+        <section class="portada">
+            <div>
+                <h1>Panel del restaurante</h1>
+                <p>Agenda del día, sala, llegadas con QR, grupos y bloqueos. Para el personal y la administración de MesaLista.</p>
+                <div class="botones">
+                    <a class="boton" href="/trabajador/iniciarSesion">Iniciar sesión</a>
+                    <a class="boton secundario" href="/">Web de clientes</a>
+                </div>
             </div>
+        <div class="portada-fotos">
+            <img src="/imagenes/dining-room-evening.jpg" alt="Comedor por la noche">
+            <img src="/imagenes/bar-and-back-bar.jpg" alt="Barra del restaurante">
+        </div>
         </section>
     </main>
-    <footer>
-        <div class="contacto">
-            <h3>Contacto</h3>
-            <p>Correo electrónico: contacto@mesalista.es</p>
-            <p>Teléfono: +34 600 000 000</p>
-        </div>
-        <div>
-            <p>© 2026 MesaLista. Todos los derechos reservados.</p>
-        </div>
-    </footer>
-    <script src="/src/cliente/index.js"></script>
+    <%- include('../parciales/pie', { zona: 'trabajador' }) %>
 </body>
 </html>

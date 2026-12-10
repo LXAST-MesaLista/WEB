@@ -1,64 +1,4 @@
-<!DOCTYPE html>
-<html lang="es">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Modificar perfil - MesaLista</title>
-
-    <link rel="icon" href="/imagenes/logoMesaLista.svg"/>
-    <link rel="stylesheet" href="/styles.css">
-    <link rel="stylesheet" href="/generica.css">
-</head>
-
-<body>
-    <header>
-        <nav>
-            <div class="marca">
-                <a href="/">
-                    <img src="/imagenes/logoMesaLista.svg" alt="Logo MesaLista">
-                </a>
-                <h1>MesaLista</h1>
-            </div>
-
-            <button id="botonMenu">
-                <span></span>
-                <span></span>
-                <span></span>
-            </button>
-
-            <div class="botones">
-                <a href="/reservar">
-                    <button type="button">Reservar</button>
-                </a>
-
-                <a href="/misReservas">
-                    <button type="button">Mis reservas</button>
-                </a>
-
-                <a href="/miPerfil">
-                    <button type="button">Mi perfil</button>
-                </a>
-
-                <a href="/solicitarReservaGrupo">
-                    <button type="button">Reserva de grupo</button>
-                </a>
-
-                <a href="/misSolicitudesGrupo">
-                    <button type="button">Mis solicitudes</button>
-                </a>
-
-                <a href="/vincularReserva">
-                    <button type="button">Vincular reserva</button>
-                </a>
-
-                <form action="/cerrarSesion" method="POST">
-                    <button type="submit">Cerrar sesión</button>
-                </form>
-            </div>
-        </nav>
-    </header>
-
+<%- include('../parciales/cabecera', { titulo: 'Modificar perfil', zona: 'cliente' }) %>
     <main>
         <section>
             <div class="titulo">
@@ -68,19 +8,13 @@
                 <form action="/modificarPerfil" method="POST">
                     <!-- NOMBRE -->
                     <label for="nombre">Nombre:</label>
-                    <br>
                     <input type="text" id="nombre" name="nombre" value="<%= usuario.name %>" required>
-                    <br><br>
                     <!-- CORREO (NO MODIFICABLE) -->
                     <label for="correo">Correo electrónico (no se puede modificar):</label>
-                    <br>
                     <input type="email" id="correo" value="<%= usuario.email %>" readonly>
-                    <br><br>
                     <!-- TELEFONO -->
                     <label for="telefono">Teléfono:</label>
-                    <br>
                     <input type="tel" id="telefono" name="telefono" value="<%= usuario.phone || '' %>">
-                    <br><br>
                     <div class="botones">
                         <button type="submit">Guardar cambios</button>
                         <a href="/miPerfil">
@@ -93,22 +27,6 @@
         </section>
     </main>
 
-    <footer>
-        <div class="contacto">
-            <h3>Contacto</h3>
-            <p>Correo electrónico: contacto@mesalista.es</p>
-            <p>Teléfono: +34 600 000 000</p>
-        </div>
-        <div class="botones">
-            <a href="/trabajador">
-                <button type="button">Acceso para trabajadores y admin</button>
-            </a>
-        </div>
-        <div>
-            <p>© 2026 MesaLista. Todos los derechos reservados.</p>
-        </div>
-    </footer>
-    <script src="/src/cliente/index.js"></script>
-
+    <%- include('../parciales/pie', { zona: 'cliente' }) %>
 </body>
 </html>

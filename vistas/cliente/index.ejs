@@ -1,84 +1,49 @@
-<!DOCTYPE html>
-
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MesaLista</title>
-    <link rel="icon" href="/imagenes/logoMesaLista.svg"/>
-    <link rel="stylesheet" href="/styles.css">
-</head>
-
-<body>
-    <header>
-        <nav>
-            <div class="marca">
-                <a href="/">
-                    <img src="/imagenes/logoMesaLista.svg" alt="Logo MesaLista">
-                </a>
-                <h1>MesaLista</h1>
-            </div>
-
-            <button id="botonMenu">
-                <span></span>
-                <span></span>
-                <span></span>
-            </button>
-
-            <div class="botones">
-                <a href="/reservar">
-                    <button type="button">Reservar</button>
-                </a>
-
-                <a href="/misReservas">
-                    <button type="button">Mis reservas</button>
-                </a>
-
-                <a href="/registro">
-                    <button type="button">Registrarse</button>
-                </a>
-
-                <a href="/iniciarSesion">
-                    <button type="button">Iniciar sesión</button>
-                </a>
-            </div>
-        </nav>
-    </header>
+<%- include('../parciales/cabecera', { titulo: 'MesaLista', zona: 'cliente' }) %>
     
     <main>
-        <h1>Bienvenido a MesaLista</h1>
-        <p>¡Reserva tu mesa!</p>
-
-
-        <section>
-            <div class="fotosMovimiento">
-                <img src="/imagenes/bar-and-back-bar.jpg" alt="Image 1">
-                <img src="/imagenes/lantern-pendant-lights.jpg" alt="Image 2">
-                <img src="/imagenes/dining-room-evening.jpg" alt="Image 3">
-                <img src="/imagenes/main-floor-staircase-to-mezzanine.jpg" alt="Image 4">
+        <section class="portada">
+            <div>
+                <h1>Tu mesa, sin esperas</h1>
+                <p>Elige el día, cuántos seréis y la hora. Al llegar, enseña tu código QR y te llevamos a la mesa.</p>
+                <div class="botones">
+                    <a class="boton" href="/reservar">Reservar mesa</a>
+                    <a class="boton secundario" href="/iniciarSesion">Iniciar sesión</a>
+                </div>
             </div>
+        <div class="portada-fotos">
+            <img src="/imagenes/dining-room-evening.jpg" alt="Comedor por la noche">
+            <img src="/imagenes/bar-and-back-bar.jpg" alt="Barra del restaurante">
+        </div>
+        </section>
+
+        <h2 class="apartado">Cómo funciona</h2>
+        <div class="accesos">
+            <a class="acceso" href="/reservar">
+                <strong>1. Busca hora</strong>
+                <span>Mira las horas libres del día que quieras, sin registrarte.</span>
+            </a>
+            <a class="acceso" href="/registro">
+                <strong>2. Crea tu cuenta</strong>
+                <span>Con tu cuenta confirmas la reserva y puedes cambiarla o cancelarla.</span>
+            </a>
+            <a class="acceso" href="/reservar">
+                <strong>3. Entra con tu QR</strong>
+                <span>Recibes un código QR: enséñalo al llegar al restaurante.</span>
+            </a>
+            <a class="acceso" href="/solicitarReservaGrupo">
+                <strong>¿Sois muchos?</strong>
+                <span>Para grupos grandes envía una solicitud y el restaurante os prepara las mesas.</span>
+            </a>
+        </div>
+        <section class="fotosMovimiento" aria-label="Fotos del restaurante">
+            <img src="/imagenes/bar-and-back-bar.jpg" alt="Barra del restaurante">
+            <img src="/imagenes/lantern-pendant-lights.jpg" alt="Lámparas del comedor">
+            <img src="/imagenes/dining-room-evening.jpg" alt="Comedor por la noche">
+            <img src="/imagenes/main-floor-staircase-to-mezzanine.jpg" alt="Escalera al altillo">
         </section>
     </main>
 
-    <footer>
-        <div class="contacto">
-            <h3>Contacto</h3>
-            <p>Correo electrónico: contacto@mesalista.es</p>
-            <p>Teléfono: +34 600 000 000</p>
-        </div>
-
-        <div class="botones">
-            <a href="/trabajador">
-                <button type="button">Acceso para trabajadores y admin</button>
-            </a>
-        </div>
-
-        <div>
-            <p>© 2026 MesaLista. Todos los derechos reservados.</p>
-        </div>
-    </footer>
-
-<script src="/src/cliente/index.js"></script>
+    <%- include('../parciales/pie', { zona: 'cliente' }) %>
 
 </body>
 </html>

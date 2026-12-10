@@ -371,8 +371,8 @@ router.post('/crearReservaPresencial', comprobarSesion, async (req, res) => {
     //RECUPERAR LOS DATOS DEL FORMULARIO
     const consentimiento = req.body.consent === 'true';
     const datos = {
-        name: req.body.name.trim(),
-        phone: req.body.phone.trim(),
+        name: (req.body.name || '').trim(),
+        phone: (req.body.phone || '').trim(),
         date: req.body.date,
         time: req.body.time,
         party: Number(req.body.party),

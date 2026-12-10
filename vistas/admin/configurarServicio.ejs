@@ -1,58 +1,4 @@
-<!DOCTYPE html>
-<html lang="es">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Configuración del servicio - MesaLista</title>
-
-    <link rel="icon" href="/imagenes/logoMesaLista.svg"/>
-    <link rel="stylesheet" href="/styles.css">
-    <link rel="stylesheet" href="/generica.css">
-    <link rel="stylesheet" href="/tarjeta.css">
-    <link rel="stylesheet" href="/coloresAdmin.css">
-
-    <!-- COMO LA TABLA ES TAN GRANDE, PONEMOS ESTE ESTILO EXCEPCIONAL PARA QUE SE ADAPTE A PANTALLAS PEQUEÑAS -->
-    <style>
-        .tabla-contenedor {
-            width: 100%;
-            overflow-x: auto;
-        }
-    </style>
-</head>
-
-<body class="paginaAdmin">
-    <header>
-        <nav>
-            <div class="marca">
-                <a href="/admin">
-                    <img src="/imagenes/logoMesaLista.svg" alt="Logo MesaLista">
-                </a>
-                <h1>MesaLista</h1>
-            </div>
-
-            <button id="botonMenu">
-                <span></span>
-                <span></span>
-                <span></span>
-            </button>
-
-            <div class="botones">
-                <a href="/trabajador/miPerfil">
-                    <button type="button">Mi perfil</button>
-                </a>
-
-                <a href="/trabajador/cerrarLocal">
-                    <button type="button">Cerrar local</button>
-                </a>
-
-                <form action="/trabajador/cerrarSesion" method="POST">
-                    <button type="submit">Cerrar sesión</button>
-                </form>
-            </div>
-        </nav>
-    </header>
-
+<%- include('../parciales/cabecera', { titulo: 'Configuración del servicio', zona: 'admin' }) %>
     <main>
         <section class="centro">
             <h1 class="titulo">Configuración general del servicio</h1>
@@ -123,7 +69,6 @@
                     <p>No hay parámetros configurados.</p>
                 <% } %>
             </div>
-            <h5> </h5>
             <!-- OPCIONES DE MENÚ -->
             <div class="tarjeta">
                 <h2>Opciones de menú</h2>
@@ -155,7 +100,6 @@
                                         Inactiva
                                     </option>
                                 </select>
-                                <h5> </h5>
                                 <div class="botones">
                                     <button type="submit">Guardar cambios</button>
                                 </div>
@@ -166,7 +110,6 @@
                     <p>No hay opciones de menú configuradas.</p>
                 <% } %>
             </div>
-            <h5> </h5>
             <!-- PIN DE CIERRE -->
             <div class="tarjeta">
                 <h2>PIN de cierre del local</h2>
@@ -188,7 +131,6 @@
                     </form>
                 </div>
             </div>
-            <h5> </h5>
             <div class="botones">
                 <button type="button" onclick="location.href='/admin'">
                     Volver al panel de administración
@@ -197,16 +139,7 @@
         </section>
     </main>
 
-    <footer>
-        <div class="contacto">
-            <h3>Contacto</h3>
-            <p>Correo electrónico: contacto@mesalista.es</p>
-            <p>Teléfono: +34 600 000 000</p>
-        </div>
-        <div>
-            <p>© 2026 MesaLista. Todos los derechos reservados.</p>
-        </div>
-    </footer>
+    <%- include('../parciales/pie', { zona: 'admin' }) %>
 
     <script>
         const formulario = document.getElementById('formConfiguracion');
@@ -220,7 +153,5 @@
             });
         }
     </script>
-    <script src="/src/cliente/index.js"></script>
-
 </body>
 </html>

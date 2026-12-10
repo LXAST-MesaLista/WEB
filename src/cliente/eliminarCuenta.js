@@ -21,7 +21,7 @@ async function eliminarCuenta(token, password) {
 
     // COMPROBAR SI LA PETICIÓN HA SIDO CORRECTA
     if (!respuesta.ok) {
-        const error = new Error('Error al eliminar la cuenta');
+        const error = new Error(resultado?.error?.message || 'Error al eliminar la cuenta');
 
         error.status = respuesta.status;
         error.code = resultado.error?.code;

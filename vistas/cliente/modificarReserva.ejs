@@ -1,64 +1,4 @@
-<!DOCTYPE html>
-<html lang="es">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Modificar reserva - MesaLista</title>
-
-    <link rel="icon" href="/imagenes/logoMesaLista.svg"/>
-    <link rel="stylesheet" href="/styles.css">
-    <link rel="stylesheet" href="/generica.css">
-</head>
-
-<body>
-    <header>
-        <nav>
-            <div class="marca">
-                <a href="/">
-                    <img src="/imagenes/logoMesaLista.svg" alt="Logo MesaLista">
-                </a>
-                <h1>MesaLista</h1>
-            </div>
-
-            <button id="botonMenu">
-                <span></span>
-                <span></span>
-                <span></span>
-            </button>
-
-            <div class="botones">
-                <a href="/reservar">
-                    <button type="button">Reservar</button>
-                </a>
-
-                <a href="/misReservas">
-                    <button type="button">Mis reservas</button>
-                </a>
-
-                <a href="/miPerfil">
-                    <button type="button">Mi perfil</button>
-                </a>
-
-                <a href="/solicitarReservaGrupo">
-                    <button type="button">Reserva de grupo</button>
-                </a>
-
-                <a href="/misSolicitudesGrupo">
-                    <button type="button">Mis solicitudes</button>
-                </a>
-
-                <a href="/vincularReserva">
-                    <button type="button">Vincular reserva</button>
-                </a>
-
-                <form action="/cerrarSesion" method="POST">
-                    <button type="submit">Cerrar sesión</button>
-                </form>
-            </div>
-        </nav>
-    </header>
-
+<%- include('../parciales/cabecera', { titulo: 'Modificar reserva', zona: 'cliente' }) %>
     <main>
         <section>
             <div class="titulo">
@@ -67,17 +7,11 @@
             <div class="datos">
                 <form action="/modificarReserva/<%= reserva.id %>" method="POST">
                     <label for="fecha">Fecha:</label>
-                    <br>
-                    <input type="date" id="fecha" name="fecha" value="<%= reserva.date %>" required>
-                    <br><br>
+                    <input type="date" id="fecha" name="fecha" value="<%= reserva.date %>" min="<%= configuracion.today %>" required>
                     <label for="hora">Hora:</label>
-                    <br>
                     <input type="time" id="hora" name="hora" value="<%= reserva.time %>" required>
-                    <br><br>
                     <label for="comensales">Número de comensales:</label>
-                    <br>
-                    <input type="number" id="comensales" name="comensales" value="<%= reserva.party %>" min="1" required>
-                    <br><br>
+                    <input type="number" id="comensales" name="comensales" value="<%= reserva.party %>" min="<%= configuracion.min_party || 1 %>" max="<%= Math.max(Number(configuracion.max_party) || reserva.party, reserva.party) %>" required>
                     <h3>Preferencias de menú</h3>
                     <% configuracion.menu_options.forEach(opcion => { %>
                         <label>
@@ -90,19 +24,14 @@
                                     ) ? 'checked' : '' %>>
                             <%= opcion.name %>
                         </label>
-                        <br>
                     <% }); %>
-                    <br>
                     <label for="nota">Nota adicional:</label>
-                    <br>
                     <textarea id="nota" name="note" maxlength="200" rows="3" class="nota-reserva"><%= reserva.note || '' %></textarea>
-                    <br><br>
                     <label>
                         <input type="checkbox" name="consent" value="true" class="consentimiento"
                             <%= reserva.consent === true || (reserva.menu_options && reserva.menu_options.length > 0) || reserva.note ? 'checked' : '' %>>
                         Acepto guardar mis preferencias de menú y notas.
                     </label>
-                    <br><br>
                     <div class="botones">
                         <button type="submit">Guardar cambios</button>
                         <a href="/misReservas">
@@ -115,25 +44,7 @@
         </section>
     </main>
 
-    <footer>
-        <div class="contacto">
-            <h3>Contacto</h3>
-            <p>Correo electrónico: contacto@mesalista.es</p>
-            <p>Teléfono: +34 600 000 000</p>
-        </div>
-
-        <div class="botones">
-            <a href="/trabajador">
-                <button type="button">Acceso para trabajadores y admin</button>
-            </a>
-        </div>
-
-        <div>
-            <p>© 2026 MesaLista. Todos los derechos reservados.</p>
-        </div>
-    </footer>
-
-    <script src="/src/cliente/index.js"></script>
+    <%- include('../parciales/pie', { zona: 'cliente' }) %>
 
     <!-- VALIDAR CONSENTIMIENTO -->
     <script>
