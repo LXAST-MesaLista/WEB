@@ -31,6 +31,19 @@ const ML = {
 };
 
 document.addEventListener('DOMContentLoaded', () => {
+  // Fotos de la portada: se desplazan al aparecer en pantalla.
+  const galeria = document.querySelector('.fotosMovimiento');
+  if (galeria && 'IntersectionObserver' in window) {
+    new IntersectionObserver((entradas, obs) => {
+      entradas.forEach((e) => {
+        if (e.isIntersecting) {
+          e.target.classList.add('is-visible');
+          obs.unobserve(e.target);
+        }
+      });
+    }).observe(galeria);
+  }
+
   // «Repite la contraseña»: el navegador avisa si no coincide.
   document.querySelectorAll('input[data-igual-a]').forEach((repetida) => {
     const original = document.getElementById(repetida.dataset.igualA);

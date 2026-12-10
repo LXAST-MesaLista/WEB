@@ -1,16 +1,17 @@
 <%#
   Menú del panel del restaurante. Variables: usuario (personal, o null en
-  «Entrar»), activa y grupos (solicitudes pendientes).
+  «Entrar»), activa, grupos (solicitudes pendientes) y zonaAdmin (páginas
+  de administración, en azul).
 %>
 <%
 const opcion = (id, href, texto, extra = '') =>
   `<li class="nav-item"><a class="nav-link${activa === id ? ' active" aria-current="page' : ''}" href="${esc(href)}">${esc(texto)}${extra}</a></li>`;
 const admin = usuario?.role === 'admin';
 -%>
-<nav class="navbar navbar-expand-xl navbar-dark barra-panel" aria-label="Menú del panel">
+<nav class="navbar navbar-expand-xxl navbar-dark barra-panel" aria-label="Menú del panel">
   <div class="container-fluid px-lg-4">
     <a class="navbar-brand d-flex align-items-center gap-2 fw-semibold" href="/panel">
-      <img src="/assets/icono.svg" alt="" width="30" height="30" class="rounded-2"> MesaLista <span class="fw-normal opacity-75">· Panel</span>
+      <img src="/assets/imagenes/<%= zonaAdmin ? 'logo-admin' : 'logo-panel' %>.svg" alt="" width="48" height="48"> MesaLista <span class="panel-zona">· <%= zonaAdmin ? 'Administración' : 'Panel' %></span>
     </a>
 <% if (usuario !== null) { -%>
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu-panel"

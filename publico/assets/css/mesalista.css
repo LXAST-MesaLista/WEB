@@ -10,66 +10,111 @@
  * separación entre todas (--ml-hueco). Ver docs/manual-estilo.md.
  */
 
+/* Fuente Poppins (la del diseño de Miguel), servida desde la propia web */
+@font-face { font-family: 'Poppins'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fuentes/poppins-400.woff2') format('woff2'); }
+@font-face { font-family: 'Poppins'; font-style: normal; font-weight: 500; font-display: swap; src: url('../fuentes/poppins-500.woff2') format('woff2'); }
+@font-face { font-family: 'Poppins'; font-style: normal; font-weight: 600; font-display: swap; src: url('../fuentes/poppins-600.woff2') format('woff2'); }
+@font-face { font-family: 'Poppins'; font-style: normal; font-weight: 700; font-display: swap; src: url('../fuentes/poppins-700.woff2') format('woff2'); }
+
 :root,
 [data-bs-theme="light"] {
-  --ml-marca: #a8432a;
-  --ml-marca-rgb: 168, 67, 42;
-  --ml-marca-hover: #8f3923;
-  --ml-marca-activa: #86351f;
-  --ml-marca-suave: #f6e7e2;
-  --ml-panel: #2b2f36;
+  --bs-font-sans-serif: 'Poppins', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --bs-body-font-family: var(--bs-font-sans-serif);
+}
 
-  /* Bento: tarjetas, esquinas y separaciones */
-  --ml-tarjeta: #fff;
-  --ml-borde: rgba(60, 40, 30, .09);
-  --ml-sombra: 0 1px 2px rgba(60, 40, 30, .05), 0 6px 20px -8px rgba(60, 40, 30, .14);
-  --ml-sombra-hover: 0 2px 4px rgba(60, 40, 30, .06), 0 14px 32px -10px rgba(60, 40, 30, .24);
+/*
+ * Colores de cada zona, los del diseño de Miguel:
+ *   clientes (teja), panel del personal (verde) y administración (azul).
+ * Cabecera y pie, botones, tarjetas, bordes de los campos y fondo.
+ */
+body.zona-cliente {
+  --ml-cabecera: #CF594B;
+  --ml-cabecera-borde: #C45A50;
+  --ml-marca: #B94B40;
+  --ml-marca-rgb: 185, 75, 64;
+  --ml-marca-hover: #A83F36;
+  --ml-marca-activa: #973830;
+  --ml-marca-suave: #F2DDD3;
+  --ml-marca-texto: #6E2A23;
+  --ml-tarjeta: #F2DDD3;
+  --ml-borde: #E3B9AB;
+  --ml-campo-borde: #A83F36;
+  --ml-fondo: #F5F0E8;
+  --ml-fondo-rgb: 245, 240, 232;
+  --ml-texto: #2B2522;
+}
+
+body.zona-panel {
+  --ml-cabecera: #657C68;
+  --ml-cabecera-borde: #536A56;
+  --ml-marca: #536A56;
+  --ml-marca-rgb: 83, 106, 86;
+  --ml-marca-hover: #435846;
+  --ml-marca-activa: #384A3B;
+  --ml-marca-suave: #E1E8DD;
+  --ml-marca-texto: #2C3D2F;
+  --ml-tarjeta: #E1E8DD;
+  --ml-borde: #C2D0BE;
+  --ml-campo-borde: #A8B9A5;
+  --ml-fondo: #F0F1E9;
+  --ml-fondo-rgb: 240, 241, 233;
+  --ml-texto: #354A38;
+}
+
+body.zona-admin {
+  --ml-cabecera: #365B68;
+  --ml-cabecera-borde: #294854;
+  --ml-marca: #294854;
+  --ml-marca-rgb: 41, 72, 84;
+  --ml-marca-hover: #203B45;
+  --ml-marca-activa: #1A3139;
+  --ml-marca-suave: #DCE8EB;
+  --ml-marca-texto: #1C333B;
+  --ml-tarjeta: #DCE8EB;
+  --ml-borde: #B8CDD2;
+  --ml-campo-borde: #A8BEC4;
+  --ml-fondo: #EAF0F2;
+  --ml-fondo-rgb: 234, 240, 242;
+  --ml-texto: #263F47;
+}
+
+/* Lo que sale de los colores de la zona (Bootstrap y el resto de la hoja) */
+body {
+  --ml-panel: var(--ml-cabecera);
+  --ml-sombra: 0 4px 12px rgba(0, 0, 0, .08);
+  --ml-sombra-hover: 0 8px 22px rgba(0, 0, 0, .14);
   --ml-radio: 1.5rem;
   --ml-radio-sm: 1rem;
-  --ml-radio-control: .75rem;
+  --ml-radio-control: 1rem;
   --ml-hueco: 1rem;
 
+  --bs-body-color: var(--ml-texto);
+  --bs-emphasis-color: var(--ml-texto);
+  --bs-heading-color: var(--ml-texto);
+  --bs-body-bg: var(--ml-fondo);
+  --bs-body-bg-rgb: var(--ml-fondo-rgb);
+  --bs-border-color: var(--ml-borde);
   --bs-primary: var(--ml-marca);
   --bs-primary-rgb: var(--ml-marca-rgb);
-  --bs-primary-text-emphasis: #5c2416;
+  --bs-primary-text-emphasis: var(--ml-marca-texto);
   --bs-primary-bg-subtle: var(--ml-marca-suave);
-  --bs-primary-border-subtle: #e2bdb2;
-  --bs-link-color: #a8432a;
-  --bs-link-color-rgb: 168, 67, 42;
-  --bs-link-hover-color: #86351f;
-  --bs-link-hover-color-rgb: 134, 53, 31;
-  --bs-focus-ring-color: rgba(168, 67, 42, .25);
-  --bs-body-bg: #f4f0eb;
-  --bs-body-bg-rgb: 244, 240, 235;
+  --bs-primary-border-subtle: var(--ml-borde);
+  --bs-link-color: var(--ml-marca);
+  --bs-link-color-rgb: var(--ml-marca-rgb);
+  --bs-link-hover-color: var(--ml-marca-activa);
+  --bs-link-hover-color-rgb: var(--ml-marca-rgb);
+  --bs-focus-ring-color: rgba(var(--ml-marca-rgb), .25);
   --bs-border-radius: var(--ml-radio-control);
   --bs-border-radius-lg: var(--ml-radio-sm);
   --bs-border-radius-xl: var(--ml-radio);
+  color: var(--bs-body-color);
+  background-color: var(--bs-body-bg);
 }
 
 @media (min-width: 768px) {
-  :root {
+  body {
     --ml-hueco: 1.25rem;
   }
-}
-
-[data-bs-theme="dark"] {
-  --ml-marca-suave: #3a1d16;
-  --ml-panel: #101215;
-
-  --ml-tarjeta: #23262b;
-  --ml-borde: rgba(255, 255, 255, .08);
-  --ml-sombra: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 20px -8px rgba(0, 0, 0, .5);
-  --ml-sombra-hover: 0 2px 4px rgba(0, 0, 0, .35), 0 14px 32px -10px rgba(0, 0, 0, .7);
-
-  --bs-primary-text-emphasis: #f0b4a4;
-  --bs-primary-bg-subtle: var(--ml-marca-suave);
-  --bs-primary-border-subtle: #6b2c1d;
-  --bs-link-color: #e8917b;
-  --bs-link-color-rgb: 232, 145, 123;
-  --bs-link-hover-color: #f2b3a3;
-  --bs-link-hover-color-rgb: 242, 179, 163;
-  --bs-body-bg: #17191c;
-  --bs-body-bg-rgb: 23, 25, 28;
 }
 
 /* Botones y controles con el color de la marca */
@@ -97,10 +142,16 @@
   --bs-btn-focus-shadow-rgb: 181, 95, 74;
 }
 
+/* Campos con el borde de la zona, como en el diseño de Miguel */
+.form-control,
+.form-select {
+  border-color: var(--ml-campo-borde);
+}
+
 .form-control:focus,
 .form-select:focus,
 .form-check-input:focus {
-  border-color: #d39a8b;
+  border-color: var(--ml-marca);
   box-shadow: 0 0 0 .25rem rgba(var(--ml-marca-rgb), .25);
 }
 
@@ -123,15 +174,27 @@
 .btn {
   --bs-btn-border-radius: var(--ml-radio-control);
   --bs-btn-font-weight: 500;
+  --bs-btn-padding-y: .5rem;
+  --bs-btn-padding-x: 1rem;
 }
 
 .btn-lg {
   --bs-btn-border-radius: var(--ml-radio-sm);
   --bs-btn-padding-y: .7rem;
+  --bs-btn-padding-x: 1.25rem;
 }
 
 .btn-sm {
-  --bs-btn-border-radius: .6rem;
+  --bs-btn-border-radius: .8rem;
+  --bs-btn-padding-y: .3rem;
+  --bs-btn-padding-x: .75rem;
+}
+
+/* Botón principal: el de las cabeceras de Miguel (con su borde más oscuro) */
+.btn-primary {
+  --bs-btn-border-color: var(--ml-marca-hover);
+  --bs-btn-color: #F5F0E8;
+  --bs-btn-hover-color: #fff;
 }
 
 .card {
@@ -208,25 +271,139 @@ h3,
   letter-spacing: -.01em;
 }
 
-/* Barras superiores (texto blanco; los menús desplegables siguen el tema de la página) */
-.barra-marca {
-  background-color: var(--ml-marca);
-}
-
-.barra-panel {
-  background-color: var(--ml-panel);
-}
-
+/*
+ * Cabecera del diseño de Miguel: barra del color de la zona, logo grande con
+ * «MesaLista» y cada opción del menú como un botón redondeado.
+ */
 .barra-marca,
 .barra-panel {
-  --bs-navbar-color: rgba(255, 255, 255, .88);
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+  padding-top: .9rem;
+  padding-bottom: .9rem;
+  background-color: var(--ml-cabecera);
+  border-bottom: 1px solid var(--ml-cabecera-borde);
+  --bs-navbar-color: #F5F0E8;
   --bs-navbar-hover-color: #fff;
   --bs-navbar-active-color: #fff;
-  --bs-navbar-toggler-border-color: rgba(255, 255, 255, .4);
+  --bs-navbar-brand-color: #F5F0E8;
+  --bs-navbar-brand-hover-color: #fff;
+  --bs-navbar-toggler-border-color: rgba(245, 240, 232, .5);
+}
+
+.barra-marca .navbar-brand,
+.barra-panel .navbar-brand {
+  gap: .75rem !important;
+  font-size: 1.5rem;
+  font-weight: 700 !important;
+}
+
+.barra-marca .navbar-brand img,
+.barra-panel .navbar-brand img {
+  width: 3rem;
+  height: 3rem;
+  border-radius: .75rem;
+}
+
+.barra-panel .navbar-brand .panel-zona {
+  font-size: 1rem;
+  font-weight: 500;
+  opacity: .85;
+}
+
+.barra-marca .navbar-nav .nav-link,
+.barra-panel .navbar-nav .nav-link {
+  color: #F5F0E8;
+  border-radius: 1rem;
+}
+
+.barra-marca .navbar-nav .nav-link:hover,
+.barra-panel .navbar-nav .nav-link:hover {
+  color: #fff;
 }
 
 .navbar .nav-link.active {
   font-weight: 600;
+}
+
+/* Con el menú desplegado (en pantallas anchas): botones como los de Miguel */
+@media (min-width: 768px) {
+  .barra-marca .navbar-nav {
+    gap: .6rem;
+  }
+
+  .barra-marca .navbar-nav .nav-link {
+    padding: .6rem 1rem;
+    background-color: var(--ml-marca);
+    border: 1px solid var(--ml-marca-hover);
+  }
+
+  .barra-marca .navbar-nav .nav-link:hover {
+    background-color: var(--ml-marca-hover);
+  }
+
+  .barra-marca .navbar-nav .nav-link.active,
+  .barra-marca .navbar-nav .nav-link.show {
+    background-color: #F5F0E8;
+    border-color: #F5F0E8;
+    color: var(--ml-marca);
+  }
+
+  .barra-marca .navbar-nav + .navbar-nav {
+    margin-left: .6rem;
+  }
+}
+
+@media (min-width: 1400px) {
+  .barra-panel .navbar-nav {
+    gap: .4rem;
+  }
+
+  .barra-panel .navbar-nav .nav-link {
+    padding: .45rem .75rem;
+    font-size: .9rem;
+    white-space: nowrap;
+    background-color: var(--ml-marca);
+    border: 1px solid var(--ml-marca-hover);
+  }
+
+  .barra-panel .navbar-nav .nav-link:hover {
+    background-color: var(--ml-marca-hover);
+  }
+
+  .barra-panel .navbar-nav .nav-link.active,
+  .barra-panel .navbar-nav .nav-link.show {
+    background-color: #F5F0E8;
+    border-color: #F5F0E8;
+    color: var(--ml-marca);
+  }
+
+  .barra-panel .navbar-nav + .navbar-nav {
+    margin-left: .4rem;
+  }
+}
+
+/* Con poco sitio, la marca del panel sin «· Panel» */
+@media (min-width: 1400px) and (max-width: 1599.98px) {
+  .barra-panel .navbar-brand .panel-zona {
+    display: none;
+  }
+}
+
+/* En el móvil, como Miguel: opciones en columna, sin fondo */
+@media (max-width: 767.98px) {
+  .barra-marca .navbar-nav .nav-link.active {
+    text-decoration: underline;
+    text-underline-offset: .3em;
+  }
+}
+
+@media (max-width: 1399.98px) {
+  .barra-panel .navbar-nav .nav-link.active {
+    text-decoration: underline;
+    text-underline-offset: .3em;
+  }
 }
 
 /* Anchos de página */
@@ -324,13 +501,14 @@ h3,
 
 /* Variantes de color: la de la marca (texto blanco), la suave y la de aviso */
 .bento-marca {
+  --bs-heading-color: #fff;
   --bs-secondary-color: rgba(255, 255, 255, .85);
   --bs-link-color-rgb: 255, 255, 255;
   --bs-link-hover-color-rgb: 255, 255, 255;
   color: #fff;
   background:
     radial-gradient(circle at 100% 0, rgba(255, 255, 255, .16), transparent 55%),
-    var(--ml-marca);
+    var(--ml-cabecera);
   border-color: transparent;
 }
 
@@ -508,9 +686,41 @@ h3,
   border-width: .15em;
 }
 
+/* Pie del diseño de Miguel: contacto, acceso y derechos, en el color de la zona */
 .pie {
-  background-color: transparent;
-  border-color: var(--ml-borde) !important;
+  padding: 2rem 0;
+  color: #F5F0E8;
+  background-color: var(--ml-cabecera);
+  border-top: 1px solid var(--ml-cabecera-borde);
+}
+
+.pie .container {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.pie h2 {
+  margin: 0 0 .5rem;
+  font-size: 1.15rem;
+  color: #F5F0E8;
+}
+
+.pie p {
+  margin: .3rem 0;
+}
+
+.pie .btn {
+  color: #F5F0E8;
+  background-color: var(--ml-marca);
+  border: 1px solid var(--ml-marca-hover);
+}
+
+.pie .btn:hover {
+  color: #fff;
+  background-color: var(--ml-marca-hover);
 }
 
 /* Mis reservas: las anteriores en dos columnas en pantallas grandes */
@@ -536,5 +746,66 @@ h3,
   .bento-cifras .bento-etiqueta {
     font-size: .65rem;
     letter-spacing: .05em;
+  }
+}
+
+/*
+ * Fotos del restaurante de la portada (diseño de Miguel): cuatro fotos en
+ * fila que se desplazan arriba y abajo al aparecer en pantalla.
+ */
+.fotosMovimiento {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  padding: 2rem 0 7rem;
+}
+
+.fotosMovimiento img {
+  width: 100%;
+  aspect-ratio: 8 / 10;
+  object-fit: cover;
+  border-radius: 20px;
+  transition: transform 2s;
+}
+
+.fotosMovimiento img:nth-child(even) {
+  transform: translateY(50px);
+}
+
+.fotosMovimiento.is-visible img:nth-child(odd) {
+  transform: translateY(50px);
+}
+
+.fotosMovimiento.is-visible img:nth-child(even) {
+  transform: translateY(0);
+}
+
+@media (min-width: 767px) {
+  .fotosMovimiento img:nth-child(even) {
+    transform: translateY(100px);
+  }
+
+  .fotosMovimiento.is-visible img:nth-child(odd) {
+    transform: translateY(100px);
+  }
+
+  .fotosMovimiento {
+    padding-bottom: 9rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .fotosMovimiento {
+    gap: 6px;
+  }
+
+  .fotosMovimiento img {
+    border-radius: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fotosMovimiento img {
+    transition: none;
   }
 }

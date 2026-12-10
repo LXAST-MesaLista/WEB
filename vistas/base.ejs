@@ -19,10 +19,11 @@
   <link rel="stylesheet" href="<%= recurso('/assets/css/panel.css') %>">
 <% } -%>
 </head>
-<body class="d-flex flex-column min-vh-100 zona-<%= zona %>"<%- zona === 'panel' && usuario !== null ? ' data-panel' : '' %><%- recargar ? ' data-recargar' : '' %>>
+<% const zonaAdmin = zona === 'panel' && typeof activa === 'string' && activa.startsWith('admin-'); -%>
+<body class="d-flex flex-column min-vh-100 zona-<%= zona %><%= zonaAdmin ? ' zona-admin' : '' %>"<%- zona === 'panel' && usuario !== null ? ' data-panel' : '' %><%- recargar ? ' data-recargar' : '' %>>
   <a class="visually-hidden-focusable position-absolute top-0 start-0 m-2 btn btn-light" href="#contenido">Saltar al contenido</a>
 
-  <%- fragmento(zona === 'cliente' ? 'menu-cliente' : 'menu-panel', { usuario, activa, grupos }) %>
+  <%- fragmento(zona === 'cliente' ? 'menu-cliente' : 'menu-panel', { usuario, activa, grupos, zonaAdmin }) %>
 
   <main id="contenido" class="flex-grow-1 py-4">
     <div class="container<%= ancho === 'ancho' ? '-fluid px-lg-4' : '' %>">
@@ -54,14 +55,19 @@
   </div>
 <% }) -%>
 
-  <footer class="pie border-top py-3 mt-auto">
-    <div class="container d-flex flex-wrap justify-content-between gap-2 small text-body-secondary">
-      <span>MesaLista · Reserva de mesas</span>
+  <footer class="pie mt-auto">
+    <div class="container">
+      <div>
+        <h2>Contacto</h2>
+        <p>Correo electrónico: contacto@mesalista.es</p>
+        <p>Teléfono: +34 600 000 000</p>
+      </div>
 <% if (zona === 'cliente') { -%>
-      <a class="link-secondary" href="/panel/entrar">Acceso del personal</a>
+      <a class="btn" href="/panel/entrar">Acceso para trabajadores y admin</a>
 <% } else { -%>
-      <a class="link-secondary" href="/">Web de reservas</a>
+      <a class="btn" href="/">Web de reservas</a>
 <% } -%>
+      <p>© 2026 MesaLista. Todos los derechos reservados.</p>
     </div>
   </footer>
 

@@ -19,21 +19,6 @@
   --ml-silla: #cfc6bb;
 }
 
-[data-bs-theme="dark"] {
-  --ml-libre: #5cc48b;
-  --ml-libre-fondo: #173326;
-  --ml-proxima: #e8b23d;
-  --ml-proxima-fondo: #3a2d0e;
-  --ml-ocupada: #e8917b;
-  --ml-ocupada-fondo: #3c1f18;
-  --ml-bloqueada: #a99ae0;
-  --ml-bloqueada-fondo: #2a2540;
-  --ml-fuera: #9aa0a8;
-  --ml-fuera-fondo: #2a2d33;
-  --ml-suelo: #23262b;
-  --ml-silla: #4a4e55;
-}
-
 .estado-free { --ml-estado: var(--ml-libre); --ml-estado-fondo: var(--ml-libre-fondo); }
 .estado-soon { --ml-estado: var(--ml-proxima); --ml-estado-fondo: var(--ml-proxima-fondo); }
 .estado-occupied { --ml-estado: var(--ml-ocupada); --ml-estado-fondo: var(--ml-ocupada-fondo); }
