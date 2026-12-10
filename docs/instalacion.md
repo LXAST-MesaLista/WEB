@@ -7,8 +7,8 @@ La web va en la **misma máquina virtual** que el servidor de MesaLista y con el
 |---|---|---|
 | `https://<dominio>/api/v1/` | API del servidor | nginx → `mesalista-api` (Node.js, 127.0.0.1:8091), proyecto [Servidor](https://github.com/LXAST-MesaLista/Servidor) |
 | `https://<dominio>/` | Web de clientes | nginx → `mesalista-web` (Node.js, 127.0.0.1:8092), este proyecto |
-| `https://<dominio>/trabajador/` | Panel del personal | nginx → `mesalista-web` |
-| `https://<dominio>/admin/` | Administración | nginx → `mesalista-web` |
+| `https://<dominio>/panel/` | Panel del restaurante y administración | nginx → `mesalista-web` |
+| `https://<dominio>/assets/` | CSS, JS e imágenes | nginx, directamente desde `/opt/mesalista-web/publico` |
 
 `<dominio>` es la etiqueta DNS de la IP pública de Azure (por ejemplo
 `mesalista.spaincentral.cloudapp.azure.com`).
@@ -66,17 +66,17 @@ El instalador:
 7. Usa el certificado de Let's Encrypt del dominio si ya existe; si no, lo pide
    (con un autofirmado provisional mientras tanto). La renovación automática
    recarga nginx.
-8. Abre la portada y la página de reservar (que pide datos a la API) y comprueba
-   que `https://<dominio>/api/v1/` responde a través de nginx.
+8. Abre la portada y comprueba que muestra el buscador de mesas, es decir, que
+   la web llega a la API, y que `https://<dominio>/api/v1/` responde a través de nginx.
 
 ## 4. Comprobar
 
-- `https://<dominio>/`: portada; `https://<dominio>/reservar`: buscar mesa.
+- `https://<dominio>/`: portada con el buscador de mesas.
 - `https://<dominio>/registro`: crear una cuenta de cliente y hacer una reserva.
-- `https://<dominio>/trabajador/iniciarSesion`: entrar con la cuenta de administración
-  que creó la instalación del servidor. En **Configuración general** se fija el PIN
-  de «Cerrar local» y en **Gestión del personal** se crean las cuentas del resto
-  del personal.
+- `https://<dominio>/panel/entrar`: entrar con la cuenta de administración que
+  creó la instalación del servidor. En el menú, **Administración → Parámetros**:
+  fija el PIN de «Cerrar local». En **Administración → Personal** se crean las
+  cuentas del resto del personal.
 - `https://<dominio>/api/v1/config`: la API responde a través de nginx (la usa la app Android).
 
 ## 5. Actualizar
@@ -103,11 +103,11 @@ vuelve a ejecutar `instalar.sh` de la web, que rehace el sitio de nginx.
 
 | Ruta en el servidor | Qué hay |
 |---|---|
-| `/opt/mesalista-web` | La web: `servidor.js`, `src/`, `vistas/`, `css/`, `imagenes/` y `node_modules/` |
-| `/opt/mesalista-web/config/config.json` | Dirección de la API (`api`), puerto (`listen`), `https`, sesiones y su clave (`sesiones.secreto`) |
+| `/opt/mesalista-web` | La web: `src/`, `vistas/`, `publico/` y `node_modules/` |
+| `/opt/mesalista-web/config/config.json` | Dirección de la API (`api`), puerto (`listen`), `https` y sesiones |
 | `/var/lib/mesalista-web/sesiones` | Sesiones de la web (un archivo por sesión; caducan a las 2 horas sin uso) |
 | `/etc/systemd/system/mesalista-web.service` | Servicio de la web |
-| `/etc/nginx/sites-available/mesalista` | Sitio de nginx: HTTPS, `/api/v1` y la web |
+| `/etc/nginx/sites-available/mesalista` | Sitio de nginx: HTTPS, `/assets`, `/api/v1` y la web |
 | `journalctl -u mesalista-web` | Mensajes y errores de la web |
 | `/var/log/nginx/mesalista-*.log` | Accesos (sin la cadena de consulta) y errores de nginx |
 

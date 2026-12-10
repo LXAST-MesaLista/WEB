@@ -1,8 +1,8 @@
 # MesaLista · web
 
-Web de clientes y panel del restaurante de MesaLista, hecha con **Node.js, Express y
-plantillas EJS**, detrás de **nginx**. No tiene base de datos: todo lo pide al servidor
-por su API `/api/v1`.
+Web de clientes y panel del restaurante de MesaLista, hecha con **Node.js,
+plantillas EJS y Bootstrap 5.3**, detrás de **nginx**. No tiene base de datos: todo
+lo pide al servidor por su API `/api/v1`.
 
 | Parte | Repositorio |
 |---|---|
@@ -12,7 +12,8 @@ por su API `/api/v1`.
 | Despliegue automático | [despliegue-mesalista-ansible](https://github.com/LXAST-MesaLista/despliegue-mesalista-ansible) |
 
 ```
-Navegador ──HTTPS──> nginx ──┬── /api/v1 ────> API (Node.js, 127.0.0.1:8091)
+Navegador ──HTTPS──> nginx ──┬── /assets ────> archivos de publico/
+                             ├── /api/v1 ────> API (Node.js, 127.0.0.1:8091)
                              └── el resto ───> web (Node.js, 127.0.0.1:8092) ──(Bearer)──> API
 ```
 
@@ -20,9 +21,11 @@ Navegador ──HTTPS──> nginx ──┬── /api/v1 ────> API (No
 
 | Zona | Qué se puede hacer |
 |---|---|
-| Clientes (`/`) | Registrarse, buscar mesa, reservar, cambiar o cancelar, ver el QR, vincular una reserva hecha por teléfono, pedir mesa para grupos y pagar la señal con PayPal |
-| Personal (`/trabajador`) | Sala, reservas del día y exportarlas, llegada con QR o a mano, reservas en el local, clientes sin reserva, cambiar y unir mesas, grupos, bloqueos y cerrar el local |
-| Administración (`/admin`) | Mesas y plano, horario y días cerrados, configuración general y PIN de cierre, estadísticas, clientes y personal |
+| Clientes (`/`) | Registrarse, buscar mesa, reservar, cambiar o cancelar, ver el QR, pagar la señal con PayPal y pedir mesa para grupos |
+| Panel (`/panel`) | Sala y plano en directo, agenda, llegada con QR, reservas en el local, clientes sin reserva, unir mesas, grupos y bloqueos |
+| Administración (`/panel/admin/…`) | Mesas y plano, clientes, estadísticas, horario, parámetros y personal |
+
+La lista completa, con los archivos de cada página, en [docs/paginas.md](docs/paginas.md).
 
 ## Instalar en el servidor
 
@@ -39,40 +42,39 @@ sola orden, usa [despliegue-mesalista-ansible](https://github.com/LXAST-MesaList
 
 ## Probar en local
 
-Necesita Node.js 20 o posterior y la API en `http://127.0.0.1:8091`:
+Necesita Node.js 20.11 o posterior y la API en `http://127.0.0.1:8091`:
 
 ```bash
 npm install
+cp config/config.example.json config/config.json   # y poner "https": false y "sesiones": { "carpeta": "sesiones" }
 npm start                                          # http://127.0.0.1:8092
 ```
-
-Sin `config/config.json` usa la API de `http://127.0.0.1:8091` y guarda las sesiones en
-`sesiones/`. Para otra API: `API_URL=http://<máquina>:8091 npm start`.
 
 ## Seguridad
 
 - El token de la API se queda en la sesión de la web: el navegador solo recibe una
-  cookie `HttpOnly` y `SameSite=Lax` (`Secure` en el servidor), que cambia al iniciar sesión.
-- Cada llamada a la API lleva la IP del navegador (`X-Forwarded-For`) y el protocolo
-  (`X-Forwarded-Proto`): la API solo acepta lo que ha llegado por HTTPS.
+  cookie `HttpOnly`, `Secure` y `SameSite=Lax`.
+- Solo HTTPS, token CSRF en cada formulario, CSP sin código en línea y páginas sin caché.
 - El proceso solo escucha en `127.0.0.1`, con un usuario propio sin privilegios.
 
 ## Carpetas
 
 | Carpeta | Qué hay |
 |---|---|
-| `servidor.js` | Arranque: configuración, sesiones y rutas |
-| `src/cliente/`, `src/trabajador/`, `src/admin/` | Las rutas de cada zona (`APIcliente.js`, `APItrabajador.js`, `APIadmin.js`) y una función por llamada a la API |
-| `src/conexionAPI.js` | Dirección de la API y cabeceras de cada llamada |
-| `vistas/` | Plantillas EJS de cada zona |
-| `css/`, `imagenes/` | Estilos, logo y fotos |
+| `src/` | `servidor.js` (arranque), `app.js`, `rutas.js`, `paginas/` (lo que hace cada página) y `lib/` |
+| `vistas/` | Plantillas EJS; `base.ejs` es el diseño común |
+| `publico/assets/` | CSS, JavaScript, Bootstrap, librerías e icono |
 | `config/` | `config.example.json` (`config.json` no se sube a Git) |
-| `despliegue/`, `bin/` | Instalador, nginx, systemd y el script que crea `config.json` |
+| `despliegue/` | Instalador, nginx y systemd |
 
 ## Documentación
 
 | Documento | Qué explica |
 |---|---|
 | [instalacion.md](docs/instalacion.md) | Instalar la web en Azure, paso a paso |
+| [paginas.md](docs/paginas.md) | Qué archivo cambiar para cada página |
+| [manual-estilo.md](docs/manual-estilo.md) | Cambiar colores, letra, textos e imágenes |
+| [manual-desarrollo.md](docs/manual-desarrollo.md) | Programar páginas y formularios, con un ejemplo completo |
+| [manual-rutas.md](docs/manual-rutas.md) | Cómo funcionan las rutas de la web y de la API |
 | [manual-base-de-datos.md](docs/manual-base-de-datos.md) | Cómo se conecta el servidor con PostgreSQL |
 | [integracion-tecnologias.md](docs/integracion-tecnologias.md) | Todas las tecnologías del proyecto, con diagramas |
