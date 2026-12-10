@@ -1,0 +1,402 @@
+        /* DISTRIBUCIÓN GENERAL DE LA PÁGINA */
+        main {
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+        }
+
+        /* SECCIONES NORMALES */
+        main > section {
+            width: 100%;
+            max-width: 600px;
+            margin: 1.5rem auto;
+            box-sizing: border-box;
+        }
+
+        /* CONTENEDORES DE PLANOS */
+        .sala-contenedor {
+            display: flex;
+            width: 100%;
+            max-width: 1100px;
+            margin: 1.5rem auto;
+            align-items: stretch;
+            box-sizing: border-box;
+        }
+
+        /* HORA DEL SERVIDOR */
+        .hora-servidor {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        /* MENSAJES */
+        .mensaje {
+            text-align: center;
+            font-weight: bold;
+            margin: 1rem 0;
+        }
+
+        /* LEYENDA DE ESTADOS */
+        .leyenda {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin: 1.5rem 0;
+        }
+
+        .elemento-leyenda {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .color-leyenda {
+            width: 18px;
+            height: 18px;
+            border-radius: 4px;
+            border: 1px solid;
+        }
+
+        .libre {
+            background-color: #C5DCC3;
+            border-color: #657C68;
+        }
+
+        .ocupada {
+            background-color: #E8B9B3;
+            border-color: #B85B52;
+        }
+
+        .bloqueada {
+            background-color: #F1DDA5;
+            border-color: #B99A45;
+        }
+
+        .fuera-servicio {
+            background-color: #D1D5D0;
+            border-color: #858D84;
+        }
+
+        /* TARJETAS DE LAS ZONAS */
+        .zona {
+            display: block;
+            width: 100%;
+            max-width: none;
+            box-sizing: border-box;
+            background-color: #E1E8DD;
+            color: #354A38;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            border: 1px solid #C2D0BE;
+            border-radius: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .ficha-mesa {
+            width: 100%;
+            box-sizing: border-box;
+            background-color: #E1E8DD;
+            color: #354A38;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            border: 1px solid #C2D0BE;
+            border-radius: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .zona h2,
+        .ficha-mesa h2 {
+            color: #354A38;
+            margin-top: 0;
+        }
+
+        /* PLANO DE LAS MESAS */
+        .contenedor-plano {
+            display: block;
+            width: 100%;
+            box-sizing: border-box;
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 10px;
+            border-radius: 10px;
+        }
+        .plano {
+            position: relative;
+            width: 1000px;
+            min-width: 1000px;
+            height: 620px;
+            background-color: #F0F1E9;
+            border: 2px solid #C2D0BE;
+            border-radius: 10px;
+            margin: 0;
+        }
+
+        /* MESAS DEL PLANO */
+        .mesa {
+            position: absolute;
+            width: 100px;
+            height: 80px;
+            border: 3px solid;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-sizing: border-box;
+            font-size: 13px;
+            text-align: center;
+            cursor: pointer;
+            color: #354A38;
+            padding: 4px;
+        }
+
+        .mesa.round {
+            border-radius: 50%;
+        }
+
+        .mesa.rect {
+            border-radius: 10px;
+        }
+
+        .mesa strong {
+            font-size: 16px;
+        }
+
+        .mesa:hover {
+            filter: brightness(0.9);
+            transform: scale(1.05);
+        }
+
+        .mesa.seleccionada {
+            outline: 4px solid #536A56;
+            outline-offset: 3px;
+        }
+
+        .mesa:focus-visible {
+            outline: 4px solid #536A56;
+            outline-offset: 3px;
+        }
+
+        /* MESAS AUXILIARES */
+        .mesas-extra {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .mesa-extra {
+            padding: 15px;
+            background-color: #F0F1E9;
+            border: 2px solid #A8B9A5;
+            border-radius: 10px;
+            min-width: 130px;
+            cursor: pointer;
+            color: #354A38;
+            font-family: inherit;
+        }
+
+        .mesa-extra.seleccionada {
+            outline: 4px solid #536A56;
+        }
+
+        .mesa-extra:hover {
+            background-color: #D5DED1;
+        }
+
+        .mesa-extra p {
+            margin: 8px 0 0;
+        }
+
+        /* ESTADO DE LAS MESAS */
+        .estado-texto {
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        /* FICHA DE INFORMACIÓN */
+        .ficha-mesa {
+            margin-top: 1.5rem;
+        }
+
+        .ficha-mesa p {
+            margin: 10px 0;
+            overflow-wrap: anywhere;
+        }
+
+        .ficha-mesa h3 {
+            color: #354A38;
+            border-bottom: 1px solid #C2D0BE;
+            padding-bottom: 8px;
+            margin-top: 25px;
+        }
+
+        .sin-datos {
+            color: #657C68;
+        }
+
+        /* ADAPTACIÓN A MÓVILES */
+        @media (max-width: 600px) {
+            .zona,
+            .ficha-mesa {
+                padding: 1rem;
+            }
+
+            .leyenda {
+                justify-content: flex-start;
+                gap: 12px;
+            }
+
+            .elemento-leyenda {
+                font-size: 0.9rem;
+            }
+
+            .pestanas {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .pestana {
+                width: 100%;
+            }
+        }
+
+
+        /* LEYENDA DE BLOQUEOS, PARA EL PLANO DE BLOQUEOS */
+        /* LEYENDA DE BLOQUEOS */
+        .leyenda-disponible {
+            background-color: #C5DCC3;
+            border-color: #657C68;
+        }
+
+        .leyenda-bloqueada {
+            background-color: #F1DDA5;
+            border-color: #B99A45;
+        }
+
+        /* SELECCIÓN DE MESAS PARA BLOQUEOS */
+        .mesa.seleccionada,
+        .mesa-extra.seleccionada {
+            outline: 4px solid #536A56;
+            outline-offset: 3px;
+        }
+
+        /* TARJETAS DE LOS PLANOS */
+        .tarjeta-plano {
+            width: 100%;
+            max-width: none;
+            margin: 1.5rem auto;
+        }
+
+        .sala-contenedor .tarjeta-plano {
+            width: 100%;
+            max-width: none;
+            box-sizing: border-box;
+        }
+
+        /* PESTAÑAS */
+        .pestanas {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.75rem;
+            margin-top: 1.5rem;
+        }
+
+        .pestana {
+            padding: 0.8rem 1rem;
+            border: 1px solid #A8B9A5;
+            border-radius: 0.8rem;
+            background-color: #F0F1E9;
+            color: #354A38;
+            font-family: inherit;
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+
+        .pestana.activa {
+            background-color: #536A56;
+            border-color: #435846;
+            color: #F5F0E8;
+        }
+
+        .contenido-pestana {
+            display: none;
+            width: 100%;
+            max-width: none;
+            align-items: stretch;
+            box-sizing: border-box;
+            padding: 0 1rem;
+        }
+
+        .contenido-pestana.activo {
+            display: block;
+        }
+
+        .contenido-pestana .sala-contenedor {
+            width: 100%;
+            max-width: 1100px;
+            margin: 1.5rem auto;
+            box-sizing: border-box;
+        }
+
+        /* PLANOS A ANCHO COMPLETO */
+        .sala-contenedor .tarjeta-plano {
+            width: 100%;
+            max-width: none;
+            box-sizing: border-box;
+        }
+
+        /* ESTADO DE LAS MESAS */
+        .asignada {
+            background-color: #A8C6A5;
+            border-color: #536A56;
+            color: #354A38;
+        }
+
+        .disponible {
+            background-color: #C5DCC3;
+            border-color: #657C68;
+            color: #354A38;
+        }
+
+        /* MESAS NO DISPONIBLES EN ESTA PÁGINA */
+        .contenido-pestana .mesa.bloqueada {
+            background-color: #D1D5D0;
+            border-color: #858D84;
+            color: #354A38;
+        }
+
+        /* MESAS AUXILIARES */
+        .contenido-pestana .mesa-extra:not(.disponible) {
+            background-color: #D1D5D0;
+            border-color: #858D84;
+            color: #354A38;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .contenido-pestana .mesa-extra.disponible {
+            cursor: pointer;
+            opacity: 1;
+        }
+
+        .contenido-pestana .mesa-extra.asignada {
+            background-color: #A8C6A5;
+            border-color: #536A56;
+        }
+
+        /* PARA Q LOS FORMULARIOS NO ESTRECHEN LA CAJA */
+        .formulario-ancho {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: none;
+            box-sizing: border-box;
+        }
+
+        /* PARA configurarMesas.ejs DE ADMIN */
+        .paginaAdmin main > section.zona,
+        .paginaAdmin main > section.listado-mesas {
+            max-width: 1100px;
+        }

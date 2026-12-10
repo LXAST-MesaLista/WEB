@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restablecer contraseña - MesaLista</title>
+
+    <link rel="icon" href="/imagenes/logoMesaLista.svg"/>
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/generica.css">
+</head>
+
+<body>
+    <header>
+        <nav>
+            <div class="marca">
+                <a href="/">
+                    <img src="/imagenes/logoMesaLista.svg" alt="Logo MesaLista">
+                </a>
+                <h1>MesaLista</h1>
+            </div>
+
+            <button id="botonMenu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+            <div class="botones">
+                <a href="/reservar">
+                    <button type="button">Reservar</button>
+                </a>
+
+                <a href="/misReservas">
+                    <button type="button">Mis reservas</button>
+                </a>
+
+                <a href="/registro">
+                    <button type="button">Registrarse</button>
+                </a>
+
+                <a href="/iniciarSesion">
+                    <button type="button">Iniciar sesión</button>
+                </a>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section>
+            <div class="titulo">
+                <h1>Restablecer contraseña</h1>
+            </div>
+            <div class="datos">
+                <% if (typeof mensaje !== 'undefined') { %>
+                    <p><%= mensaje %></p>
+                    <div class="botones">
+                        <a href="/iniciarSesion">
+                            <button type="button">Iniciar sesión</button>
+                        </a>
+                    </div>
+                <% } else { %>
+                    <p>Introduce tu nueva contraseña para recuperar el acceso a tu cuenta.</p>
+                    <form action="/restablecer" method="POST">
+                        <!-- CONSERVAR EL TOKEN DE RECUPERACIÓN -->
+                        <input type="hidden" name="token" value="<%= token %>">
+                        <!-- NUEVA CONTRASEÑA -->
+                        <label for="password">Nueva contraseña:</label>
+                        <br>
+                        <input type="password" id="password" name="password" minlength="10" required>
+                        <br><br>
+                        <div class="botones">
+                            <button type="submit">Guardar nueva contraseña</button>
+                        </div>
+                    </form>
+                <% } %>
+                <br>
+                <a href="/iniciarSesion">Volver a iniciar sesión</a>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="contacto">
+            <h3>Contacto</h3>
+            <p>Correo electrónico: contacto@mesalista.es</p>
+            <p>Teléfono: +34 600 000 000</p>
+        </div>
+        <div class="botones">
+            <a href="/trabajador">
+                <button type="button">Acceso para trabajadores y admin</button>
+            </a>
+        </div>
+        <div>
+            <p>© 2026 MesaLista. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+    <script src="/src/cliente/index.js"></script>
+</body>
+</html>
