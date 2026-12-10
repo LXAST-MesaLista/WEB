@@ -4,7 +4,7 @@
 //ESTA CLASE PERMITE PODER REVISAR LAS SOLICITUDES DE GRUPO QUE HE REALIZADO
 async function retirarSolicitudGrupo(token, id) {
     //DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
-    const API_URL = process.env.API_URL;
+    const { API_URL, fetch } = require('../../conexionAPI');
     //ENVIAR PETICIÓN POST PARA RETIRAR LA SOLICITUD DE GRUPO
     const respuesta = await fetch(
         `${API_URL}/api/v1/group-requests/${encodeURIComponent(id)}/cancel`,

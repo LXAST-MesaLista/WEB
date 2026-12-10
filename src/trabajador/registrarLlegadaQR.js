@@ -1,7 +1,7 @@
 //FUNCION UTILIZADA EN APItrabajador.js PARA REGISTRAR LA LLEGADA MEDIANTE QR
 async function registrarLlegadaQR(token, qr, early, ip) {
     //DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
-    const API_URL = process.env.API_URL;
+    const { API_URL, fetch } = require('../conexionAPI');
     //ENVIAR EL QR Y EL TIPO DE LLEGADA A LA API
     const respuesta = await fetch(
         `${API_URL}/api/v1/panel/arrive-qr`,

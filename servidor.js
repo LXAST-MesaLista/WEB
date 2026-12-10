@@ -9,6 +9,8 @@ const fs = require('fs');
 const APIcliente = require('./src/cliente/APIcliente');
 const APItrabajador = require('./src/trabajador/APItrabajador');
 const APIadmin = require('./src/admin/APIadmin');
+//PARA QUE LAS LLAMADAS A LA API LLEVEN LA IP Y EL PROTOCOLO DEL NAVEGADOR
+const { recordarPeticion } = require('./src/conexionAPI');
 
 const app = express();
 
@@ -40,12 +42,23 @@ app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'vistas'));
 app.use(express.static(path.join(__dirname, 'css')));
 app.use('/imagenes', express.static(path.join(__dirname, 'imagenes')));
+//EL JAVASCRIPT DEL NAVEGADOR (MENÚ DEL MÓVIL Y GALERÍA): LAS VISTAS LO PIDEN EN /src/cliente/index.js
+app.get('/src/cliente/index.js', (req, res) => {
+    res.sendFile(path.join(__dirname, 'src', 'cliente', 'index.js'));
+});
 
 //Permitir recibir datos de formularios
 app.use(express.urlencoded({ extended: true }));
+//EN EXPRESS 5, SI UN POST LLEGA SIN FORMULARIO req.body ES undefined Y req.body.email FALLARÍA
+app.use((req, res, next) => {
+    req.body = req.body || {};
+    next();
+});
 
 //Configuración de sesiones
+//EN EL SERVIDOR, instalar.sh GUARDA UNA CLAVE ALEATORIA EN config.json (sesiones.secreto)
 const SESSION_SECRET = process.env.SESSION_SECRET ||
+    CONFIGURACION.sesiones?.secreto ||
     (!PRODUCCION ? 'clave-de-desarrollo' : null);
 
 if (!SESSION_SECRET) {
@@ -92,10 +105,31 @@ app.use(session({
     }
 }));
 
+//RECORDAR LA PETICIÓN QUE SE ESTÁ ATENDIENDO (VA DESPUÉS DE LA SESIÓN)
+app.use(recordarPeticion);
+
 //Conectar las rutas de cliente, trabajador y administrador
 app.use(APIcliente);
 app.use('/trabajador', APItrabajador);
 app.use('/admin', APIadmin);
+
+//PÁGINA QUE NO EXISTE
+app.use((req, res) => {
+    res.status(404).send('La página que buscas no existe.');
+});
+
+//ERROR NO PREVISTO EN UNA RUTA: SE APUNTA EN LA CONSOLA Y NO SE ENSEÑA AL NAVEGADOR
+app.use((error, req, res, next) => {
+    console.error(`Error en ${req.method} ${req.originalUrl}:`, error);
+    if (res.headersSent) {
+        return next(error);
+    }
+    res.status(error.status || 500).send(
+        error.status && error.status < 500
+            ? (error.message || 'La petición no es válida.')
+            : 'Ha habido un problema. Inténtalo de nuevo en un momento.'
+    );
+});
 
 //Iniciar el servidor
 app.listen(PUERTO, HOST, () => {

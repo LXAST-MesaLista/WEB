@@ -5,7 +5,7 @@
 async function pagarReserva(token, id) {
 
     // DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
-    const API_URL = process.env.API_URL;
+    const { API_URL, fetch } = require('../../conexionAPI');
 
     // ENVIAR PETICIÓN POST PARA INICIAR EL PAGO
     const respuesta = await fetch(

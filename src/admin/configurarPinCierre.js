@@ -3,7 +3,7 @@
 
 //ESTA CLASE PERMITE AL ADMIN GENERAR UN PIN PARA CERRAR EL RESTAURANTE, ESTE CIERRE LO Q PROVOCA ES FINALIZAR TODAS LAS RESERVAS QUE SE ESTEN REALIZANDO
 async function configurarPinCierre(token, pin, ip) {
-    const API_URL = process.env.API_URL;
+    const { API_URL, fetch } = require('../conexionAPI');
     const respuesta = await fetch(`${API_URL}/api/v1/admin/close-pin`, {
         method: 'PUT',
         headers: {

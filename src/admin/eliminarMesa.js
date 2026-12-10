@@ -3,7 +3,7 @@
 
 //ESTA CLASE PERMITE AL ADMIN ELIMINAR MESAS
 async function eliminarMesa(token, idMesa, ip) {
-    const API_URL = process.env.API_URL;
+    const { API_URL, fetch } = require('../conexionAPI');
     const cabeceras = {
         'Authorization': `Bearer ${token}`,
         'X-Forwarded-For': ip

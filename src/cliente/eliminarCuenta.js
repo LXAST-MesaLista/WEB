@@ -1,7 +1,7 @@
 async function eliminarCuenta(token, password) {
 
     // DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
-    const API_URL = process.env.API_URL;
+    const { API_URL, fetch } = require('../conexionAPI');
 
     // ENVIAR PETICIÓN GET PARA OBTENER EL PERFIL
     const respuesta = await fetch(

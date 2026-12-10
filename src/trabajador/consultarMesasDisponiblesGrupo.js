@@ -2,7 +2,7 @@
 async function consultarMesasDisponiblesGrupo(token, idSolicitud) {
 
     //DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
-    const API_URL = process.env.API_URL;
+    const { API_URL, fetch } = require('../conexionAPI');
 
     //CONSULTAR LAS MESAS PARA LA SOLICITUD DE GRUPO
     const respuesta = await fetch(

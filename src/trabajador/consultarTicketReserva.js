@@ -1,8 +1,8 @@
 //FUNCION UTILIZADA EN APItrabajador.js PARA QUE EL TRABAJADOR PUEDA VER EL TICKET DE UNA RESERVA EN CONCRETO
-async function consultarTicketReserva(token, idReserva) {
+async function consultarTicketReserva(token, idReserva, ip) {
 
     //DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
-    const API_URL = process.env.API_URL;
+    const { API_URL, fetch } = require('../conexionAPI');
 
     //CABECERAS DE LA PETICIÓN
     const cabeceras = {

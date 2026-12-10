@@ -60,6 +60,8 @@ const cerrarLocal = require('./cerrarLocal');
 const express = require('express');
 const router = express.Router();
 const QRCode = require('qrcode');
+//PARA EMPEZAR UNA SESIÓN NUEVA AL INICIAR SESIÓN
+const renovarSesion = require('../renovarSesion');
 
 //////////////////////////////////////////////////////////////////////////////////
 //ABRIR PAGINA PRINCIPAL DEL TRABAJADOR
@@ -113,6 +115,8 @@ router.post('/iniciarSesion', async (req, res) => {
     try {
         //INICIAR SESION MEDIANTE LA API
         const resultado = await iniciarSesion(datos);
+        //SESIÓN NUEVA (CONSERVANDO LA DEL CLIENTE SI LA HABÍA)
+        await renovarSesion(req);
         //GUARDAR EL TOKEN Y LOS DATOS DEL USUARIO EN LA SESION
         req.session.panelToken = resultado.session.token;
         req.session.panelUser = resultado.user;
@@ -159,7 +163,7 @@ router.post('/cerrarSesion', comprobarSesion, async (req, res) => {
                 return res.status(500).send('Error al cerrar la sesión');
             }
             //ELIMINAR LA COOKIE DE SESION
-            res.clearCookie('connect.sid');
+            res.clearCookie('mesalista.sid');
             //VOLVER A LA PAGINA DE INICIO DEL TRABAJADOR
             res.redirect('/trabajador');
         });
@@ -182,7 +186,7 @@ router.get('/miPerfil', comprobarSesion, async (req, res) => {
         //SI EL TOKEN HA CADUCADO, CERRAR LA SESION LOCAL
         if (error.status === 401) {
             return req.session.destroy(() => {
-                res.clearCookie('connect.sid');
+                res.clearCookie('mesalista.sid');
                 res.redirect('/trabajador/iniciarSesion');
             });
         }
@@ -221,7 +225,7 @@ router.get('/reservas', comprobarSesion, async (req, res) => {
         //SI EL TOKEN HA CADUCADO, CERRAR LA SESION LOCAL
         if (error.status === 401) {
             return req.session.destroy(() => {
-                res.clearCookie('connect.sid');
+                res.clearCookie('mesalista.sid');
                 res.redirect('/trabajador/iniciarSesion');
             });
         }
@@ -261,7 +265,7 @@ router.get('/reservas/:id/ticket', comprobarSesion, async (req, res) => {
         //SI EL TOKEN HA CADUCADO, CERRAR LA SESIÓN LOCAL
         if (error.status === 401) {
             return req.session.destroy(() => {
-                res.clearCookie('connect.sid');
+                res.clearCookie('mesalista.sid');
                 res.redirect('/trabajador/iniciarSesion');
             });
         }
@@ -335,7 +339,7 @@ router.get('/consultarDisponibilidadMesas', comprobarSesion, async (req, res) =>
         // SI EL TOKEN HA CADUCADO, CERRAR LA SESION LOCAL
         if (error.status === 401) {
             return req.session.destroy(() => {
-                res.clearCookie('connect.sid');
+                res.clearCookie('mesalista.sid');
                 res.redirect('/trabajador/iniciarSesion');
             });
         }
@@ -395,7 +399,7 @@ router.post('/crearReservaPresencial', comprobarSesion, async (req, res) => {
         //SI EL TOKEN HA CADUCADO, CERRAR LA SESION LOCAL
         if (error.status === 401) {
             return req.session.destroy(() => {
-                res.clearCookie('connect.sid');
+                res.clearCookie('mesalista.sid');
                 res.redirect('/trabajador/iniciarSesion');
             });
         }
@@ -453,7 +457,7 @@ router.post('/registrarLlegadaQR/confirmar', comprobarSesion, async (req, res) =
         //REGISTRAR LA LLEGADA MEDIANTE LA API
         const resultado = await registrarLlegadaQR(req.session.panelToken, qr, early, req.ip);
         //MOSTRAR LOS DATOS DE LA RESERVA ACTUALIZADA
-        res.render('trabajador/resultadoLlegadaQR', {
+        res.render('trabajador/resultadoLlegadaManual', {
             reserva: resultado.reservation,
             error: null
         });
@@ -461,7 +465,7 @@ router.post('/registrarLlegadaQR/confirmar', comprobarSesion, async (req, res) =
         //SI EL TOKEN HA CADUCADO, CERRAR LA SESION LOCAL
         if (error.status === 401) {
             return req.session.destroy(() => {
-                res.clearCookie('connect.sid');
+                res.clearCookie('mesalista.sid');
                 res.redirect('/trabajador/iniciarSesion');
             });
         }
@@ -489,7 +493,7 @@ router.get('/consultarSala', comprobarSesion, async (req, res) => {
         //SI EL TOKEN HA CADUCADO, CERRAR LA SESION LOCAL
         if (error.status === 401) {
             return req.session.destroy(() => {
-                res.clearCookie('connect.sid');
+                res.clearCookie('mesalista.sid');
                 res.redirect('/trabajador/iniciarSesion');
             });
         }
@@ -525,7 +529,7 @@ router.get('/solicitudesGrupo', comprobarSesion, async (req, res) => {
         //SI EL TOKEN HA CADUCADO, CERRAR LA SESION LOCAL
         if (error.status === 401) {
             return req.session.destroy(() => {
-                res.clearCookie('connect.sid');
+                res.clearCookie('mesalista.sid');
                 res.redirect('/trabajador/iniciarSesion');
             });
         }
@@ -576,7 +580,7 @@ router.get('/solicitudesGrupo/:id/mesas', comprobarSesion, async (req, res) => {
     } catch (error) {
         if (error.status === 401) {
             return req.session.destroy(() => {
-                res.clearCookie('connect.sid');
+                res.clearCookie('mesalista.sid');
                 res.redirect('/trabajador/iniciarSesion');
             });
         }
@@ -630,7 +634,7 @@ router.post('/solicitudesGrupo/:id/aceptar', comprobarSesion, async (req, res) =
         //SI EL TOKEN HA CADUCADO, CERRAR LA SESION LOCAL
         if (error.status === 401) {
             return req.session.destroy(() => {
-                res.clearCookie('connect.sid');
+                res.clearCookie('mesalista.sid');
                 res.redirect('/trabajador/iniciarSesion');
             });
         }
@@ -664,7 +668,7 @@ router.post('/solicitudesGrupo/:id/rechazar', comprobarSesion, async (req, res) 
         //SI EL TOKEN HA CADUCADO, CERRAR LA SESION LOCAL
         if (error.status === 401) {
             return req.session.destroy(() => {
-                res.clearCookie('connect.sid');
+                res.clearCookie('mesalista.sid');
                 res.redirect('/trabajador/iniciarSesion');
             });
         }
@@ -680,10 +684,9 @@ router.post('/solicitudesGrupo/:id/rechazar', comprobarSesion, async (req, res) 
 //////////////////////////////////////////////////////////////////////////////////
 //REGISTRAR LLEGADA DE RESERVA MANUALMENTE
 //////////////////////////////////////////////////////////////////////////////////
+//NO HAY PÁGINA PROPIA: LA LLEGADA MANUAL SE REGISTRA DESDE LA LISTA DE RESERVAS
 router.get('/registrarLlegadaManual', comprobarSesion, (req, res) => {
-    res.render('trabajador/registrarLlegadaManual', {
-        error: null
-    });
+    res.redirect('/trabajador/reservas');
 });
 
 router.post('/reservas/:id/registrarLlegada', comprobarSesion, async (req, res) => { 
@@ -702,7 +705,7 @@ router.post('/reservas/:id/registrarLlegada', comprobarSesion, async (req, res) 
     } catch (error) {
         if (error.status === 401) {
             return req.session.destroy(() => {
-                res.clearCookie('connect.sid');
+                res.clearCookie('mesalista.sid');
                 res.redirect('/trabajador/iniciarSesion');
             });
         }
@@ -729,7 +732,7 @@ router.post('/reservas/:id/finalizar', comprobarSesion, async (req, res) => {
     } catch (error) {
         if (error.status === 401) {
             return req.session.destroy(() => {
-                res.clearCookie('connect.sid');
+                res.clearCookie('mesalista.sid');
                 res.redirect('/trabajador/iniciarSesion');
             });
         }
@@ -765,7 +768,7 @@ router.post('/reservas/:id/anadirComensales', comprobarSesion, async (req, res) 
     } catch (error) {
         if (error.status === 401) {
             return req.session.destroy(() => {
-                res.clearCookie('connect.sid');
+                res.clearCookie('mesalista.sid');
                 res.redirect('/trabajador/iniciarSesion');
             });
         }
@@ -791,7 +794,7 @@ router.get('/reservas/:id/modificarMesas', comprobarSesion, async (req, res) => 
             return res.status(400).send('Fecha de reserva no indicada');
         }
         const [resultado, sala, resultadoMesas] = await Promise.all([
-            consultarReservas(req.session.panelToken, fecha,req.ip),
+            consultarReservas(req.session.panelToken, fecha, '', req.ip),
             consultarSala(req.session.panelToken,req.ip),
             consultarMesasLibresReserva(req.session.panelToken, idReserva)
         ]);
@@ -812,7 +815,7 @@ router.get('/reservas/:id/modificarMesas', comprobarSesion, async (req, res) => 
     } catch (error) {
         if (error.status === 401) {
             return req.session.destroy(() => {
-                res.clearCookie('connect.sid');
+                res.clearCookie('mesalista.sid');
                 res.redirect('/trabajador/iniciarSesion');
             });
         }
@@ -847,7 +850,7 @@ router.post('/reservas/:id/mover', comprobarSesion, async (req, res) => {
     } catch (error) {
         if (error.status === 401) {
             return req.session.destroy(() => {
-                res.clearCookie('connect.sid');
+                res.clearCookie('mesalista.sid');
                 res.redirect('/trabajador/iniciarSesion');
             });
         }
@@ -893,7 +896,7 @@ router.post('/reservas/:id/unirMesas', comprobarSesion, async (req, res) => {
     } catch (error) {
         if (error.status === 401) {
             return req.session.destroy(() => {
-                res.clearCookie('connect.sid');
+                res.clearCookie('mesalista.sid');
                 res.redirect('/trabajador/iniciarSesion');
             });
         }
@@ -933,7 +936,7 @@ router.post('/reservas/:id/separarMesa', comprobarSesion, async (req, res) => {
     } catch (error) {
         if (error.status === 401) {
             return req.session.destroy(() => {
-                res.clearCookie('connect.sid');
+                res.clearCookie('mesalista.sid');
                 res.redirect('/trabajador/iniciarSesion');
             });
         }
@@ -968,7 +971,7 @@ router.post('/reservas/:id/cancelar', comprobarSesion, async (req, res) => {
     } catch (error) {
         if (error.status === 401) {
             return req.session.destroy(() => {
-                res.clearCookie('connect.sid');
+                res.clearCookie('mesalista.sid');
                 res.redirect('/trabajador/iniciarSesion');
             });
         }
@@ -1018,7 +1021,7 @@ router.get('/consultarMesasLibresAhora', comprobarSesion, async (req, res) => {
     } catch (error) {
         if (error.status === 401) {
             return req.session.destroy(() => {
-                res.clearCookie('connect.sid');
+                res.clearCookie('mesalista.sid');
                 res.redirect('/trabajador/iniciarSesion');
             });
         }
@@ -1063,7 +1066,7 @@ router.post('/sentarClientes', comprobarSesion, async (req, res) => {
     } catch (error) {
         if (error.status === 401) {
             return req.session.destroy(() => {
-                res.clearCookie('connect.sid');
+                res.clearCookie('mesalista.sid');
                 res.redirect('/trabajador/iniciarSesion');
             });
         }
@@ -1102,7 +1105,7 @@ router.get('/reservas/exportarExcel', comprobarSesion, async (req, res) => {
     } catch (error) {
         if (error.status === 401) {
             return req.session.destroy(() => {
-                res.clearCookie('connect.sid');
+                res.clearCookie('mesalista.sid');
                 res.redirect('/trabajador/iniciarSesion');
             });
         }
@@ -1134,7 +1137,7 @@ router.get('/bloqueos', comprobarSesion, async (req, res) => {
     } catch (error) {
         if (error.status === 401) {
             return req.session.destroy(() => {
-                res.clearCookie('connect.sid');
+                res.clearCookie('mesalista.sid');
                 res.redirect('/trabajador/iniciarSesion');
             });
         }
@@ -1191,7 +1194,7 @@ router.post('/bloqueos/crear', comprobarSesion, async (req, res) => {
     } catch (error) {
         if (error.status === 401) {
             return req.session.destroy(() => {
-                res.clearCookie('connect.sid');
+                res.clearCookie('mesalista.sid');
                 res.redirect('/trabajador/iniciarSesion');
             });
         }
@@ -1221,7 +1224,7 @@ router.post('/bloqueos/:id/eliminar', comprobarSesion, async (req, res) => {
     } catch (error) {
         if (error.status === 401) {
             return req.session.destroy(() => {
-                res.clearCookie('connect.sid');
+                res.clearCookie('mesalista.sid');
                 res.redirect('/trabajador/iniciarSesion');
             });
         }
@@ -1264,7 +1267,7 @@ router.post('/cerrarLocal', comprobarSesion, async (req, res) => {
     } catch (error) {
         if (error.status === 401) {
             return req.session.destroy(() => {
-                res.clearCookie('connect.sid');
+                res.clearCookie('mesalista.sid');
                 res.redirect('/trabajador/iniciarSesion');
             });
         }

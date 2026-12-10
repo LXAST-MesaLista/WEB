@@ -1,6 +1,6 @@
 async function restablecerContrasena(token, password) {
     //DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
-    const API_URL = process.env.API_URL;
+    const { API_URL, fetch } = require('../conexionAPI');
 
     //ENVIAR PETICIÓN POST PARA RESTABLECER LA CONTRASEÑA
     const respuesta = await fetch(

@@ -1,7 +1,7 @@
 //FUNCION UTILIZADA EN APItrabajador.js PARA QUE EL TRABAJADOR PUEDA ACEPTAR RESERVAS MANUALMENTE
 
 async function registrarLlegadaManual(token, idReserva, early = false) {
-    const API_URL = process.env.API_URL;
+    const { API_URL, fetch } = require('../conexionAPI');
     const respuesta = await fetch(
         `${API_URL}/api/v1/panel/reservations/${idReserva}/arrive`,
         {

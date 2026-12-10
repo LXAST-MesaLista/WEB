@@ -3,7 +3,7 @@
 
 //ESTA CLASE PERMITE AL ADMIN CERRAR EL RESTAURANTE UN DIA EN CONCRETO
 async function abrirDia(token, fecha, ip) {
-    const API_URL = process.env.API_URL;
+    const { API_URL, fetch } = require('../conexionAPI');
     const respuesta = await fetch(`${API_URL}/api/v1/admin/schedule/open`, {
         method: 'POST',
         headers: {

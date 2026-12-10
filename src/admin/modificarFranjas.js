@@ -4,7 +4,7 @@
 //ESTA CLASE PERMITE AL ADMIN MODIFICAR LAS FRANJAS, OJO UNA FRANJA CONTIENE DIA DE LA SEMANA, HORA DE APERTURA Y HORA DE CIERRE
 //POR EJEMPLO UN SLOT PUEDE SER LUNES DE 13:00 A 16:00 Y OTRO SLOT LUNES DE 20:00 A 00:00
 async function modificarFranjas(token, franjas, ip) {
-    const API_URL = process.env.API_URL;
+    const { API_URL, fetch } = require('../conexionAPI');
     const respuesta = await fetch(`${API_URL}/api/v1/admin/schedule/slots`, {
         method: 'PUT',
         headers: {

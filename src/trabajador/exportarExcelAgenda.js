@@ -4,7 +4,7 @@
 //ESTA CLASE PERMITE PERMITE EXTRAER UN ARCHIVO CSV CON EL RESUMEN DE LAS RESERVAS PARA UNA FECHA DETERMINADA
 async function exportarExcelAgenda(token, fecha) {
     //DIRECCION DE LA API DEL SERVIDOR MESALISTA
-    const API_URL = process.env.API_URL;
+    const { API_URL, fetch } = require('../conexionAPI');
     //CONSTRUIR LOS PARAMETROS DE LA CONSULTA
     const parametros = new URLSearchParams();
     if (fecha) {

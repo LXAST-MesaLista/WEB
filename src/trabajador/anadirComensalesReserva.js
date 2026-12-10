@@ -3,7 +3,7 @@
 
 //ESTA CLASE PERMITE AÑADIR PERSONAS A UNA RESERVA QUE YA ESTA EN CURSO, POR EJ EN UNA RESERVA DE 3 PERSONAS DE REPENTE LLEGAN 4
 async function anadirComensalesReserva(token, idReserva, party) {
-    const API_URL = process.env.API_URL;
+    const { API_URL, fetch } = require('../conexionAPI');
     const respuesta = await fetch(
         `${API_URL}/api/v1/panel/reservations/${idReserva}/party`,
         {

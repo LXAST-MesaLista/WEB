@@ -4,7 +4,7 @@
 //ESTA CLASE PERMITE PERMITE CERRAR EL LOCAL
 async function cerrarLocal(token, pin) {
     //DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
-    const API_URL = process.env.API_URL;
+    const { API_URL, fetch } = require('../conexionAPI');
     //ENVIAR LA PETICIÓN PARA CERRAR EL LOCAL
     const respuesta = await fetch(`${API_URL}/api/v1/panel/close`, {
         method: 'POST',

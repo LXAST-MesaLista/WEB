@@ -5,7 +5,7 @@
 async function consultarMesas(token, ip) {
 
     // DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
-    const API_URL = process.env.API_URL;
+    const { API_URL, fetch } = require('../conexionAPI');
 
     // PREPARAR LAS CABECERAS DE LA PETICIÓN
     const cabeceras = {

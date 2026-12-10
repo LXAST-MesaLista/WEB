@@ -4,7 +4,7 @@
 //ESTA CLASE ES NECESARIA PARA CUANDO reservas.ejs QUIERE REALIZAR UNA RESERVA EN UNA FECHA Y NUMERO DE COMENSALES
 //LOS ARGUMENTOS SON token(ya que para reservar hay que tener la sesión iniciada) y datos(para enviar toda la informacion necesaria para reservar que es: request_id, date, time y party)
 async function crearReserva(token, datos) {
-    const API_URL = process.env.API_URL;
+    const { API_URL, fetch } = require('../../conexionAPI');
     const respuesta = await fetch(
         `${API_URL}/api/v1/reservations`,
         {

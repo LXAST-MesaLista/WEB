@@ -3,7 +3,7 @@
 
 //ESTA CLASE PERMITE AL ADMIN CONSULTAR ESTADISTICAS DE LAS RESERVAS DEL RESTAURANTE
 async function consultarEstadisticas(token, desde, hasta, ip) {
-    const API_URL = process.env.API_URL;
+    const { API_URL, fetch } = require('../conexionAPI');
     const parametros = new URLSearchParams();
     if (desde) {
         parametros.append('from', desde);

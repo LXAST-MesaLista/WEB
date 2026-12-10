@@ -46,6 +46,8 @@ const pagarReserva = require('./reservas/pagarReserva');
 const { randomUUID } = require('crypto');
 //PARA COMPILAR LOS QR QUE ENVIARA EL SERVIDOR AL REALIZARSE/CONSULTAR UNA RESERVA
 const QRCode= require('qrcode');
+//PARA EMPEZAR UNA SESIÓN NUEVA AL INICIAR SESIÓN
+const renovarSesion = require('../renovarSesion');
 
 
 //////////////////////////////////////////////////////////////////////////////////
@@ -87,7 +89,8 @@ router.post('/registro', async (req, res) => {
         //UTILIZAMOS LA FUNCIÓN registrarUsuario DEFINIDA EN registro.js
         const resultado = await registrarUsuario(datos);
 
-        res.send('¡Usuario registrado correctamente!');
+        //YA PUEDE INICIAR SESIÓN CON SU CORREO Y CONTRASEÑA
+        res.redirect('/iniciarSesion');
 
     } catch (error) {
         console.error('Error al registrar usuario:');
@@ -119,6 +122,9 @@ router.post('/iniciarSesion', async (req,res) => {
     //LA FUNCION iniciarSesion(datos) DEFINIDA EN iniciarSesion.js EL CUAL DEVUELVE LOS DATOS QUE ENVIA EK SERVIDOR AL CLIENTE
     //COMO RESPUESTA AL INTENTO DE INICIAR SESION
     const resultado = await iniciarSesion(datos);
+
+    //SESIÓN NUEVA (CONSERVANDO LA DEL PANEL SI LA HABÍA)
+    await renovarSesion(req);
 
     //GUARDAMOS EL TOKEN DE LA SESION DEL USUARIO!!!! ESTA VARIABLE LA UTILIZAREMOS CADA VEZ QUE EL USUARIO HAGA UNA ACCIONQUE REQUIRA HABER INICIADO SESIÓN
     req.session.token = resultado.session.token;
@@ -165,7 +171,7 @@ router.post('/cerrarSesion', async (req, res) => {
                 return res.status(500).send('No se ha podido cerrar la sesión local.');
             }
             //ELIMINAR LA COOKIE DEL NAVEGADOR
-            res.clearCookie('connect.sid');
+            res.clearCookie('mesalista.sid');
             //VOLVER A LA PÁGINA PRINCIPAL
             res.redirect('/');
         });
@@ -323,6 +329,7 @@ router.post('/restablecer', async (req, res) => {
         await restablecerContrasena(token, password);
         //MOSTRAR MENSAJE DE CONFIRMACIÓN
         res.render('cliente/restablecerContrasena', {
+            token: '',
             mensaje: 'Contraseña restablecida correctamente. Ya puedes iniciar sesión.'
         });
     } catch (error) {
@@ -359,7 +366,7 @@ router.post('/eliminarCuenta', async (req, res) => {
                 return res.status(500).send('La cuenta se ha eliminado, pero no se ha podido cerrar la sesión local.');
             }
             //ELIMINAR LA COOKIE DE SESIÓN
-            res.clearCookie('connect.sid');
+            res.clearCookie('mesalista.sid');
             // VOLVER A LA PÁGINA PRINCIPAL
             res.redirect('/');
         });
@@ -864,6 +871,15 @@ router.post('/pagarReserva/:id', async (req, res) => {
 //////////////////////////////////////////////////////////////////////////////////
 //EL OBTENER RESULTADO DEL PAGO DE UNA RESERVA
 //////////////////////////////////////////////////////////////////////////////////
+
+//PAYPAL DEVUELVE AL CLIENTE A LAS DIRECCIONES QUE TIENE LA API EN SU config.json (front.payment_web
+//Y front.payment_unknown): /reservas/{id}?pago=... Y /reservas?pago=error. SE LLEVAN A resultadoPago
+router.get(['/reservas', '/reservas/:id'], (req, res) => {
+    const pago = ['ok', 'error', 'caducado', 'cancelado'].includes(req.query.pago)
+        ? req.query.pago
+        : 'error';
+    res.redirect('/resultadoPago?pago=' + pago);
+});
 
 router.get('/resultadoPago', (req, res) => {
     // RECUPERAR EL RESULTADO DEL PAGO

@@ -4,7 +4,7 @@
 //ESTA CLASE PERMITE PERMITE ELIMINAR UN BLOQUEO DE UNA MESA QUE ESTA BLOQUEADA
 async function eliminarBloqueo(token, idBloqueo) {
     //DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
-    const API_URL = process.env.API_URL;
+    const { API_URL, fetch } = require('../conexionAPI');
     //REALIZAR LA PETICIÓN PARA ELIMINAR EL BLOQUEO
     const respuesta = await fetch(
         `${API_URL}/api/v1/panel/holds/${idBloqueo}`,

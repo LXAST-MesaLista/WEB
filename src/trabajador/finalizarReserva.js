@@ -3,7 +3,7 @@
 
 //ESTA CLASE PERMITE PODER VINCULAR UNA RESERVA REALIZADA POR TELEFONO O PRESENCIALMENTE A TU CUENTA A TRAVES DE UN CODIGO (QUE DARA EL RESTAURANTE) Y EL TELEFONO
 async function finalizarReserva(token, idReserva) {
-    const API_URL = process.env.API_URL;
+    const { API_URL, fetch } = require('../conexionAPI');
     const respuesta = await fetch(
         `${API_URL}/api/v1/panel/reservations/${idReserva}/complete`,
         {

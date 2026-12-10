@@ -3,7 +3,7 @@
 
 //ESTA CLASE PERMITE AL ADMIN CONSULTAR TODA LA INFORMACION DEL PERSONAL
 async function consultarPersonal(token, ip) {
-    const API_URL = process.env.API_URL;
+    const { API_URL, fetch } = require('../conexionAPI');
     const respuesta = await fetch(`${API_URL}/api/v1/admin/staff`, {
         method: 'GET',
         headers: {

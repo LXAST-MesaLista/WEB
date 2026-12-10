@@ -4,7 +4,7 @@
 //ESTA CLASE PERMITE MODIFICAR RESERVAS A UN USUARIO
 async function consultarHorariosGrupo(fecha) {
     //DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
-    const API_URL = process.env.API_URL;
+    const { API_URL, fetch } = require('../../conexionAPI');
     //ENVIAR PETICIÓN GET PARA CONSULTAR LOS HORARIOS DE GRUPO
     const respuesta = await fetch(
         `${API_URL}/api/v1/group-requests/times?date=${encodeURIComponent(fecha)}`,

@@ -1,10 +1,12 @@
+const { API_URL, fetch } = require('../conexionAPI');
+
 //LA FUNCION ES ASINCRONA PORQUE VA A COMUNICARSE CON OTRO SERVIDOR
 //FUNCION vincularReserva QUE UTILIZARÁ SERVIDOR.JS
 
 //ESTA CLASE PERMITE AÑADIR PERSONAS A UNA RESERVA QUE YA ESTA EN CURSO, POR EJ EN UNA RESERVA DE 3 PERSONAS DE REPENTE LLEGAN 4
 async function cancelarReserva(token, idReserva, refund = true) {
     const respuesta = await fetch(
-        `${process.env.API_URL}/api/v1/panel/reservations/${idReserva}/cancel`,
+        `${API_URL}/api/v1/panel/reservations/${idReserva}/cancel`,
         {
             method: 'POST',
             headers: {

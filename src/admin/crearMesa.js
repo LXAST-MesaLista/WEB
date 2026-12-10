@@ -3,7 +3,7 @@
 
 //ESTA CLASE PERMITE AL ADMIN CREAR MESAS EN LA SALA
 async function crearMesa(token, datos, ip) {
-    const API_URL = process.env.API_URL;
+    const { API_URL, fetch } = require('../conexionAPI');
     const cabeceras = {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${token}`,

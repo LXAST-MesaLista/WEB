@@ -3,7 +3,7 @@
 
 //ESTA CLASE TE DEVUELVE TODAS LAS RESERVAS TIENE EL USUARIO
 async function obtenerMisReservas(token) {
-    const API_URL = process.env.API_URL;
+    const { API_URL, fetch } = require('../../conexionAPI');
 
     const respuesta = await fetch(
         `${API_URL}/api/v1/reservations`,

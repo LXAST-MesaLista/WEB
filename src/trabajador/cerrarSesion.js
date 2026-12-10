@@ -2,7 +2,7 @@
 async function cerrarSesion(token) {
 
     // DIRECCION DE LA API DEL SERVIDOR MESALISTA
-    const API_URL = process.env.API_URL;
+    const { API_URL, fetch } = require('../conexionAPI');
 
     // ENVIAR PETICION POST PARA CERRAR SESION
     const respuesta = await fetch(

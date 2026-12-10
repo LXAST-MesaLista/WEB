@@ -1,10 +1,12 @@
+const { API_URL, fetch } = require('../conexionAPI');
+
 //LA FUNCION ES ASINCRONA PORQUE VA A COMUNICARSE CON OTRO SERVIDOR
 //FUNCION unirMesasReserva QUE UTILIZARÁ SERVIDOR.JS
 
 //ESTA CLASE PERMITE PERMITE UNIR UNA MESA(O MESAS) A UNA RESERVA
 async function unirMesasReserva(token, idReserva, idsMesas) {
     const respuesta = await fetch(
-        `${process.env.API_URL}/api/v1/panel/reservations/${idReserva}/join`,
+        `${API_URL}/api/v1/panel/reservations/${idReserva}/join`,
         {
             method: 'POST',
             headers: {

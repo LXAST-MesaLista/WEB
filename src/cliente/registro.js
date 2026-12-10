@@ -3,7 +3,7 @@
 async function registrarUsuario(datos) {
 
     // Dirección de la API de MesaLista
-    const API_URL = process.env.API_URL;
+    const { API_URL, fetch } = require('../conexionAPI');
 
     // Enviar los datos al servidor
     //CON FETCH() ENVIAMOS UNA PETICIÓN AL SERVIDOR ORIGINAL NO A SERVIDOR.JS

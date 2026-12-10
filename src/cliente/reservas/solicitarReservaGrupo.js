@@ -5,7 +5,7 @@
 async function solicitarReservaGrupo(token, datos) {
 
     //DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
-    const API_URL = process.env.API_URL;
+    const { API_URL, fetch } = require('../../conexionAPI');
 
     //ENVIAR PETICIÓN POST PARA SOLICITAR UNA RESERVA DE GRUPO
     const respuesta = await fetch(

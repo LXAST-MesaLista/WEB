@@ -2,7 +2,7 @@
 async function iniciarSesion(datos) {
 
     // DIRECCION DE LA API DEL SERVIDOR MESALISTA
-    const API_URL = process.env.API_URL;
+    const { API_URL, fetch } = require('../conexionAPI');
 
     // ENVIAR PETICION POST PARA INICIAR SESION
     const respuesta = await fetch(

@@ -4,7 +4,7 @@
 //ESTA CLASE PERMITE PERMITE BLOQUEAR MESAS DEL RESTAURANTE
 async function crearBloqueo(token, fecha, desde, hasta, motivo, idsMesas, todas) {
     //DIRECCION DE LA API DEL SERVIDOR MESALISTA
-    const API_URL = process.env.API_URL;
+    const { API_URL, fetch } = require('../conexionAPI');
     //CONSTRUIR EL CUERPO DE LA PETICION
     const datos = {
         date: fecha,

@@ -3,7 +3,7 @@
 
 //ESTA CLASE PERMITE AL ADMIN VER LA CONFIGURACION DEL RESTAURANTE
 async function consultarConfiguracion(token, ip) {
-    const API_URL = process.env.API_URL;
+    const { API_URL, fetch } = require('../conexionAPI');
     const respuesta = await fetch(`${API_URL}/api/v1/admin/settings`, {
         method: 'GET',
         headers: {
