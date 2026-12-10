@@ -1,4 +1,51 @@
-<%- include('../parciales/cabecera', { titulo: 'Clientes sentados', zona: 'trabajador' }) %>
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clientes sentados - MesaLista</title>
+
+    <link rel="icon" href="/imagenes/logoMesaLista.svg">
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/generica.css">
+    <link rel="stylesheet" href="/tarjeta.css">
+    <link rel="stylesheet" href="/coloresTrabajador.css">
+</head>
+
+<body class="paginaTrabajador">
+
+    <header>
+        <nav>
+            <div class="marca">
+                <a href="/trabajador">
+                    <img src="/imagenes/logoMesaLista.svg" alt="Logo MesaLista">
+                </a>
+                <h1>MesaLista</h1>
+            </div>
+
+            <button id="botonMenu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+            <div class="botones">
+                <a href="/trabajador/miPerfil">
+                    <button type="button">Mi perfil</button>
+                </a>
+
+                <a href="/trabajador/cerrarLocal">
+                    <button type="button">Cerrar local</button>
+                </a>
+
+                <form action="/trabajador/cerrarSesion" method="POST">
+                    <button type="submit">Cerrar sesión</button>
+                </form>
+            </div>
+        </nav>
+    </header>
+
     <main>
         <section class="centro">
             <div class="tarjeta">
@@ -29,6 +76,16 @@
         </section>
     </main>
 
-    <%- include('../parciales/pie', { zona: 'trabajador' }) %>
+    <footer>
+        <div class="contacto">
+            <h3>Contacto</h3>
+            <p>Correo electrónico: contacto@mesalista.es</p>
+            <p>Teléfono: +34 600 000 000</p>
+        </div>
+        <div>
+            <p>© 2026 MesaLista. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+    <script src="/src/cliente/index.js"></script>
 </body>
 </html>

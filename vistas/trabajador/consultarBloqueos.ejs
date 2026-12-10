@@ -1,4 +1,47 @@
-<%- include('../parciales/cabecera', { titulo: 'Gestión de bloqueos', zona: 'trabajador', css: ['planoMesas'] }) %>
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de bloqueos - MesaLista</title>
+
+    <link rel="icon" href="/imagenes/logoMesaLista.svg"/>
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/generica.css">
+    <link rel="stylesheet" href="/tarjeta.css">
+    <link rel="stylesheet" href="/coloresTrabajador.css">
+    <link rel="stylesheet" href="/planoMesas.css">
+</head>
+
+<body class="paginaTrabajador">
+
+    <header>
+        <nav>
+            <div class="marca">
+                <a href="/trabajador">
+                    <img src="/imagenes/logoMesaLista.svg" alt="Logo MesaLista">
+                </a>
+                <h1>MesaLista</h1>
+            </div>
+
+            <button id="botonMenu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+            <div class="botones">
+                <a href="/trabajador"><button type="button">Volver</button></a>
+                <a href="/trabajador/miPerfil"><button type="button">Mi perfil</button></a>
+                <a href="/trabajador/cerrarLocal"><button type="button">Cerrar local</button></a>
+                <form action="/trabajador/cerrarSesion" method="POST">
+                    <button type="submit">Cerrar sesión</button>
+                </form>
+            </div>
+        </nav>
+    </header>
+
     <main>
             <div class="titulo">
                 <h1>Gestión de bloqueos</h1>
@@ -27,6 +70,7 @@
                     </div>
                 </div>
             </section>
+            <h5> </h5>
             <!-- FORMULARIO PARA CREAR BLOQUEOS -->
             <form action="/trabajador/bloqueos/crear" method="POST" id="formCrearBloqueo" class="formulario-ancho">
                 <!-- DATOS DEL BLOQUEO -->
@@ -49,6 +93,7 @@
                         </div>
                     </div>
                 </section>
+                <h5></h5>
                 <!-- SELECCIÓN DE MESAS -->
                 <div id="seleccionMesas">
                     <section class="centro" style="width: 100%; max-width: 600px; margin: 1.5rem auto; align-items: center; text-align: center;">
@@ -153,6 +198,7 @@
                     </div>
                 </section>
             </form>
+            <h5> </h5>
             <!-- LISTADO DE BLOQUEOS -->
             <section class="centro">
             <div class="tarjeta">
@@ -182,7 +228,16 @@
             </section>
     </main>
 
-    <%- include('../parciales/pie', { zona: 'trabajador' }) %>
+    <footer>
+        <div>
+            <h3>Contacto</h3>
+            <p>Email: contacto@mesalista.com</p>
+            <p>Teléfono: 971 00 00 00</p>
+        </div>
+
+        <p>© 2026 MesaLista. Todos los derechos reservados.</p>
+    </footer>
+    <script src="/src/cliente/index.js"></script>
     <script>
         //RECUPERAR LOS ELEMENTOS DEL FORMULARIO
         const formulario = document.getElementById('formCrearBloqueo');

@@ -5,7 +5,7 @@
 async function obtenerMisSolicitudesGrupo(token) {
 
     //DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
-    const { API_URL, fetch } = require('../../conexionAPI');
+    const API_URL = process.env.API_URL;
 
     //ENVIAR PETICIÓN GET PARA CONSULTAR LAS SOLICITUDES DE GRUPO
     const respuesta = await fetch(

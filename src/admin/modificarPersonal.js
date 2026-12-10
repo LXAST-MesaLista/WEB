@@ -3,7 +3,7 @@
 
 //ESTA CLASE PERMITE AL ADMIN MODIFICAR CUENTAS DE PERSONAL
 async function modificarPersonal(token, id, cambios, ip) {
-    const { API_URL, fetch } = require('../conexionAPI');
+    const API_URL = process.env.API_URL;
     const respuesta = await fetch(
         `${API_URL}/api/v1/admin/staff/${id}`,
         {

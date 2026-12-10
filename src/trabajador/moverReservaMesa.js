@@ -1,12 +1,10 @@
-const { API_URL, fetch } = require('../conexionAPI');
-
 //LA FUNCION ES ASINCRONA PORQUE VA A COMUNICARSE CON OTRO SERVIDOR
 //FUNCION vincularReserva QUE UTILIZARÁ SERVIDOR.JS
 
 //ESTA CLASE PERMITE PERMITE CAMBIAR LA MESA(O MESAS) A UNA RESERVA
 async function moverReservaMesa(token, idReserva, idMesa) {
     const respuesta = await fetch(
-        `${API_URL}/api/v1/panel/reservations/${idReserva}/move`,
+        `${process.env.API_URL}/api/v1/panel/reservations/${idReserva}/move`,
         {
             method: 'POST',
             headers: {

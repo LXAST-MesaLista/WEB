@@ -1,8 +1,8 @@
 //LA FUNCION ES ASINCRONA PORQUE VA A COMUNICARSE CON OTRO SERVIDOR
 //FUNCION cerrarSesion QUE UTILIZARÁ SERVIDOR.JS
-async function cerrarSesion(token, ip) {
+async function cerrarSesion(token) {
     //DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
-    const { API_URL, fetch } = require('../conexionAPI');
+    const API_URL = process.env.API_URL;
     //CABECERAS DE LA PETICIÓN
     const cabeceras = {
         'Authorization': `Bearer ${token}`,

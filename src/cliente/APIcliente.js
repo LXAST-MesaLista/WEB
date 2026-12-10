@@ -46,8 +46,6 @@ const pagarReserva = require('./reservas/pagarReserva');
 const { randomUUID } = require('crypto');
 //PARA COMPILAR LOS QR QUE ENVIARA EL SERVIDOR AL REALIZARSE/CONSULTAR UNA RESERVA
 const QRCode= require('qrcode');
-//PARA EMPEZAR UNA SESIÓN NUEVA AL INICIAR SESIÓN
-const renovarSesion = require('../renovarSesion');
 
 
 //////////////////////////////////////////////////////////////////////////////////
@@ -89,8 +87,7 @@ router.post('/registro', async (req, res) => {
         //UTILIZAMOS LA FUNCIÓN registrarUsuario DEFINIDA EN registro.js
         const resultado = await registrarUsuario(datos);
 
-        //YA PUEDE INICIAR SESIÓN CON SU CORREO Y CONTRASEÑA
-        res.redirect('/iniciarSesion');
+        res.send('¡Usuario registrado correctamente!');
 
     } catch (error) {
         console.error('Error al registrar usuario:');
@@ -123,20 +120,13 @@ router.post('/iniciarSesion', async (req,res) => {
     //COMO RESPUESTA AL INTENTO DE INICIAR SESION
     const resultado = await iniciarSesion(datos);
 
-    //SESIÓN NUEVA (CONSERVANDO LA DEL PANEL SI LA HABÍA)
-    await renovarSesion(req);
-
     //GUARDAMOS EL TOKEN DE LA SESION DEL USUARIO!!!! ESTA VARIABLE LA UTILIZAREMOS CADA VEZ QUE EL USUARIO HAGA UNA ACCIONQUE REQUIRA HABER INICIADO SESIÓN
     req.session.token = resultado.session.token;
 
     //Guardar también los datos básicos del usuario
     req.session.usuario = resultado.user;
 
-    //SI HABÍA EMPEZADO UNA RESERVA SIN SESIÓN, VUELVE A ELLA (SOLO RUTAS DE ESTA WEB)
-    const volverA = req.session.volverA;
-    delete req.session.volverA;
-    const esLocal = typeof volverA === 'string' && volverA.startsWith('/') && !volverA.startsWith('//');
-    res.redirect(esLocal ? volverA : '/');
+    res.redirect('/');
 
   } catch (error) {
     const estado = error.status || 500;
@@ -175,7 +165,7 @@ router.post('/cerrarSesion', async (req, res) => {
                 return res.status(500).send('No se ha podido cerrar la sesión local.');
             }
             //ELIMINAR LA COOKIE DEL NAVEGADOR
-            res.clearCookie('mesalista.sid');
+            res.clearCookie('connect.sid');
             //VOLVER A LA PÁGINA PRINCIPAL
             res.redirect('/');
         });
@@ -333,7 +323,6 @@ router.post('/restablecer', async (req, res) => {
         await restablecerContrasena(token, password);
         //MOSTRAR MENSAJE DE CONFIRMACIÓN
         res.render('cliente/restablecerContrasena', {
-            token: '',
             mensaje: 'Contraseña restablecida correctamente. Ya puedes iniciar sesión.'
         });
     } catch (error) {
@@ -370,7 +359,7 @@ router.post('/eliminarCuenta', async (req, res) => {
                 return res.status(500).send('La cuenta se ha eliminado, pero no se ha podido cerrar la sesión local.');
             }
             //ELIMINAR LA COOKIE DE SESIÓN
-            res.clearCookie('mesalista.sid');
+            res.clearCookie('connect.sid');
             // VOLVER A LA PÁGINA PRINCIPAL
             res.redirect('/');
         });
@@ -391,101 +380,53 @@ router.post('/eliminarCuenta', async (req, res) => {
 //////////////////////////////////////////////////////////////////////////////////
 //VER DISPONIBILIDADES PARA REALIZAR UNA RESERVA INDICANDO UN DIA Y NUMERO DE COMENSALES
 //////////////////////////////////////////////////////////////////////////////////
-//SUMAR DÍAS A UNA FECHA AAAA-MM-DD
-function sumarDias(fecha, dias) {
-    const dia = new Date(fecha + 'T12:00:00Z');
-    dia.setUTCDate(dia.getUTCDate() + Number(dias || 0));
-    return dia.toISOString().slice(0, 10);
-}
-
-//FECHA LEGIBLE: «viernes, 21 de noviembre»
-function fechaLegible(fecha) {
-    return new Date(fecha + 'T12:00:00Z').toLocaleDateString('es-ES', {
-        weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC'
-    });
-}
-
-//PINTAR LA PÁGINA DE RESERVAR CON TODOS SUS DATOS (LOS QUE FALTEN, CON SU VALOR POR DEFECTO)
-function pintarReservar(req, res, datos) {
-    res.render('cliente/reservar', {
-        configuracion: { menu_options: [] },
-        hoy: '',
-        ultimoDia: '',
-        fecha: '',
-        comensales: 2,
-        error: null,
-        grupo: false,
-        sesion: Boolean(req.session.token),
-        ...datos
-    });
-}
-
-//BUSCAR HORAS LIBRES: COMPRUEBA LA FECHA Y LOS COMENSALES CON LOS LÍMITES DEL RESTAURANTE.
-//PARA MÁS COMENSALES DE LOS PERMITIDOS EN UNA RESERVA NORMAL, OFRECE LA SOLICITUD DE GRUPO.
-async function mostrarReservar(req, res, fechaPedida, comensalesPedidos, errorPrevio) {
-    //PARÁMETROS DEL RESTAURANTE: COMENSALES, DÍAS DE ANTELACIÓN, OPCIONES DE MENÚ...
-    const configuracion = await obtenerConfiguracion(req.ip);
-    const hoy = configuracion.today;
-    const ultimoDia = sumarDias(hoy, configuracion.max_advance_days);
-    const minimo = Number(configuracion.min_party) || 1;
-    const maximo = Number(configuracion.max_party);
-    const datos = { configuracion, hoy, ultimoDia, error: errorPrevio || null };
-
-    //SIN FECHA: SOLO EL FORMULARIO
-    if (!fechaPedida) {
-        datos.fecha = '';
-        datos.comensales = Number(comensalesPedidos) || 2;
-        return pintarReservar(req, res, datos);
-    }
-    const fecha = String(fechaPedida);
-    const comensales = Number(comensalesPedidos);
-    datos.fecha = fecha;
-    datos.comensales = comensales || 2;
-
-    if (!Number.isInteger(comensales) || comensales < minimo) {
-        datos.error = `El número de comensales tiene que ser ${minimo} o más.`;
-    } else if (comensales > maximo) {
-        //MUCHOS COMENSALES: NO ES UNA RESERVA NORMAL, ES UNA SOLICITUD DE GRUPO
-        datos.grupo = true;
-    } else if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha) || fecha < hoy || fecha > ultimoDia) {
-        datos.error = `Puedes reservar desde hoy hasta el ${fechaLegible(ultimoDia)}.`;
-    } else {
-        try {
-            const resultado = await consultarDisponibilidad(fecha, comensales);
-            const horas = resultado.times || [];
-            datos.horarios = horas;
-            //LAS HORAS SE AGRUPAN EN COMIDA Y CENA
-            datos.comidas = horas.filter(hora => hora < '17:00');
-            datos.cenas = horas.filter(hora => hora >= '17:00');
-            datos.fechaTexto = fechaLegible(fecha);
-        } catch (error) {
-            if (!error.status || error.status >= 500) {
-                throw error;
-            }
-            //EL SERVIDOR EXPLICA POR QUÉ NO (DÍA CERRADO, FUERA DE PLAZO...)
-            datos.error = error.message;
-        }
-    }
-    return pintarReservar(req, res, datos);
-}
-
-//MOSTRAR EL FORMULARIO DE RESERVA (CON ?fecha=...&comensales=... YA BUSCA LAS HORAS LIBRES)
+//MOSTRAR EL FORMULARIO DE RESERVA TENIENDO EN CUENTA LOS PARAMETROS DE LA WEB, COMO EL NUMERO MAXIMO DE COMENSALES, PRECIO DE RESERVA....
 router.get('/reservar', async (req, res) => {
     try {
-        await mostrarReservar(req, res, req.query.fecha, req.query.comensales);
+        //CONSULTAR LA CONFIGURACION DEL RESTAURANTE, AQUI OBTENEMOS LOS PARAMETROS DE NUMERO MAXIMO DE COMENSALES, PRECIO DE RESERVA...
+        const configuracion = await obtenerConfiguracion(req.ip);
+
+        //MOSTRAR EL FORMULARIO DE RESERVA
+        res.render('cliente/reservar', {
+            fecha: '',
+            comensales: 2,
+            configuracion: configuracion
+        });
+
     } catch (error) {
-        console.error('Error al consultar la disponibilidad:', error);
-        res.status(error.status || 500).send('No se ha podido consultar la disponibilidad. Inténtalo de nuevo en un momento.');
+        console.error('Error al obtener la configuración:', error);
+
+        res.status(error.status || 500).send(
+            'No se ha podido cargar el formulario de reserva.'
+        );
     }
 });
 
-//EL FORMULARIO TAMBIÉN SE PUEDE ENVIAR POR POST
+
+//CONSULTAR LA DISPONIBILIDAD EN AZURE
 router.post('/reservar', async (req, res) => {
+    //RECOGER LOS DATOS DEL FORMULARIO
+    const fecha = req.body.fecha;
+    const comensales = req.body.comensales;
     try {
-        await mostrarReservar(req, res, req.body.fecha, req.body.comensales);
+        //CONSULTAR LAS HORAS DISPONIBLES EN LA API
+        const resultado = await consultarDisponibilidad(fecha, comensales);
+
+        //CONSULTAR LA CONFIGURACION DEL RESTAURANTE
+        const configuracion = await obtenerConfiguracion(req.ip);
+
+        //MOSTRAR LOS HORARIOS DISPONIBLES
+        res.render('cliente/reservar', {
+            horarios: resultado.times,
+            fecha: fecha,
+            comensales: comensales,
+            configuracion: configuracion
+        });
+
     } catch (error) {
-        console.error('Error al consultar la disponibilidad:', error);
-        res.status(error.status || 500).send('No se ha podido consultar la disponibilidad. Inténtalo de nuevo en un momento.');
+        res.status(error.status || 500).send(
+            'No se ha podido consultar la disponibilidad.'
+        );
     }
 });
 
@@ -495,12 +436,8 @@ router.post('/reservar', async (req, res) => {
 //REALIZAR RESERVA
 //////////////////////////////////////////////////////////////////////////////////
 router.post('/confirmarReserva', async (req, res) => {
-    //SIN SESIÓN: SE PIDE ENTRAR Y DESPUÉS SE VUELVE A LAS HORAS DE ESE DÍA
+    //COMPROBAR SI EL USUARIO HA INICIADO SESION
     if (!req.session.token) {
-        req.session.volverA = '/reservar?' + new URLSearchParams({
-            fecha: req.body.fecha || '',
-            comensales: req.body.comensales || ''
-        });
         return res.redirect('/iniciarSesion');
     }
     //COMPROBAR SI EL CLIENTE HA ACEPTADO EL CONSENTIMIENTO
@@ -556,28 +493,17 @@ router.post('/confirmarReserva', async (req, res) => {
             }
         }
         //MOSTRAR LA CONFIRMACION DE LA RESERVA
-        pintarReservar(req, res, {
+        res.render('cliente/reservar', {
             reserva: reserva,
             qrImagen: qrImagen,
             fecha: datos.date,
-            comensales: datos.party,
-            fechaTexto: fechaLegible(datos.date)
+            comensales: datos.party
         });
     } catch (error) {
         if (error.status === 401) {
             return res.status(401).send(
                 'Tu sesión ha caducado. Inicia sesión de nuevo.'
             );
-        }
-        //LA HORA SE HA OCUPADO, YA TIENE UNA RESERVA ESE DÍA...: SE VUELVEN A ENSEÑAR
-        //LAS HORAS LIBRES CON EL MOTIVO QUE DA EL SERVIDOR
-        if (error.status >= 400 && error.status < 500) {
-            try {
-                return await mostrarReservar(req, res, datos.date, datos.party,
-                    error.message || 'No se ha podido realizar la reserva.');
-            } catch (otroError) {
-                console.error('Error al volver a consultar la disponibilidad:', otroError);
-            }
         }
         return res.status(error.status || 500).send(
             error.message || 'No se ha podido realizar la reserva.'
@@ -817,7 +743,6 @@ router.post('/consultarHorariosGrupo', async (req, res) => {
         // MOSTRAR LOS HORARIOS DISPONIBLES
         res.render('cliente/solicitarReservaGrupo', {
             fecha,
-            comensales: req.body.comensales || '',
             horarios: resultado.times,
             configuracion
         });
@@ -839,18 +764,11 @@ router.get('/solicitarReservaGrupo', async (req, res) => {
     try {
         //CONSULTAR LA CONFIGURACIÓN DEL RESTAURANTE
         const configuracion = await obtenerConfiguracion(req.ip);
-        //DESDE «RESERVAR» LLEGAN LA FECHA Y LOS COMENSALES: SE BUSCAN YA LOS HORARIOS
-        const fecha = /^\d{4}-\d{2}-\d{2}$/.test(req.query.fecha || '') ? req.query.fecha : '';
-        const datos = { fecha, comensales: req.query.comensales || '', configuracion };
-        if (fecha) {
-            try {
-                datos.horarios = (await consultarHorariosGrupo(fecha)).times;
-            } catch (error) {
-                datos.horarios = [];
-            }
-        }
         //MOSTRAR EL FORMULARIO DE SOLICITUD DE GRUPO
-        res.render('cliente/solicitarReservaGrupo', datos);
+        res.render('cliente/solicitarReservaGrupo', {
+            fecha: '',
+            configuracion
+        });
     } catch (error) {
         return res.status(500).send('No se ha podido cargar el formulario de reserva de grupo.');
     }
@@ -946,15 +864,6 @@ router.post('/pagarReserva/:id', async (req, res) => {
 //////////////////////////////////////////////////////////////////////////////////
 //EL OBTENER RESULTADO DEL PAGO DE UNA RESERVA
 //////////////////////////////////////////////////////////////////////////////////
-
-//PAYPAL DEVUELVE AL CLIENTE A LAS DIRECCIONES QUE TIENE LA API EN SU config.json (front.payment_web
-//Y front.payment_unknown): /reservas/{id}?pago=... Y /reservas?pago=error. SE LLEVAN A resultadoPago
-router.get(['/reservas', '/reservas/:id'], (req, res) => {
-    const pago = ['ok', 'error', 'caducado', 'cancelado'].includes(req.query.pago)
-        ? req.query.pago
-        : 'error';
-    res.redirect('/resultadoPago?pago=' + pago);
-});
 
 router.get('/resultadoPago', (req, res) => {
     // RECUPERAR EL RESULTADO DEL PAGO

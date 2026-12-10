@@ -1,4 +1,61 @@
-<%- include('../parciales/cabecera', { titulo: 'Consultar clientes', zona: 'admin' }) %>
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consultar clientes</title>
+
+    <link rel="icon" href="/imagenes/logoMesaLista.svg"/>
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/generica.css">
+    <link rel="stylesheet" href="/tarjeta.css">
+    <link rel="stylesheet" href="/coloresAdmin.css">
+
+    <style>
+        .tabla-contenedor {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        main {
+            flex-direction: column;
+        }
+    </style>
+</head>
+
+<body class="paginaAdmin">
+    <header>
+        <nav>
+            <div class="marca">
+                <a href="/admin">
+                    <img src="/imagenes/logoMesaLista.svg" alt="Logo MesaLista">
+                </a>
+                <h1>MesaLista</h1>
+            </div>
+
+            <button id="botonMenu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+            <div class="botones">
+                <a href="/trabajador/miPerfil">
+                    <button type="button">Mi perfil</button>
+                </a>
+
+                <a href="/trabajador/cerrarLocal">
+                    <button type="button">Cerrar local</button>
+                </a>
+
+                <form action="/trabajador/cerrarSesion" method="POST">
+                    <button type="submit">Cerrar sesión</button>
+                </form>
+            </div>
+        </nav>
+    </header>
+
     <main>
         <section class="centro">
             <div class="titulo">
@@ -24,6 +81,7 @@
                     </form>
                 </div>
             </div>
+            <h5> </h5>
         </section>
             <div class="tarjeta">
                 <h2>Listado de clientes</h2>
@@ -64,6 +122,7 @@
                     <p>No se han encontrado clientes.</p>
                 <% } %>
             </div>
+            <h5> </h5>
         <section class="centro">
             <div class="botones">
                 <a href="/admin">
@@ -73,8 +132,19 @@
         </section>
     </main>
 
-    <%- include('../parciales/pie', { zona: 'admin' }) %>
+    <footer>
+        <div class="contacto">
+            <h3>Contacto</h3>
+            <p>Correo electrónico: contacto@mesalista.es</p>
+            <p>Teléfono: +34 600 000 000</p>
+        </div>
 
+        <div>
+            <p>© 2026 MesaLista. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <script src="/src/cliente/index.js"></script>
 </body>
 
 </html>

@@ -1,7 +1,7 @@
 async function recuperarContrasena(email) {
 
     // DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
-    const { API_URL, fetch } = require('../conexionAPI');
+    const API_URL = process.env.API_URL;
 
     // ENVIAR PETICIÓN GET PARA OBTENER EL PERFIL
     const respuesta = await fetch(
@@ -20,7 +20,7 @@ async function recuperarContrasena(email) {
 
     // COMPROBAR SI LA PETICIÓN HA SIDO CORRECTA
     if (!respuesta.ok) {
-        const error = new Error(resultado?.error?.message || 'Error al solicitar la recuperción');
+        const error = new Error('Error al solicitar la recuperción');
 
         error.status = respuesta.status;
         error.code = resultado.error?.code;
