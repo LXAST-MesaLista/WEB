@@ -29,200 +29,313 @@
                     </form>
                 </div>
             </div>
-            <!-- RESULTADOS -->
-            <div class="titulo"> <h2>Resultados de la consulta</h2> </div>
-            <% if (reservas.length === 0) { %>
-                <p>No se han encontrado reservas.</p>
-            <% } else { %>
-                <p>Total de reservas encontradas: <strong><%= reservas.length %></strong></p>
-                <!-- RECORRER TODAS LAS RESERVAS -->
-                <% reservas.forEach(reserva => { %>
-                    <div class="tarjeta">
-                        <h2>Reserva #<%= reserva.id %></h2>
-                        <!-- DATOS PRINCIPALES -->
-                        <h3>Información de la reserva</h3>
-                        <p><strong>Fecha</strong> <%= reserva.date %></p>
-                        <p><strong>Hora de inicio:</strong> <%= reserva.time %></p>
-                        <p><strong>Hora de finalización:</strong> <%= reserva.end_time %></p>
-                        <p><strong>Comensales:</strong> <%= reserva.party %></p>
-                        <p><strong>Estado:</strong>
-                            <% if (reserva.status === 'confirmed') { %>
-                                Confirmada
-                            <% } else if (reserva.status === 'seated') { %>
-                                Sentados
-                            <% } else if (reserva.status === 'completed') { %>
-                                Finalizada
-                            <% } else if (reserva.status === 'cancelled') { %>
-                                Cancelada
-                            <% } else if (reserva.status === 'no_show') { %>
-                                No presentado
-                            <% } else if (reserva.status === 'pending_payment') { %>
-                                Pendiente de pago
-                            <% } else { %>
-                                <%= reserva.status %>
-                            <% } %>
-                        </p>
-                        <p><strong>Procedencia:</strong> <%= reserva.source %></p>
-                        <hr>
-                        <!-- DATOS DEL CLIENTE -->
-                        <h3>Datos del cliente</h3>
-                        <p><strong>Nombre:</strong> <%= reserva.name || 'No disponible' %></p>
-                        <p><strong>Teléfono:</strong> <%= reserva.phone || 'No disponible' %></p>
-                        <p>
-                           <strong>Vinculada a una cuenta:</strong> 
-                            <%= reserva.linked ? 'Sí' : 'No' %>
-                        </p>
-                        <hr>
-                        <!-- DATOS DE LAS MESAS -->
-                        <h3>Información de las mesas</h3>
-                        <p><strong>Vinculada a una cuenta:</strong> <%= reserva.table || 'No asignada' %></p>
-                        <p><strong>Mesas asignadas:</strong></p>
-                        <% if (reserva.tables && reserva.tables.length > 0) { %>
-                            <ul>
-                                <% reserva.tables.forEach(mesa => { %>
-                                    <li><%= mesa %></li>
+            <!-- RESULTADOS: VISTA DETALLE (UNA FILA POR RESERVA; AL PULSARLA SE DESPLIEGA) -->
+            <%
+                const estados = {
+                    confirmed: 'Confirmada', seated: 'Sentados', completed: 'Finalizada',
+                    cancelled: 'Cancelada', no_show: 'No presentado', pending_payment: 'Pendiente de pago'
+                };
+                const origenes = { app: 'Web o app', local: 'En el local', walkin: 'Sin reserva' };
+                const canceladaPor = { holder: 'El cliente', restaurant: 'El restaurante', system: 'El sistema' };
+                const pagos = { captured: 'Pagada', refund_pending: 'Devolución pendiente', refunded: 'Devuelta' };
+                const opcionesMenu = (configuracion && configuracion.menu_options) || [];
+            %>
+            <div class="tarjeta ancha vista-detalle">
+                <div class="detalle-barra">
+                    <h2>Reservas <span class="detalle-cuenta" id="cuentaReservas"><%= reservas.length %></span></h2>
+                    <% if (reservas.length > 0) { %>
+                        <div class="detalle-herramientas">
+                            <input type="search" id="filtroAgenda" placeholder="Filtrar en la lista…" aria-label="Filtrar reservas de la lista">
+                            <select id="filtroEstado" aria-label="Filtrar por estado">
+                                <option value="">Todos los estados</option>
+                                <% Object.entries(estados).forEach(([clave, texto]) => { %>
+                                    <option value="<%= clave %>"><%= texto %></option>
                                 <% }) %>
-                            </ul>
-                        <% } else { %>
-                            <p>No hay mesas asignadas.</p>
-                        <% } %>
-                        <p><strong>Zona:</strong> <%= reserva.zone || 'No especificada' %></p>
-                        <p><strong>Capacidad total de las mesas:</strong> <%= reserva.max_capacity %></p>
-                        <hr>
+                            </select>
+                            <button type="button" id="desplegarTodo">Desplegar todo</button>
+                            <button type="button" id="plegarTodo">Plegar todo</button>
+                        </div>
+                    <% } %>
+                </div>
 
-                        <!-- DATOS DE LLEGADA -->
-                        <h3>Información de llegada</h3>
-                        <p>
-                            <strong>Hora de llegada:</strong>
-                            <%= reserva.arrived_at || 'Todavía no han llegado' %>
-                        </p>
-                        <p><strong>Franja de llegada:</strong></p>
-                        <% if (reserva.arrival_window && reserva.arrival_window.length > 0) { %>
-                            <p>
-                                Desde <%= reserva.arrival_window[0] %>
-                                hasta <%= reserva.arrival_window[1] %>
-                            </p>
-                        <% } else { %>
-                            <p>No disponible.</p>
-                        <% } %>
-                        <hr>
-                        <!-- TICKET -->
-                        <h3>Ticket</h3>
-                        <p><strong>¿Tiene ticket?</strong> <%= reserva.has_ticket ? 'Sí' : 'No' %></p>
-                        <% if (reserva.has_ticket) { %>
-                            <p>
-                                <a href="/trabajador/reservas/<%= reserva.id %>/ticket"> Ver ticket y código QR </a>
-                            </p>
-                        <% } %>
-                        <hr>
-                        <!-- OPCIONES DE MENU Y NOTAS -->
-                        <h3>Información adicional</h3>
-                        <% if (reserva.menu_options && reserva.menu_options.length > 0) { %>
-                            <p><strong>Opciones de menú:</strong></p>
-                            <ul>
-                                <% reserva.menu_options.forEach(idOpcion => { %>
-                                    <% const opcion = configuracion.menu_options.find(op => op.id === Number(idOpcion)); %>
-                                    <% if (opcion) { %>
-                                        <li><%= opcion.name %></li>
-                                    <% } %>
-                                <% }) %>
-                            </ul>
-                        <% } else { %>
-                            <p>No ha seleccionado opciones de menú.</p>
-                        <% } %>
-                        <p><strong>Nota:</strong> <%= reserva.note || 'Sin notas' %></p>
-                        <hr>
-                        <!-- INFORMACIÓN DEL PAGO -->
-                        <h3>Información del pago</h3>
-                        <% if (reserva.deposit) { %>
-                            <p><strong>Importe:</strong> <%= reserva.deposit.amount %></p>
-                            <p><strong>Importe en céntimos:</strong> <%= reserva.deposit.cents %></p>
-                            <p><strong>Fecha límite de pago:</strong> <%= reserva.deposit.due || 'Sin fecha límite' %></p>
-                            <p>
-                                <strong>Segundos restantes:</strong>
-                                <%= reserva.deposit.seconds_left ?? 'No disponible' %>
-                            </p>
-                            <p>
-                                <strong>Estado del pago:</strong>
-                                <%= reserva.deposit.payment || 'Sin pago registrado' %>
-                            </p>
-                        <% } else { %>
-                            <p>Esta reserva no tiene señal.</p>
-                        <% } %>
-                        <!-- INFORMACIÓN DE CANCELACIÓN -->
-                        <% if (reserva.status === 'cancelled') { %>
-                            <hr>
-                            <h3>Información de cancelación</h3>
-                            <p>
-                                <strong>Cancelada por:</strong>
-                                <%= reserva.cancelled_by || 'No especificado' %>
-                            </p>
-                        <% } %>
+                <% if (reservas.length === 0) { %>
+                    <p class="detalle-vacio">No hay reservas para esta fecha o búsqueda.</p>
+                <% } else { %>
+                    <div class="detalle-contenedor">
+                        <table class="detalle-tabla" id="tablaAgenda">
+                            <thead>
+                                <tr>
+                                    <th class="col-flecha" aria-label="Desplegar"></th>
+                                    <th data-orden="hora" data-tipo="texto" aria-sort="ascending"><button type="button">Hora</button></th>
+                                    <th data-orden="nombre" data-tipo="texto"><button type="button">Cliente</button></th>
+                                    <th data-orden="telefono" data-tipo="texto" class="col-opcional"><button type="button">Teléfono</button></th>
+                                    <th data-orden="personas" data-tipo="numero" class="col-numero"><button type="button">Pers.</button></th>
+                                    <th data-orden="mesa" data-tipo="texto"><button type="button">Mesa</button></th>
+                                    <th data-orden="zona" data-tipo="texto" class="col-opcional"><button type="button">Zona</button></th>
+                                    <th data-orden="estado" data-tipo="texto"><button type="button">Estado</button></th>
+                                    <th data-orden="origen" data-tipo="texto" class="col-opcional"><button type="button">Origen</button></th>
+                                    <th data-orden="llegada" data-tipo="texto" class="col-opcional"><button type="button">Llegada</button></th>
+                                </tr>
+                            </thead>
+                            <% reservas.forEach(reserva => { %>
+                                <tbody class="reserva-fila"
+                                       data-hora="<%= reserva.time %>"
+                                       data-nombre="<%= (reserva.name || '').toLowerCase() %>"
+                                       data-telefono="<%= reserva.phone || '' %>"
+                                       data-personas="<%= reserva.party %>"
+                                       data-mesa="<%= reserva.table || '' %>"
+                                       data-zona="<%= reserva.zone || '' %>"
+                                       data-estado="<%= reserva.status %>"
+                                       data-origen="<%= reserva.source %>"
+                                       data-llegada="<%= reserva.arrived_at || '' %>">
+                                    <tr class="fila" tabindex="0" aria-expanded="false" aria-controls="detalle-<%= reserva.id %>">
+                                        <td class="col-flecha"><span class="flecha" aria-hidden="true">▸</span></td>
+                                        <td><strong><%= reserva.time %></strong><span class="hasta">–<%= reserva.end_time %></span></td>
+                                        <td title="<%= reserva.name || '' %>"><%= reserva.name || 'Sin nombre' %><% if (reserva.linked) { %> <span class="marca-cuenta" title="Vinculada a una cuenta">●</span><% } %></td>
+                                        <td class="col-opcional" title="<%= reserva.phone || '' %>"><%= reserva.phone || '—' %></td>
+                                        <td class="col-numero"><%= reserva.party %></td>
+                                        <td title="<%= (reserva.tables || []).join(', ') %>"><%= reserva.tables && reserva.tables.length > 1 ? reserva.tables.join(' + ') : (reserva.table || '—') %></td>
+                                        <td class="col-opcional"><%= reserva.zone || '—' %></td>
+                                        <td><span class="estado estado-<%= reserva.status %>"><%= estados[reserva.status] || reserva.status %></span></td>
+                                        <td class="col-opcional"><%= origenes[reserva.source] || reserva.source %></td>
+                                        <td class="col-opcional"><%= reserva.arrived_at || '—' %></td>
+                                    </tr>
+                                    <tr class="fila-detalle" id="detalle-<%= reserva.id %>">
+                                        <td colspan="10">
+                                            <div class="detalle-panel">
+                                                <div class="detalle-grupo">
+                                                    <h3>Reserva #<%= reserva.id %></h3>
+                                                    <dl>
+                                                        <dt>Fecha</dt><dd><%= reserva.date %></dd>
+                                                        <dt>Hora</dt><dd><%= reserva.time %> a <%= reserva.end_time %></dd>
+                                                        <dt>Comensales</dt><dd><%= reserva.party %></dd>
+                                                        <dt>Estado</dt><dd><%= estados[reserva.status] || reserva.status %></dd>
+                                                        <dt>Origen</dt><dd><%= origenes[reserva.source] || reserva.source %></dd>
+                                                        <% if (reserva.status === 'cancelled') { %>
+                                                            <dt>Cancelada por</dt><dd><%= canceladaPor[reserva.cancelled_by] || 'No consta' %></dd>
+                                                        <% } %>
+                                                    </dl>
+                                                </div>
+                                                <div class="detalle-grupo">
+                                                    <h3>Cliente</h3>
+                                                    <dl>
+                                                        <dt>Nombre</dt><dd><%= reserva.name || 'No disponible' %></dd>
+                                                        <dt>Teléfono</dt><dd><%= reserva.phone || 'No disponible' %></dd>
+                                                        <dt>Con cuenta</dt><dd><%= reserva.linked ? 'Sí' : 'No' %></dd>
+                                                    </dl>
+                                                </div>
+                                                <div class="detalle-grupo">
+                                                    <h3>Mesas y llegada</h3>
+                                                    <dl>
+                                                        <dt>Mesa principal</dt><dd><%= reserva.table || 'Sin asignar' %></dd>
+                                                        <dt>Mesas</dt><dd><%= reserva.tables && reserva.tables.length ? reserva.tables.join(', ') : 'Sin asignar' %></dd>
+                                                        <dt>Zona</dt><dd><%= reserva.zone || 'No especificada' %></dd>
+                                                        <dt>Plazas</dt><dd><%= reserva.max_capacity ?? '—' %></dd>
+                                                        <dt>Llegada</dt><dd><%= reserva.arrived_at || 'Todavía no han llegado' %></dd>
+                                                        <dt>Puede llegar</dt><dd><%= reserva.arrival_window && reserva.arrival_window.length ? reserva.arrival_window[0] + ' a ' + reserva.arrival_window[1] : '—' %></dd>
+                                                    </dl>
+                                                </div>
+                                                <div class="detalle-grupo">
+                                                    <h3>Menú, nota y pago</h3>
+                                                    <dl>
+                                                        <dt>Menú</dt>
+                                                        <dd>
+                                                            <%= (reserva.menu_options || [])
+                                                                .map(id => (opcionesMenu.find(op => op.id === Number(id)) || {}).name)
+                                                                .filter(Boolean).join(', ') || 'Sin opciones' %>
+                                                        </dd>
+                                                        <dt>Nota</dt><dd><%= reserva.note || 'Sin notas' %></dd>
+                                                        <% if (reserva.deposit) { %>
+                                                            <dt>Señal</dt><dd><%= reserva.deposit.amount %></dd>
+                                                            <dt>Pago</dt><dd><%= pagos[reserva.deposit.payment] || 'Sin pagar' %></dd>
+                                                            <% if (reserva.deposit.due) { %>
+                                                                <dt>Pagar antes de</dt><dd><%= reserva.deposit.due %></dd>
+                                                            <% } %>
+                                                        <% } else { %>
+                                                            <dt>Señal</dt><dd>No lleva</dd>
+                                                        <% } %>
+                                                        <dt>Ticket</dt>
+                                                        <dd>
+                                                            <% if (reserva.has_ticket) { %>
+                                                                <a href="/trabajador/reservas/<%= reserva.id %>/ticket">Ver ticket y QR</a>
+                                                            <% } else { %>
+                                                                No tiene
+                                                            <% } %>
+                                                        </dd>
+                                                    </dl>
+                                                </div>
+                                            </div>
 
-                        <!-- ACCIONES PARA RESERVAS CONFIRMADAS -->
-                        <% if (reserva.status === 'confirmed') { %>
-                            <hr>
-                            <h3>Gestionar reserva</h3>
-                            <form action="/trabajador/reservas/<%= reserva.id %>/registrarLlegada" method="POST">
-                                <label>
-                                    <input type="checkbox" name="early" value="true">
-                                    Permitir llegada anticipada
-                                </label>
-                                <div class="botones">
-                                    <button type="submit">Registrar llegada</button>
-                                </div>
-                            </form>
-                            <form action="/trabajador/reservas/<%= reserva.id %>/modificarMesas" method="GET">
-                                <input type="hidden" name="date" value="<%= reserva.date %>">
-                                <div class="botones">
-                                    <button type="submit">Modificar mesas</button>
-                                </div>
-                            </form>
-                            <form action="/trabajador/reservas/<%= reserva.id %>/cancelar" method="POST"
-                                onsubmit="return confirm('¿Seguro que quieres cancelar esta reserva?');">
-                                <label>
-                                    <input type="checkbox" name="refund" value="false">
-                                    No devolver la señal
-                                </label>
-                                <div class="botones">
-                                    <button type="submit">Cancelar reserva</button>
-                                </div>
-                            </form>
-                        <% } %>
-
-                        <!-- ACCIONES PARA RESERVAS CON CLIENTES SENTADOS -->
-                        <% if (reserva.status === 'seated') { %>
-                            <hr>
-                            <h3>Modificar número de comensales</h3>
-                            <p><strong>Comensales actuales:</strong> <%= reserva.party %></p>
-                            <form action="/trabajador/reservas/<%= reserva.id %>/anadirComensales" method="POST">
-                                <label for="party-<%= reserva.id %>">
-                                    Nuevo número total de comensales:
-                                </label>
-                                <input type="number" id="party-<%= reserva.id %>" name="party" min="1" value="<%= reserva.party %>" required>
-                                <div class="botones">
-                                    <button type="submit">Actualizar comensales</button>
-                                </div>
-                            </form>
-                            <form action="/trabajador/reservas/<%= reserva.id %>/modificarMesas" method="GET">
-                                <input type="hidden" name="date" value="<%= reserva.date %>">
-
-                                <div class="botones">
-                                    <button type="submit">Modificar mesas</button>
-                                </div>
-                            </form>
-                            <form action="/trabajador/reservas/<%= reserva.id %>/finalizar" method="POST">
-                                <div class="botones">
-                                    <button type="submit">Finalizar reserva</button>
-                                </div>
-                            </form>
-                        <% } %>
+                                            <!-- ACCIONES SEGÚN EL ESTADO -->
+                                            <% if (reserva.status === 'confirmed' || reserva.status === 'seated') { %>
+                                                <div class="detalle-acciones">
+                                                    <% if (reserva.status === 'confirmed') { %>
+                                                        <form action="/trabajador/reservas/<%= reserva.id %>/registrarLlegada" method="POST">
+                                                            <label>
+                                                                <input type="checkbox" name="early" value="true">
+                                                                Llegada anticipada
+                                                            </label>
+                                                            <button type="submit">Registrar llegada</button>
+                                                        </form>
+                                                    <% } else { %>
+                                                        <form action="/trabajador/reservas/<%= reserva.id %>/anadirComensales" method="POST">
+                                                            <label for="party-<%= reserva.id %>">Comensales</label>
+                                                            <input type="number" id="party-<%= reserva.id %>" name="party" min="1" value="<%= reserva.party %>" required>
+                                                            <button type="submit">Actualizar</button>
+                                                        </form>
+                                                        <form action="/trabajador/reservas/<%= reserva.id %>/finalizar" method="POST">
+                                                            <button type="submit">Finalizar reserva</button>
+                                                        </form>
+                                                    <% } %>
+                                                    <form action="/trabajador/reservas/<%= reserva.id %>/modificarMesas" method="GET">
+                                                        <input type="hidden" name="date" value="<%= reserva.date %>">
+                                                        <button type="submit">Modificar mesas</button>
+                                                    </form>
+                                                    <% if (reserva.status === 'confirmed') { %>
+                                                        <form action="/trabajador/reservas/<%= reserva.id %>/cancelar" method="POST" class="confirmar-cancelar">
+                                                            <label>
+                                                                <input type="checkbox" name="refund" value="false">
+                                                                No devolver la señal
+                                                            </label>
+                                                            <button type="submit" class="peligro">Cancelar reserva</button>
+                                                        </form>
+                                                    <% } %>
+                                                </div>
+                                            <% } %>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            <% }) %>
+                        </table>
                     </div>
-                <% }) %>
-            <% } %>
+                    <p class="detalle-pie" id="sinCoincidencias" hidden>Ninguna reserva coincide con el filtro.</p>
+                <% } %>
+            </div>
         </section>
     </main>
 
     <%- include('../parciales/pie', { zona: 'trabajador' }) %>
+    <script>
+        //AGENDA EN VISTA DETALLE: DESPLEGAR FILAS, ORDENAR POR COLUMNAS Y FILTRAR
+        (function () {
+            const tabla = document.getElementById('tablaAgenda');
+            if (!tabla) {
+                return;
+            }
+            const filas = () => [...tabla.querySelectorAll('tbody.reserva-fila')];
+
+            //DESPLEGAR O PLEGAR UNA RESERVA
+            function desplegar(cuerpo, abrir) {
+                const fila = cuerpo.querySelector('.fila');
+                const detalle = cuerpo.querySelector('.fila-detalle');
+                const abierta = abrir ?? fila.getAttribute('aria-expanded') !== 'true';
+                fila.setAttribute('aria-expanded', abierta);
+                detalle.hidden = !abierta;
+                cuerpo.classList.toggle('abierta', abierta);
+            }
+            //AL CARGAR, TODAS PLEGADAS (SI SOLO HAY UNA, ABIERTA)
+            const todas = filas();
+            todas.forEach(cuerpo => desplegar(cuerpo, todas.length === 1));
+
+            //PULSAR UNA FILA LA DESPLIEGA Y LA SELECCIONA, COMO EN EL EXPLORADOR
+            tabla.addEventListener('click', evento => {
+                const fila = evento.target.closest('tr.fila');
+                if (!fila) {
+                    return;
+                }
+                tabla.querySelectorAll('tr.fila.seleccionada').forEach(f => f.classList.remove('seleccionada'));
+                fila.classList.add('seleccionada');
+                desplegar(fila.parentElement);
+            });
+
+            //TECLADO: INTRO O ESPACIO DESPLIEGA; FLECHAS ARRIBA Y ABAJO CAMBIAN DE FILA;
+            //DERECHA DESPLIEGA E IZQUIERDA PLIEGA
+            tabla.addEventListener('keydown', evento => {
+                const fila = evento.target.closest('tr.fila');
+                if (!fila || evento.target !== fila) {
+                    return;
+                }
+                const visibles = filas().filter(c => !c.hidden).map(c => c.querySelector('.fila'));
+                const posicion = visibles.indexOf(fila);
+                if (evento.key === 'Enter' || evento.key === ' ') {
+                    evento.preventDefault();
+                    desplegar(fila.parentElement);
+                } else if (evento.key === 'ArrowRight') {
+                    desplegar(fila.parentElement, true);
+                } else if (evento.key === 'ArrowLeft') {
+                    desplegar(fila.parentElement, false);
+                } else if (evento.key === 'ArrowDown' && visibles[posicion + 1]) {
+                    evento.preventDefault();
+                    visibles[posicion + 1].focus();
+                } else if (evento.key === 'ArrowUp' && visibles[posicion - 1]) {
+                    evento.preventDefault();
+                    visibles[posicion - 1].focus();
+                }
+            });
+
+            document.getElementById('desplegarTodo').addEventListener('click', () => {
+                filas().filter(c => !c.hidden).forEach(c => desplegar(c, true));
+            });
+            document.getElementById('plegarTodo').addEventListener('click', () => {
+                filas().forEach(c => desplegar(c, false));
+            });
+
+            //ORDENAR AL PULSAR LA CABECERA DE UNA COLUMNA (OTRA VEZ: AL REVÉS)
+            tabla.querySelectorAll('th[data-orden] button').forEach(boton => {
+                boton.addEventListener('click', () => {
+                    const columna = boton.parentElement;
+                    const clave = columna.dataset.orden;
+                    const numero = columna.dataset.tipo === 'numero';
+                    const sentido = columna.getAttribute('aria-sort') === 'ascending' ? -1 : 1;
+                    tabla.querySelectorAll('th[data-orden]').forEach(th => th.removeAttribute('aria-sort'));
+                    columna.setAttribute('aria-sort', sentido === 1 ? 'ascending' : 'descending');
+                    filas()
+                        .sort((a, b) => {
+                            const x = a.dataset[clave];
+                            const y = b.dataset[clave];
+                            const comparacion = numero
+                                ? Number(x) - Number(y)
+                                : x.localeCompare(y, 'es', { numeric: true, sensitivity: 'base' });
+                            //SI EMPATAN, POR HORA
+                            return sentido * comparacion || a.dataset.hora.localeCompare(b.dataset.hora);
+                        })
+                        .forEach(cuerpo => tabla.appendChild(cuerpo));
+                });
+            });
+
+            //FILTRAR LA LISTA SIN VOLVER A PEDIRLA AL SERVIDOR
+            const filtro = document.getElementById('filtroAgenda');
+            const filtroEstado = document.getElementById('filtroEstado');
+            const cuenta = document.getElementById('cuentaReservas');
+            const sinCoincidencias = document.getElementById('sinCoincidencias');
+            function filtrar() {
+                const texto = filtro.value.trim().toLowerCase()
+                    .normalize('NFD').replace(/[̀-ͯ]/g, '');
+                const estado = filtroEstado.value;
+                let visibles = 0;
+                filas().forEach(cuerpo => {
+                    const contenido = cuerpo.querySelector('.fila').textContent.toLowerCase()
+                        .normalize('NFD').replace(/[̀-ͯ]/g, '');
+                    const mostrar = (!texto || contenido.includes(texto)) &&
+                        (!estado || cuerpo.dataset.estado === estado);
+                    cuerpo.hidden = !mostrar;
+                    visibles += mostrar ? 1 : 0;
+                });
+                cuenta.textContent = visibles === filas().length ? visibles : visibles + ' de ' + filas().length;
+                sinCoincidencias.hidden = visibles > 0;
+            }
+            filtro.addEventListener('input', filtrar);
+            filtroEstado.addEventListener('change', filtrar);
+
+            //CANCELAR PIDE CONFIRMACIÓN
+            tabla.querySelectorAll('form.confirmar-cancelar').forEach(formulario => {
+                formulario.addEventListener('submit', evento => {
+                    if (!confirm('¿Seguro que quieres cancelar esta reserva?')) {
+                        evento.preventDefault();
+                    }
+                });
+            });
+        })();
+    </script>
 </body>
 </html>
