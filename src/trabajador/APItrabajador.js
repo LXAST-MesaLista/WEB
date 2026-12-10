@@ -73,8 +73,8 @@ router.get('/', (req, res) => {
         if (req.session.panelUser?.role === 'admin') {
             return res.redirect('/admin');
         }
-        //SI ES TRABAJADOR, MOSTRAR SU PAGINA PRINCIPAL
-        return res.render('trabajador/indexSesionIniciada');
+        //SI ES TRABAJADOR, SU PAGINA PRINCIPAL ES LA AGENDA DEL DIA
+        return mostrarAgenda(req, res);
     }
     //SI NO HA INICIADO SESION, MOSTRAR LA PAGINA PRINCIPAL
     res.render('trabajador/index');
@@ -202,17 +202,22 @@ router.get('/miPerfil', comprobarSesion, async (req, res) => {
 //////////////////////////////////////////////////////////////////////////////////
 //CONSULTAR LAS RESERVAS
 //////////////////////////////////////////////////////////////////////////////////
-router.get('/reservas', comprobarSesion, async (req, res) => {
+router.get('/reservas', comprobarSesion, (req, res) => mostrarAgenda(req, res));
+
+//LA AGENDA ES TAMBIEN LA PAGINA PRINCIPAL DEL TRABAJADOR (/trabajador)
+async function mostrarAgenda(req, res) {
     // RECUPERAR LOS PARAMETROS DE BUSQUEDA
-    const fecha = req.query.date || '';
+    let fecha = req.query.date || '';
     const busqueda = req.query.q || '';
 
     try {
         //RECUPERAR EL TOKEN DEL PANEL
         const token = req.session.panelToken;
-        //CONSULTAR LAS RESERVAS MEDIANTE LA API
-        const resultado = await consultarReservas(token, fecha, busqueda,req.ip);
+        //SIN FECHA, LA AGENDA ES LA DE HOY (LA FECHA DE HOY LA DA LA API)
         const configuracion = await obtenerConfiguracion(req.ip);
+        fecha = fecha || configuracion.today || '';
+        //CONSULTAR LAS RESERVAS MEDIANTE LA API
+        const resultado = await consultarReservas(token, fecha, busqueda, req.ip);
         //MOSTRAR LAS RESERVAS
         res.render('trabajador/consultarReservas', {
             reservas: resultado.reservations,
@@ -238,7 +243,7 @@ router.get('/reservas', comprobarSesion, async (req, res) => {
             error: error.message
         });
     }
-});
+}
 
 
 //////////////////////////////////////////////////////////////////////////////////
