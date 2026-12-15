@@ -51,7 +51,7 @@
                     <button type="button">Vincular reserva</button>
                 </a>
 
-                <form action="/cerrarSesion" method="POST">
+                <form action="/cerrarSesion" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
                     <button type="submit">Cerrar sesión</button>
                 </form>
             </div>
@@ -75,7 +75,7 @@
                     <% } %>
                 <% } %>
                 <% if (vinculada === '1') { %>
-                    <p style="color: green;"> ¡La reserva se ha vinculado correctamente a tu cuenta! </p>
+                    <p class="mensaje-exito"> ¡La reserva se ha vinculado correctamente a tu cuenta! </p>
                 <% } %>
                     <% if (reservas.length > 0) { %>
                     <% reservas.forEach(reserva => { %>
@@ -134,7 +134,7 @@
                                             <button type="submit">Modificar</button>
                                     </form>
                                 <% } %>
-                                <form action="/cancelarReserva" method="POST">
+                                <form action="/cancelarReserva" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
                                             <input type="hidden" name="id" value="<%= reserva.id %>">
                                             <button type="submit">Cancelar</button>
                                 </form>

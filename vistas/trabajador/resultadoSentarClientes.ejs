@@ -39,7 +39,7 @@
                     <button type="button">Cerrar local</button>
                 </a>
 
-                <form action="/trabajador/cerrarSesion" method="POST">
+                <form action="/trabajador/cerrarSesion" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
                     <button type="submit">Cerrar sesión</button>
                 </form>
             </div>

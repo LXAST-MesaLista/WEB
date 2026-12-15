@@ -7,6 +7,8 @@
 function renovarSesion(req) {
     const datosAnteriores = { ...req.session };
     delete datosAnteriores.cookie;
+    //EL TOKEN CSRF TAMBIÉN SE CAMBIA: LA PÁGINA SIGUIENTE YA LLEVA EL NUEVO (src/seguridad.js)
+    delete datosAnteriores.csrf;
 
     return new Promise((resolver, rechazar) => {
         req.session.regenerate((error) => {

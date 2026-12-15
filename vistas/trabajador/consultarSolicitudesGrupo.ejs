@@ -135,7 +135,7 @@
                                 </a>
                             </div>
                             <div class="datos">
-                                <form action="/trabajador/solicitudesGrupo/<%= solicitud.id %>/rechazar" method="POST">
+                                <form action="/trabajador/solicitudesGrupo/<%= solicitud.id %>/rechazar" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
                                     <label for="reply-<%= solicitud.id %>"> Motivo del rechazo: </label>
                                     <textarea id="reply-<%= solicitud.id %>" name="reply" maxlength="200" placeholder="Escribe el motivo del rechazo de la solicitud" required></textarea>
                                     <br><br>

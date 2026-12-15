@@ -54,7 +54,7 @@
                     <button type="button">Vincular reserva</button>
                 </a>
 
-                <form action="/cerrarSesion" method="POST">
+                <form action="/cerrarSesion" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
                     <button type="submit">Cerrar sesión</button>
                 </form>
             </div>

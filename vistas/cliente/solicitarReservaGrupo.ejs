@@ -53,7 +53,7 @@
                     <button type="button">Vincular reserva</button>
                 </a>
 
-                <form action="/cerrarSesion" method="POST">
+                <form action="/cerrarSesion" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
                     <button type="submit">Cerrar sesión</button>
                 </form>
             </div>
@@ -68,15 +68,15 @@
             <% if (typeof error !== 'undefined' && error) { %>
                 <p class="mensaje"><%= error %></p>
             <% } %>
-            <div class="tarjeta" style="padding-top: 0rem;">
-                <div class="datos" style="border-top:none;">
+            <div class="tarjeta sin-relleno-superior">
+                <div class="datos sin-borde-superior">
                     <% if (typeof mensaje !== 'undefined') { %>
                         <h2><%= mensaje %></h2>
                         <p>Recuerda que la solicitud debe ser revisada por el restaurante.</p>
                     <% } else { %>
                         <!-- PRIMER PASO: CONSULTAR HORARIOS -->
                         <h2>1. Selecciona una fecha</h2>
-                        <form action="/consultarHorariosGrupo" method="POST">
+                        <form action="/consultarHorariosGrupo" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
                             <label for="fecha">Fecha:</label>
                             <br>
                             <input type="date" id="fecha" name="fecha" value="<%= fecha %>" min="<%= configuracion.today %>" required>
@@ -91,7 +91,7 @@
                             <h2>2. Completa los datos de la solicitud</h2>
                             <% if (horarios.length > 0) { %>
                                 <!-- SEGUNDO PASO: ENVIAR SOLICITUD -->
-                                <form action="/solicitarReservaGrupo" method="POST">
+                                <form action="/solicitarReservaGrupo" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
                                     <input type="hidden" name="fecha" value="<%= fecha %>">
                                     <label for="hora">Hora:</label>
                                     <br>
@@ -105,7 +105,7 @@
                                     <label for="comensales">Número de comensales:</label>
                                     <br>
                                     <input type="number" id="comensales" name="comensales" min="<%= configuracion.max_party + 1 %>" max="<%= configuracion.max_group_party %>" required>
-                                    <p style="text-align: justify; color:#263F47; font-size:small;">
+                                    <p class="nota-pequena">
                                         Las solicitudes de grupo son para más de
                                         <%= configuracion.max_party %> personas y hasta
                                         <%= configuracion.max_group_party %>.
@@ -169,19 +169,6 @@
     </footer>
 
     <script src="/src/cliente/index.js"></script>
-    <script>
-        //COMPROBAR EL CONSENTIMIENTO SI SE HA ESCRITO UNA NOTA
-        const formulario = document.querySelector('form[action="/solicitarReservaGrupo"]');
-        if (formulario) {
-            formulario.addEventListener('submit', function(event) {
-                const nota = document.getElementById('note').value.trim();
-                const consentimiento = document.getElementById('consent').checked;
-                if (nota && !consentimiento) {
-                    event.preventDefault();
-                    alert('Debes aceptar el consentimiento para enviar la nota.');
-                }
-            });
-        }
-    </script>
+    <script src="/js/cliente/solicitarReservaGrupo.js"></script>
 </body>
 </html>

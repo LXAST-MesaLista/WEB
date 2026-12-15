@@ -112,28 +112,7 @@
         </div>
     </footer>
 
-<script>
-    const galeria = document.querySelector('.fotosMovimiento');
-
-    if(galeria){
-    const observador = new IntersectionObserver((entradas) => {
-        entradas.forEach((entrada) => {
-            if (entrada.isIntersecting) {
-                entrada.target.classList.add('is-visible');
-            }
-        });
-    });
-
-    observador.observe(galeria);
-    }
-
-    const botonMenu = document.getElementById("botonMenu");
-    const botones = document.querySelector(".botones");
-
-    botonMenu.addEventListener("click", () => {
-        botones.classList.toggle("abierto");
-    });
-</script>
+<script src="/js/cliente/index.js"></script>
 
 </body>
 </html>

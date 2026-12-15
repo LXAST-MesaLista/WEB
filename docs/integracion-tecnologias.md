@@ -156,7 +156,7 @@ repositorios de paquetes.
 | De | A | Protocolo | Formato | Autenticación | Código |
 |---|---|---|---|---|---|
 | Navegador | nginx → WEB | HTTPS | HTML + formularios | Cookie de sesión + token CSRF | `WEB/src/app.js` |
-| Navegador (panel) | WEB `/ajax/…` | HTTPS | JSON | Cookie + `X-CSRF-Token` | `WEB/publico/assets/js/panel.js` |
+| Navegador (sala del panel) | WEB `/trabajador/sala/version` y `/trabajador/sala/datos` | HTTPS | JSON (solo GET) | Cookie de sesión | `WEB/js/trabajador/consultarSala.js` |
 | WEB | API | HTTP local (127.0.0.1:8091) | JSON | `Authorization: Bearer` + `X-Forwarded-For` | `WEB/src/lib/api.js` |
 | App Android | nginx → API | HTTPS | JSON | `Authorization: Bearer` | `APP/…/datos/Api.kt` |
 | API | PostgreSQL | Protocolo de PostgreSQL (TCP local) | SQL con parámetros | SCRAM-SHA-256 | `Servidor/src/db.js` |
@@ -238,7 +238,7 @@ Puntos clave:
 | 03:30 | `backup.sh`: `pg_dump` + `config.json` → `/var/backups/mesalista` (14 días) | cron → bash → PostgreSQL |
 | 04:00 | `worker.js --diario`: borrado de datos personales caducados (`CALL sp_daily_purge`) | cron → Node.js → PostgreSQL |
 | 2 veces al día | `certbot renew` (si faltan menos de 30 días) y recarga de nginx | systemd timer → certbot → Let's Encrypt |
-| Cada 2 segundos (panel abierto) | `GET /ajax/panel/version` → `GET /api/v1/panel/version`: recarga la sala si cambia algo | JavaScript del navegador → WEB → API |
+| Cada segundo (sala del panel abierta) | `GET /trabajador/sala/version` → `GET /api/v1/panel/version`; si la marca cambia, `GET /trabajador/sala/datos` → `GET /api/v1/panel/room` y se repintan las mesas sin recargar | JavaScript del navegador → WEB → API |
 
 ---
 

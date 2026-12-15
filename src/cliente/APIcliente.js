@@ -10,6 +10,8 @@ const obtenerConfiguracion = require('./obtenerConfiguracionWEB');
 const registrarUsuario = require('./registro');
 //IMPORTAMOS LA FUNCIÓN iniciarSesion DEFINIDA EN iniciarSesion.js PARA EL APARTADO DE INICIAR SESION
 const iniciarSesion = require('./iniciarSesion');
+//AL INICIAR SESIÓN SE CAMBIA EL IDENTIFICADOR DE LA COOKIE Y EL TOKEN CSRF
+const renovarSesion = require('../renovarSesion');
 //IMPORTAMOS LA FUNCIÓN obtenerPerfil DEFINIDA EN miPerfil.js PARA EL APARTADO DE /me
 const obtenerPerfil = require('./miPerfil');
 //IMPORTAMOS LA FUNCIÓN actualizarPerfil DEFINIDA EN modificarPerfil.js PARA PODER MODIFICAR NOMBRE Y/O TELEFONO
@@ -130,6 +132,8 @@ router.post('/iniciarSesion', async (req, res) => {
         //ENVIAR LOS DATOS A LA API
         const resultado = await iniciarSesion(datos, req.ip);
         //GUARDAR EL TOKEN DE LA SESION DEL USUARIO
+        //SESIÓN NUEVA: OTRO IDENTIFICADOR DE COOKIE Y OTRO TOKEN CSRF
+        await renovarSesion(req);
         req.session.token = resultado.session.token;
         //GUARDAR TAMBIEN LOS DATOS BASICOS DEL USUARIO
         req.session.usuario = resultado.user;

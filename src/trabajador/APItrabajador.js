@@ -1,5 +1,7 @@
 //IMPORTAMOS ESTA FUNCION iniciarSesion DEFINIDA EN iniciarSesion.js
 const iniciarSesion = require('./iniciarSesion');
+//AL INICIAR SESIÓN SE CAMBIA EL IDENTIFICADOR DE LA COOKIE Y EL TOKEN CSRF
+const renovarSesion = require('../renovarSesion');
 //IMPORTAMOS ESTA FUNCION cerrarSesion DEFINIDA EN cerrarSesion.js
 const cerrarSesion = require('./cerrarSesion');
 //IMPORTAMOS ESTA FUNCION consultarMiPerfil DEFINIDA EN consultarMiPerfil.js QUE SIRVE PARA PODER QUE EL TRABAJADOR PUEDA VER SU INFORMACION
@@ -18,6 +20,7 @@ const consultarTicketReserva = require('./consultarTicketReserva');
 const registrarLlegadaQR = require('./registrarLlegadaQR');
 //IMPORTAMOS ESTA FUNCION QUE SIRVE PARA PODER VER EL ESTADO DE LAS MESAS EN LA SALA ACTUALMENTE
 const consultarSala = require('./consultarSala');
+const versionSala = require('./versionSala');
 //IMPORTAMOS ESTA FUNCION QUE SIRVE PARA QUE EL TRABAJADOR PUEDA VER LAS SOLICITUDES DE GRUPOS GRANDES REALIZADAS POR EL CLIENTE
 const consultarSolicitudesGrupo = require('./consultarSolicitudesGrupo');
 //IMPORTAMOS ESTA FUNCION QUE SIRVE PARA QUE EL TRABAJADOR PUEDA VER LAS MESAS DISPONIBLES PARA LAS SOLICITUDES DE GRUPOS GRANDES
@@ -118,6 +121,8 @@ router.post('/iniciarSesion', async (req, res) => {
         // INICIAR SESION MEDIANTE LA API
         const resultado = await iniciarSesion(datos, req.ip);
         //GUARDAR EL TOKEN Y LOS DATOS DEL USUARIO EN LA SESION
+        //SESIÓN NUEVA: OTRO IDENTIFICADOR DE COOKIE Y OTRO TOKEN CSRF
+        await renovarSesion(req);
         req.session.panelToken = resultado.session.token;
         req.session.panelUser = resultado.user;
         //ESPERAR A QUE LA SESION SE GUARDE
@@ -516,6 +521,43 @@ router.get('/consultarSala', comprobarSesion, async (req, res) => {
             sala: null,
             error: error.message || 'No se ha podido consultar la sala.'
         });
+    }
+});
+
+//////////////////////////////////////////////////////////////////////////////////
+//SALA QUE SE ACTUALIZA SOLA (RF-34, RR-04)
+//////////////////////////////////////////////////////////////////////////////////
+//js/trabajador/consultarSala.js PREGUNTA CADA SEGUNDO POR /sala/version Y, SI LA MARCA HA
+//CAMBIADO, PIDE /sala/datos Y REPINTA LAS MESAS SIN RECARGAR LA PÁGINA.
+//RESPONDEN JSON: SIN SESIÓN DEL PANEL, 401 (EL NAVEGADOR VA A INICIAR SESIÓN)
+function comprobarSesionJSON(req, res, next) {
+    if (!req.session.panelToken) {
+        return res.status(401).json({ error: 'sin_sesion' });
+    }
+    next();
+}
+
+function errorJSON(res, error) {
+    const status = error.status === 401 ? 401 : (error.status || 503);
+    res.status(status).json({ error: status === 401 ? 'sin_sesion' : 'no_disponible' });
+}
+
+router.get('/sala/version', comprobarSesionJSON, async (req, res) => {
+    try {
+        res.set('Cache-Control', 'no-store');
+        res.json({ version: await versionSala(req.session.panelToken, req.ip) });
+    } catch (error) {
+        errorJSON(res, error);
+    }
+});
+
+router.get('/sala/datos', comprobarSesionJSON, async (req, res) => {
+    try {
+        const sala = await consultarSala(req.session.panelToken, req.ip);
+        res.set('Cache-Control', 'no-store');
+        res.json({ tables: sala.tables, now: sala.now });
+    } catch (error) {
+        errorJSON(res, error);
     }
 });
 

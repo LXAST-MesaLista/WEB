@@ -51,8 +51,10 @@
             <% } %>
             <p class="hora-servidor">
                 <strong>Hora actual:</strong>
-                <%= sala.now %>
+                <span id="horaSala"><%= sala.now %></span>
             </p>
+            <!-- LO RELLENA js/trabajador/consultarSala.js: LA SALA SE ACTUALIZA SOLA (RF-34) -->
+            <p class="aviso-actualizacion" id="avisoActualizacion" aria-live="polite">La sala se actualiza sola.</p>
             <!-- LEYENDA DE LOS ESTADOS -->
             <div class="leyenda">
                 <div class="elemento-leyenda">
@@ -107,7 +109,7 @@
                                             textoEstado = 'Fuera de servicio';
                                         }
                                     %>
-                                    <button type="button" class="mesa <%= mesa.shape %> <%= claseEstado %>" data-mesa-id="<%= mesa.id %>" style="left: <%= mesa.pos_x %>px; top: <%= mesa.pos_y %>px;">
+                                    <button type="button" class="mesa <%= mesa.shape %> <%= claseEstado %>" data-mesa-id="<%= mesa.id %>" data-x="<%= mesa.pos_x %>" data-y="<%= mesa.pos_y %>">
                                         <strong><%= mesa.code %></strong>
                                         <span>
                                             <%= mesa.min_capacity %>-<%= mesa.max_capacity %>
@@ -142,7 +144,7 @@
                                     personas
                                 </p>
                                 <p>
-                                    Estado: <%= mesa.state %>
+                                    Estado: <span class="estado-texto"><%= ({ free: 'Libre', occupied: 'Ocupada', blocked: 'Bloqueada', out_of_service: 'Fuera de servicio' })[mesa.state] || mesa.state %></span>
                                 </p>
                             </button>
                     <% }); %>
@@ -170,113 +172,8 @@
         </div>
     </footer>
 
-    <script>
-        //RECUPERAR LOS DATOS DE TODAS LAS MESAS
-        const mesas = <%- JSON.stringify(sala ? sala.tables : []).replace(/</g, '\\u003c') %>;
-        //RECUPERAR LA FICHA DE INFORMACION
-        const fichaMesa = document.getElementById('fichaMesa');
-        //TRADUCIR LOS ESTADOS DE LAS MESAS
-        function traducirEstado(estado) {
-            const estados = {
-                free: 'Libre',
-                occupied: 'Ocupada',
-                blocked: 'Bloqueada',
-                out_of_service: 'Fuera de servicio'
-            };
-
-            return estados[estado] || estado || 'No disponible';
-        }
-        //AÑADIR UN DATO A LA FICHA
-        function agregarDato(etiqueta, valor) {
-            const parrafo = document.createElement('p');
-            const negrita = document.createElement('strong');
-            negrita.textContent = etiqueta + ': ';
-            const texto = document.createElement('span');
-            texto.textContent =
-                valor !== null && valor !== undefined && valor !== ''
-                    ? valor
-                    : 'No disponible';
-
-            parrafo.appendChild(negrita);
-            parrafo.appendChild(texto);
-            fichaMesa.appendChild(parrafo);
-        }
-        //MOSTRAR LA INFORMACION DE UNA RESERVA
-        function mostrarReserva(titulo, reserva) {
-            const encabezado = document.createElement('h3');
-            encabezado.textContent = titulo;
-            fichaMesa.appendChild(encabezado);
-            if (!reserva) {
-                const mensaje = document.createElement('p');
-                mensaje.textContent = 'No hay ninguna reserva.';
-
-                fichaMesa.appendChild(mensaje);
-                return;
-            }
-            agregarDato('Identificador', reserva.id);
-            agregarDato('Estado', reserva.status);
-            agregarDato('Origen', reserva.source);
-            agregarDato('Nombre', reserva.name);
-            agregarDato('Teléfono', reserva.phone);
-            agregarDato('Fecha', reserva.date);
-            agregarDato('Hora', reserva.time);
-            agregarDato('Hora de finalización', reserva.end_time);
-            agregarDato('Comensales', reserva.party);
-            agregarDato('Mesa', reserva.table);
-            agregarDato('Zona', reserva.zone);
-            agregarDato('Llegada', reserva.arrived_at);
-            agregarDato('Nota', reserva.note);
-        }
-
-        //MOSTRAR LOS DETALLES DE UNA MESA
-        function mostrarMesa(idMesa) {
-            const mesa = mesas.find(
-                elemento => String(elemento.id) === String(idMesa)
-            );
-            if (!mesa) {
-                return;
-            }
-            //LIMPIAR LA FICHA ANTERIOR
-            fichaMesa.replaceChildren();
-            const titulo = document.createElement('h2');
-            titulo.textContent = 'Mesa ' + mesa.code;
-            fichaMesa.appendChild(titulo);
-            agregarDato('Número', mesa.number);
-            agregarDato('Zona', mesa.zone);
-            agregarDato('Estado', traducirEstado(mesa.state));
-            agregarDato('Capacidad mínima', mesa.min_capacity);
-            agregarDato('Capacidad máxima', mesa.max_capacity);
-            agregarDato('Forma', mesa.shape === 'round' ? 'Redonda' : 'Rectangular');
-            agregarDato('Mesa auxiliar', mesa.join_only ? 'Sí' : 'No');
-
-            if (mesa.joined_to !== null) {
-                agregarDato('Unida a', mesa.joined_to);
-            }
-            if (mesa.hold) {
-                const tituloBloqueo = document.createElement('h3');
-                tituloBloqueo.textContent = 'Información del bloqueo';
-                fichaMesa.appendChild(tituloBloqueo);
-                agregarDato('Bloqueo', JSON.stringify(mesa.hold));
-            }
-            //MOSTRAR RESERVA ACTUAL
-            mostrarReserva('Reserva actual', mesa.current);
-            //MOSTRAR PROXIMA RESERVA
-            mostrarReserva('Próxima reserva', mesa.next);
-        }
-        //PERMITIR SELECCIONAR LAS MESAS
-        document.querySelectorAll('[data-mesa-id]').forEach(elemento => {
-            elemento.addEventListener('click', () => {
-                //QUITAR LA SELECCION ANTERIOR
-                document.querySelectorAll('[data-mesa-id]').forEach(mesa => {
-                    mesa.classList.remove('seleccionada');
-                });
-                //MARCAR LA MESA SELECCIONADA
-                elemento.classList.add('seleccionada');
-                //MOSTRAR SU INFORMACION
-                mostrarMesa(elemento.dataset.mesaId);
-            });
-
-        });
-    </script>
+    <script type="application/json" id="datos-mesas"><%- JSON.stringify(sala ? sala.tables : []).replace(/</g, '\\u003c') %></script>
+    <script src="/js/posiciones.js"></script>
+    <script src="/js/trabajador/consultarSala.js"></script>
 </body>
 </html>

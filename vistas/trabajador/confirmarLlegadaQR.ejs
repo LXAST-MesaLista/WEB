@@ -35,7 +35,7 @@
                     <button type="button">Cerrar local</button>
                 </a>
 
-                <form action="/trabajador/cerrarSesion" method="POST">
+                <form action="/trabajador/cerrarSesion" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
                     <button type="submit">Cerrar sesión</button>
                 </form>
             </div>
@@ -71,7 +71,7 @@
                     </div>
                 <% } else { %>
                     <p>Selecciona cómo quieres registrar la llegada:</p>
-                    <form action="/trabajador/registrarLlegadaQR/confirmar" method="POST">
+                    <form action="/trabajador/registrarLlegadaQR/confirmar" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
                         <input type="hidden" name="qr" value="<%= qr %>">
                         <div class="botones">
                             <button type="submit" name="early" value="false">

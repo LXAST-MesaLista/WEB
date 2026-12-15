@@ -35,7 +35,7 @@
                 <a href="/trabajador"><button type="button">Volver</button></a>
                 <a href="/trabajador/miPerfil"><button type="button">Mi perfil</button></a>
                 <a href="/trabajador/cerrarLocal"><button type="button">Cerrar local</button></a>
-                <form action="/trabajador/cerrarSesion" method="POST">
+                <form action="/trabajador/cerrarSesion" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
                     <button type="submit">Cerrar sesión</button>
                 </form>
             </div>
@@ -74,7 +74,7 @@
             </section>
             <h5> </h5>
             <!-- FORMULARIO PARA CREAR BLOQUEOS -->
-            <form action="/trabajador/bloqueos/crear" method="POST" id="formCrearBloqueo" class="formulario-ancho">
+            <form action="/trabajador/bloqueos/crear" method="POST" id="formCrearBloqueo" class="formulario-ancho"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
                 <!-- DATOS DEL BLOQUEO -->
                 <section class="centro">
                     <div class="tarjeta">
@@ -98,7 +98,7 @@
                 <h5></h5>
                 <!-- SELECCIÓN DE MESAS -->
                 <div id="seleccionMesas">
-                    <section class="centro" style="width: 100%; max-width: 600px; margin: 1.5rem auto; align-items: center; text-align: center;">
+                    <section class="centro bloque-centrado">
                         <h2>Seleccionar mesas</h2>
                         <p>
                             Selecciona una o varias mesas de los planos.
@@ -145,7 +145,7 @@
                                                 ? 'bloqueada'
                                                 : 'libre';
                                     %>
-                                        <button type="button" class="mesa <%= mesa.shape %> <%= claseEstado %>" data-mesa-id="<%= mesa.id %>" style="left: <%= mesa.pos_x %>px; top: <%= mesa.pos_y %>px;">
+                                        <button type="button" class="mesa <%= mesa.shape %> <%= claseEstado %>" data-mesa-id="<%= mesa.id %>" data-x="<%= mesa.pos_x %>" data-y="<%= mesa.pos_y %>">
                                             <strong><%= mesa.code %></strong>
                                             <span> <%= mesa.min_capacity %>-<%= mesa.max_capacity %> personas </span>
                                             <% if (bloqueoAplicable) { %>
@@ -221,7 +221,7 @@
                         <p>Motivo: <%= bloqueo.reason %></p>
                         <p>Estado: <%= bloqueo.active ? 'Activo' : 'Inactivo' %></p>
                         <div class="botones">
-                            <form action="/trabajador/bloqueos/<%= bloqueo.id %>/eliminar" method="POST" onsubmit="return confirm('¿Estás seguro de que quieres eliminar este bloqueo?');">
+                            <form action="/trabajador/bloqueos/<%= bloqueo.id %>/eliminar" method="POST" data-confirmar="¿Estás seguro de que quieres eliminar este bloqueo?"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
                                 <button type="submit">Eliminar bloqueo</button>
                             </form>
                         </div>
@@ -240,80 +240,8 @@
 
         <p>© 2026 MesaLista. Todos los derechos reservados.</p>
     </footer>
-    <script>
-        //RECUPERAR LOS ELEMENTOS DEL FORMULARIO
-        const formulario = document.getElementById('formCrearBloqueo');
-        const bloquearTodas = document.getElementById('bloquearTodas');
-        const seleccionMesas = document.getElementById('seleccionMesas');
-        const camposMesas = document.getElementById('camposMesas');
-        const textoMesas = document.getElementById('textoMesas');
-        //GUARDAR LOS IDENTIFICADORES DE LAS MESAS SELECCIONADAS
-        const mesasSeleccionadas = new Set();
-        //ACTUALIZAR LOS CAMPOS OCULTOS DEL FORMULARIO
-        function actualizarSeleccion() {
-            camposMesas.replaceChildren();
-            const codigos = [];
-            mesasSeleccionadas.forEach(id => {
-                const campo = document.createElement('input');
-                campo.type = 'hidden';
-                campo.name = 'table_ids';
-                campo.value = id;
-                camposMesas.appendChild(campo);
-                const mesa = document.querySelector(
-                    `[data-mesa-id="${id}"]`
-                );
-                if (mesa) {
-                    const codigo = mesa.querySelector('strong');
-                    codigos.push(codigo ? codigo.textContent : id);
-                }
-            });
-            textoMesas.textContent = codigos.length > 0
-                ? codigos.join(', ')
-                : 'Todavía no has seleccionado ninguna mesa.';
-        }
-        //PERMITIR SELECCIONAR Y DESELECCIONAR MESAS
-        document.querySelectorAll('[data-mesa-id]').forEach(elemento => {
-            elemento.addEventListener('click', () => {
-                if (bloquearTodas.checked) {
-                    return;
-                }
-                const id = elemento.dataset.mesaId;
-                if (mesasSeleccionadas.has(id)) {
-                    mesasSeleccionadas.delete(id);
-                    elemento.classList.remove('seleccionada');
-                } else {
-                    mesasSeleccionadas.add(id);
-                    elemento.classList.add('seleccionada');
-                }
-                actualizarSeleccion();
-            });
-        });
-        //BLOQUEAR TODO EL RESTAURANTE
-        bloquearTodas.addEventListener('change', () => {
-            seleccionMesas.style.display = bloquearTodas.checked
-                ? 'none'
-                : 'block';
-            if (bloquearTodas.checked) {
-                mesasSeleccionadas.clear();
-                document.querySelectorAll('[data-mesa-id]').forEach(elemento => {
-                    elemento.classList.remove('seleccionada');
-                });
-                actualizarSeleccion();
-            }
-        });
-        //COMPROBAR LA SELECCIÓN ANTES DE ENVIAR
-        formulario.addEventListener('submit', event => {
-            if (!bloquearTodas.checked && mesasSeleccionadas.size === 0) {
-                event.preventDefault();
-                alert('Selecciona al menos una mesa o marca la opción de bloquear todas las mesas.');
-            }
-            const desde = document.getElementById('from').value;
-            const hasta = document.getElementById('to').value;
-            if (desde >= hasta) {
-                event.preventDefault();
-                alert('La hora de inicio debe ser anterior a la hora de finalización.');
-            }
-        });
-    </script>
+    <script src="/js/confirmar.js"></script>
+    <script src="/js/posiciones.js"></script>
+    <script src="/js/trabajador/consultarBloqueos.js"></script>
 </body>
 </html>

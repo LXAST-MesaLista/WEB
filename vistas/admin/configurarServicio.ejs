@@ -13,12 +13,6 @@
     <link rel="stylesheet" href="/coloresAdmin.css">
 
     <!-- COMO LA TABLA ES TAN GRANDE, PONEMOS ESTE ESTILO EXCEPCIONAL PARA QUE SE ADAPTE A PANTALLAS PEQUEÑAS -->
-    <style>
-        .tabla-contenedor {
-            width: 100%;
-            overflow-x: auto;
-        }
-    </style>
 </head>
 
 <body class="paginaAdmin">
@@ -46,7 +40,7 @@
                     <button type="button">Cerrar local</button>
                 </a>
 
-                <form action="/trabajador/cerrarSesion" method="POST">
+                <form action="/trabajador/cerrarSesion" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
                     <button type="submit">Cerrar sesión</button>
                 </form>
             </div>
@@ -85,7 +79,7 @@
             <div class="tarjeta tarjetaAncha">
                 <h2>Parámetros del servicio</h2>
                 <% if (configuracion && Object.keys(configuracion).length > 0) { %>
-                    <form action="/admin/configuracion/modificar" method="POST" id="formConfiguracion">
+                    <form action="/admin/configuracion/modificar" method="POST" id="formConfiguracion"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
                         <div class="tabla-contenedor">
                             <table>
                                 <thead>
@@ -105,7 +99,7 @@
                                                 <%= descripciones[nombre] || 'Parámetro de configuración del servicio.' %>
                                             </td>
                                             <td>
-                                                <input type="number" style="border-radius: 0.5rem; padding: 0.5rem;" data-parametro="<%= nombre %>" value="<%= valor %>" min="<%= rangos[nombre] ? rangos[nombre][0] : '' %>" max="<%= rangos[nombre] ? rangos[nombre][1] : '' %>" step="any" required>
+                                                <input class="campo-redondeado" type="number" data-parametro="<%= nombre %>" value="<%= valor %>" min="<%= rangos[nombre] ? rangos[nombre][0] : '' %>" max="<%= rangos[nombre] ? rangos[nombre][1] : '' %>" step="any" required>
                                             </td>
                                             <td><%= rangos[nombre] ? rangos[nombre][0] : '-' %></td>
                                             <td><%= rangos[nombre] ? rangos[nombre][1] : '-' %></td>
@@ -129,7 +123,7 @@
                 <h2>Opciones de menú</h2>
                 <div class="datos">
                     <h3>Añadir opción de menú</h3>
-                    <form action="/admin/configuracion/menu-opciones" method="POST">
+                    <form action="/admin/configuracion/menu-opciones" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
                         <label for="nombre">Nombre de la opción:</label>
                         <input type="text" id="nombre" name="nombre" minlength="2" maxlength="40" placeholder="Escribe la nueva opción de tipo de menú" required>
                         <div class="botones">
@@ -143,7 +137,7 @@
                 <% if (opcionesMenu && opcionesMenu.length > 0) { %>
                     <% opcionesMenu.forEach(opcion => { %>
                         <div class="datos">
-                            <form action="/admin/configuracion/menu-opciones/<%= opcion.id %>/modificar" method="POST">
+                            <form action="/admin/configuracion/menu-opciones/<%= opcion.id %>/modificar" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
                                 <h3><%= opcion.name %></h3>
                                 <label for="nombre-<%= opcion.id %>">Nombre:</label>
                                 <input type="text" id="nombre-<%= opcion.id %>" name="nombre" value="<%= opcion.name %>" minlength="2" maxlength="40" required>
@@ -178,7 +172,7 @@
                     <p>Todavía no se ha configurado ningún PIN de cierre.</p>
                 <% } %>
                 <div class="datos">
-                    <form action="/admin/configuracion/pin-cierre" method="POST">
+                    <form action="/admin/configuracion/pin-cierre" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
                         <label for="pin">Nuevo PIN de cierre:</label>
                         <input type="password" id="pin" name="pin" minlength="4" maxlength="8" pattern="[0-9]{4,8}" inputmode="numeric" autocomplete="new-password" required>
                         <div class="botones">
@@ -191,9 +185,9 @@
             </div>
             <h5> </h5>
             <div class="botones">
-                <button type="button" onclick="location.href='/admin'">
-                    Volver al panel de administración
-                </button>
+                <a href="/admin">
+                    <button type="button">Volver al panel de administración</button>
+                </a>
             </div>
         </section>
     </main>
@@ -209,18 +203,7 @@
         </div>
     </footer>
 
-    <script>
-        const formulario = document.getElementById('formConfiguracion');
-        if (formulario) {
-            formulario.addEventListener('submit', function (evento) {
-                const valores = {};
-                document.querySelectorAll('.valorConfiguracion').forEach(input => {
-                    valores[input.dataset.parametro] = Number(input.value);
-                });
-                document.getElementById('configuracion').value = JSON.stringify(valores);
-            });
-        }
-    </script>
+    <script src="/js/admin/configurarServicio.js"></script>
     <script src="/src/cliente/index.js"></script>
 
 </body>

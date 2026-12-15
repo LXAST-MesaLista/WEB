@@ -59,7 +59,7 @@
                 <% if (typeof mensaje !== 'undefined') { %>
                     <p><%= mensaje %></p>
                 <% } else { %>
-                    <form action="/recuperarContrasena" method="POST">
+                    <form action="/recuperarContrasena" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
                         <label for="email">Correo electrónico:</label>
                         <br>
                         <input type="email" id="email" name="email" required>

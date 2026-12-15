@@ -52,7 +52,7 @@
                     <button type="button">Vincular reserva</button>
                 </a>
 
-                <form action="/cerrarSesion" method="POST">
+                <form action="/cerrarSesion" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
                     <button type="submit">Cerrar sesión</button>
                 </form>
             </div>
@@ -68,7 +68,7 @@
                 <p class="mensaje"><%= error %></p>
             <% } %>
             <div class="datos">
-                <form action="/modificarReserva/<%= reserva.id %>" method="POST">
+                <form action="/modificarReserva/<%= reserva.id %>" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
                     <label for="fecha">Fecha:</label>
                     <br>
                     <input type="date" id="fecha" name="fecha" value="<%= reserva.date %>" required>
@@ -139,20 +139,7 @@
     <script src="/src/cliente/index.js"></script>
 
     <!-- VALIDAR CONSENTIMIENTO -->
-    <script>
-        document.querySelector('form').addEventListener('submit', function(event) {
-            const consentimiento = document.querySelector('.consentimiento');
-            const opciones = document.querySelectorAll('.opcion-menu');
-            const nota = document.querySelector('.nota-reserva');
-            const hayOpciones = Array.from(opciones).some(opcion => opcion.checked);
-            const hayNota = nota.value.trim() !== '';
-            if ((hayOpciones || hayNota) && !consentimiento.checked) {
-                event.preventDefault();
-                alert('Debes aceptar el consentimiento para guardar preferencias de menú o notas.');
-                consentimiento.focus();
-            }
-        });
-    </script>
+    <script src="/js/cliente/modificarReserva.js"></script>
 
 </body>
 </html>

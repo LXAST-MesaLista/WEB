@@ -55,7 +55,7 @@
                     <button type="button">Vincular reserva</button>
                 </a>
 
-                <form action="/cerrarSesion" method="POST">
+                <form action="/cerrarSesion" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
                     <button type="submit">Cerrar sesión</button>
                 </form>
             </div>
@@ -121,11 +121,11 @@
                             </div>
                             <div class="botones">
                                 <% if (solicitud.status === 'pending') { %>
-                                    <form action="/retirarSolicitudGrupo/<%= solicitud.id %>" method="POST">
+                                    <form action="/retirarSolicitudGrupo/<%= solicitud.id %>" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
                                         <button type="submit">Retirar solicitud</button>
                                     </form>
                                 <% } else if (solicitud.status === 'accepted') { %>
-                                    <form action="/pagarReserva/<%= solicitud.reservation_id %>" method="POST">
+                                    <form action="/pagarReserva/<%= solicitud.reservation_id %>" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
                                         <button type="submit">Pagar señal con PayPal</button>
                                     </form>
                                 <% } %>

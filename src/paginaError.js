@@ -42,12 +42,16 @@ function enlacesDe(zona, sesion) {
     return enlaces;
 }
 
-function pintarError(req, res, codigo) {
+//EL FORMULARIO LLEGÓ SIN EL TOKEN CSRF DE LA SESIÓN (src/seguridad.js): SUELE SER UNA PÁGINA
+//ABIERTA DESDE HACE MUCHO (LA SESIÓN CADUCÓ) O UN FORMULARIO ENVIADO DESDE OTRA WEB
+const TEXTO_CSRF = ['Formulario caducado', 'El formulario ya no es válido. Vuelve a la página, recárgala y envíalo otra vez.'];
+
+function pintarError(req, res, codigo, textos) {
     //UN CÓDIGO RARO (O NINGUNO) SE TRATA COMO 500; UNO SIN TEXTO PROPIO USA EL DE 400 O 500
     if (!(codigo >= 400 && codigo <= 599)) {
         codigo = 500;
     }
-    const [titulo, mensaje] = TEXTOS[codigo] || TEXTOS[codigo >= 500 ? 500 : 400];
+    const [titulo, mensaje] = textos || TEXTOS[codigo] || TEXTOS[codigo >= 500 ? 500 : 400];
     const { zona, sesion } = zonaDe(req);
     res.status(codigo).render('error', {
         zona, sesion, codigo, titulo, mensaje,
@@ -68,10 +72,14 @@ function paginaNoEncontrada(req, res) {
 
 //EL DETALLE DEL ERROR SE APUNTA EN LA CONSOLA, NUNCA SE ENSEÑA AL NAVEGADOR
 function errorNoPrevisto(error, req, res, next) {
-    console.error(`Error en ${req.method} ${req.originalUrl}:`, error);
     if (res.headersSent) {
         return next(error);
     }
+    if (error.code === 'csrf') {
+        console.warn(`Formulario sin token CSRF válido: ${req.method} ${req.originalUrl}`);
+        return pintarError(req, res, 403, TEXTO_CSRF);
+    }
+    console.error(`Error en ${req.method} ${req.originalUrl}:`, error);
     const codigo = Number(error.status || error.statusCode) || 500;
     pintarError(req, res, codigo);
 }

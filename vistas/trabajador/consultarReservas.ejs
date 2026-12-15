@@ -210,7 +210,7 @@
                         <% if (reserva.status === 'confirmed') { %>
                             <hr>
                             <h3>Gestionar reserva</h3>
-                            <form action="/trabajador/reservas/<%= reserva.id %>/registrarLlegada" method="POST">
+                            <form action="/trabajador/reservas/<%= reserva.id %>/registrarLlegada" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
                                 <label>
                                     <input type="checkbox" name="early" value="true">
                                     Permitir llegada anticipada
@@ -229,7 +229,7 @@
                             </form>
                             <br>
                             <form action="/trabajador/reservas/<%= reserva.id %>/cancelar" method="POST"
-                                onsubmit="return confirm('¿Seguro que quieres cancelar esta reserva?');">
+                                data-confirmar="¿Seguro que quieres cancelar esta reserva?"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
                                 <label>
                                     <input type="checkbox" name="refund" value="false">
                                     No devolver la señal
@@ -247,7 +247,7 @@
                             <h3>Modificar número de comensales</h3>
                             <p><strong>Comensales actuales:</strong> <%= reserva.party %></p>
                             <div class="datos">
-                                <form action="/trabajador/reservas/<%= reserva.id %>/anadirComensales" method="POST" class="bot">
+                                <form action="/trabajador/reservas/<%= reserva.id %>/anadirComensales" method="POST" class="bot"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
                                     <label for="party-<%= reserva.id %>">
                                         Nuevo número total de comensales:
                                     </label>
@@ -266,7 +266,7 @@
                                     <button type="submit">Modificar mesas</button>
                                 </div>
                             </form>
-                            <form action="/trabajador/reservas/<%= reserva.id %>/finalizar" method="POST" class="bot">
+                            <form action="/trabajador/reservas/<%= reserva.id %>/finalizar" method="POST" class="bot"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
                                 <div class="botones">
                                     <button type="submit">Finalizar reserva</button>
                                 </div>
@@ -290,5 +290,6 @@
         </div>
     </footer>
     <script src="/src/cliente/index.js"></script>
-</body>
+<script src="/js/confirmar.js"></script>
+    </body>
 </html>

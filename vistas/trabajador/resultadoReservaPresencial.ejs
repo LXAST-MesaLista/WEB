@@ -37,7 +37,7 @@
                     <button type="button">Cerrar local</button>
                 </a>
 
-                <form action="/trabajador/cerrarSesion" method="POST">
+                <form action="/trabajador/cerrarSesion" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
                     <button type="submit">Cerrar sesión</button>
                 </form>
             </div>
@@ -73,7 +73,7 @@
                 </div>
                 <hr>
                 <h2>Código QR</h2>
-                <div class="info" style="text-align: center;">
+                <div class="info texto-centrado">
                     <img src="<%= qrImagen %>" alt="Código QR de la reserva" width="250" height="250">
                 </div>
                 <div class="botones">

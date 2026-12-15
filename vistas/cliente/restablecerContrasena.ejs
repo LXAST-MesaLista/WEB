@@ -65,7 +65,7 @@
                     </div>
                 <% } else { %>
                     <p>Introduce tu nueva contraseña para recuperar el acceso a tu cuenta.</p>
-                    <form action="/restablecer" method="POST">
+                    <form action="/restablecer" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
                         <!-- CONSERVAR EL TOKEN DE RECUPERACIÓN -->
                         <input type="hidden" name="token" value="<%= token %>">
                         <!-- NUEVA CONTRASEÑA -->

@@ -45,7 +45,7 @@
                 </p>
             </div>
 
-            <div class="datos" style="border-top:none;">
+            <div class="datos sin-borde-superior">
                 <% if (typeof error !== 'undefined' && error) { %>
                     <p class="mensaje"><%= error %></p>
                 <% } %>
@@ -60,7 +60,7 @@
                         </p>
                     </div>
                 <% } else { %>
-                    <form action="/trabajador/cerrarLocal" method="POST">
+                    <form action="/trabajador/cerrarLocal" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
                         <label for="pin">PIN de cierre:</label>
                         <br>
                         <input type="password" id="pin" name="pin" minlength="4" maxlength="8" pattern="[0-9]{4,8}" inputmode="numeric" autocomplete="off" required>

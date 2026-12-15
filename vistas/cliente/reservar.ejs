@@ -43,7 +43,7 @@
                 <a href="/vincularReserva">
                     <button type="button">Vincular reserva</button>
                 </a>
-                <form action="/cerrarSesion" method="POST">
+                <form action="/cerrarSesion" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
                     <button type="submit">Cerrar sesión</button>
                 </form>
             <% } else { %>
@@ -76,7 +76,7 @@
             <div class="tarjeta">
                 <h2>Datos de la reserva</h2>
                 <div class="datos">
-                    <form action="/reservar" method="POST">
+                    <form action="/reservar" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
                         <label for="fecha">Fecha:</label>
                         <input type="date" id="fecha" name="fecha" value="<%= fecha || '' %>" required>
                         <label for="comensales">Número de comensales:</label>
@@ -93,7 +93,7 @@
                 <div class="tarjeta">
                     <h2>Horarios disponibles</h2>
                     <% if (horarios.length > 0) { %>
-                        <form action="/confirmarReserva" method="POST">
+                        <form action="/confirmarReserva" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
                             <input type="hidden" name="fecha" value="<%= fecha %>">
                             <input type="hidden" name="comensales" value="<%= comensales %>">
                             <label for="hora">Selecciona una hora:</label>
@@ -162,25 +162,7 @@
     </main>
 
     <%# CON ESTE SCRIPT OBLIGAMOS A QUE SI EL CLIENTE SELECCIONA UN TIPO DE MENU Y/O MANDA UNA NOTA SOBRE LA RESERVA, ESTE OBLIGADO A ACEPTAR LA CASILLA DE LOS CONSENTIMIENTOS %>
-    <script>
-        document.querySelectorAll('form[action="/confirmarReserva"]').forEach(form => {
-            form.addEventListener('submit', function(event) {
-                const consentimiento = form.querySelector('.consentimiento');
-                const opciones = form.querySelectorAll('.opcion-menu:checked');
-                const nota = form.querySelector('.nota-reserva');
-                const hayPreferencias =
-                    opciones.length > 0 ||
-                    nota.value.trim() !== '';
-                if (hayPreferencias && !consentimiento.checked) {
-                    event.preventDefault();
-                    alert(
-                        'Debes aceptar el consentimiento para indicar opciones de menú o escribir una nota.'
-                    );
-                    consentimiento.focus();
-                }
-            });
-        });
-    </script>
+    <script src="/js/cliente/reservar.js"></script>
     <footer>
         <div class="contacto">
             <h3>Contacto</h3>

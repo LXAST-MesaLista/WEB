@@ -41,11 +41,11 @@
                 <h1>Iniciar sesión como trabajador/administrador</h1>
             </div>
 
-            <div class="datos" style="border-top: none;">
+            <div class="datos sin-borde-superior">
             <% if (typeof error !== 'undefined' && error) { %>
                 <p class="mensaje"><%= error %></p>
             <% } %>
-                <form action="/trabajador/iniciarSesion" method="POST">
+                <form action="/trabajador/iniciarSesion" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
                     <label for="email">Correo electrónico:</label>
                     <br>
                     <input type="email" id="email" name="email" value="<%= email %>" placeholder="Introduce tu correo" required>

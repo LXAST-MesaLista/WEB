@@ -12,6 +12,8 @@ const APIadmin = require('./src/admin/APIadmin');
 const { paginaNoEncontrada, errorNoPrevisto } = require('./src/paginaError');
 //PARA QUE LAS LLAMADAS A LA API LLEVEN LA IP Y EL PROTOCOLO DEL NAVEGADOR
 const { recordarPeticion } = require('./src/conexionAPI');
+//CSP Y TOKEN CSRF (RS-15)
+const { politicaContenido, tokenCSRF, comprobarCSRF } = require('./src/seguridad');
 
 const app = express();
 
@@ -41,7 +43,18 @@ app.set('trust proxy', 1);
 //Configuración de EJS
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'vistas'));
+//VALOR POR DEFECTO DEL TOKEN CSRF: UNA PÁGINA PINTADA ANTES DE TENER SESIÓN (POR EJEMPLO, UN ERROR 413) NO FALLA
+app.locals.csrfToken = '';
+//LA CSP VA EN TODAS LAS RESPUESTAS, TAMBIÉN EN LOS ARCHIVOS ESTÁTICOS
+app.use(politicaContenido);
 app.use(express.static(path.join(__dirname, 'css')));
+//JAVASCRIPT DE LAS PÁGINAS (YA NO VA DENTRO DEL HTML: LA CSP NO LO PERMITE)
+app.use('/js', express.static(path.join(__dirname, 'js')));
+//LECTOR DE QR Y LETRA POPPINS: SE SIRVEN DESDE LA PROPIA WEB (npm), NO DESDE unpkg NI GOOGLE FONTS
+app.get('/js/vendor/html5-qrcode.min.js', (req, res) => {
+    res.sendFile(require.resolve('html5-qrcode/html5-qrcode.min.js'));
+});
+app.use('/fuentes', express.static(path.join(path.dirname(require.resolve('@fontsource/poppins/package.json')), 'files')));
 app.use('/imagenes', express.static(path.join(__dirname, 'imagenes')));
 //EL JAVASCRIPT DEL NAVEGADOR (MENÚ DEL MÓVIL Y GALERÍA): LAS VISTAS LO PIDEN EN /src/cliente/index.js
 app.get('/src/cliente/index.js', (req, res) => {
@@ -108,6 +121,10 @@ app.use(session({
 
 //RECORDAR LA PETICIÓN QUE SE ESTÁ ATENDIENDO (VA DESPUÉS DE LA SESIÓN)
 app.use(recordarPeticion);
+
+//TOKEN CSRF: LAS PÁGINAS LO PONEN EN CADA FORMULARIO Y TODO POST SIN ÉL SE RECHAZA (403)
+app.use(tokenCSRF);
+app.use(comprobarCSRF);
 
 //Conectar las rutas de cliente, trabajador y administrador
 app.use(APIcliente);

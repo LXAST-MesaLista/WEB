@@ -52,7 +52,7 @@
                     <button type="button">Vincular reserva</button>
                 </a>
 
-                <form action="/cerrarSesion" method="POST">
+                <form action="/cerrarSesion" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
                     <button type="submit">Cerrar sesión</button>
                 </form>
             </div>
@@ -68,7 +68,7 @@
                 <p class="mensaje"><%= error %></p>
             <% } %>
             <div class="datos">
-                <form action="/modificarPerfil" method="POST">
+                <form action="/modificarPerfil" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
                     <!-- NOMBRE -->
                     <label for="nombre">Nombre:</label>
                     <br>

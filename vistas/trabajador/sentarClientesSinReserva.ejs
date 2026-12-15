@@ -92,7 +92,7 @@
                     </div>
                 </div>
                 <!-- FORMULARIO PARA SENTAR CLIENTES -->
-                <form action="/trabajador/sentarClientes" method="POST" id="formSentarClientes">
+                <form action="/trabajador/sentarClientes" method="POST" id="formSentarClientes"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
                     <input type="hidden" name="comensales" value="<%= comensales %>">
                     <% const zonas = ['Sala', 'Terraza']; %>
                     <% zonas.forEach(nombreZona => { %>
@@ -119,10 +119,7 @@
                                             class="mesa <%= mesa.shape %> <%= seleccionable ? 'libre' : (mesa.state === 'out_of_service' ? 'fuera-servicio' : 'ocupada') %>"
                                             data-mesa-id="<%= mesa.id %>"
                                             <%= seleccionable ? '' : 'disabled' %>
-                                            style="
-                                                left: <%= mesa.pos_x %>px;
-                                                top: <%= mesa.pos_y %>px;
-                                            "
+                                            data-x="<%= mesa.pos_x %>" data-y="<%= mesa.pos_y %>"
                                         >
                                             <strong><%= mesa.code %></strong>
                                             <span>
@@ -191,51 +188,7 @@
         </div>
     </footer>
     <script src="/src/cliente/index.js"></script>
-    <script>
-        const formulario = document.getElementById('formSentarClientes');
-        const contenedorSeleccionadas = document.getElementById('mesasSeleccionadas');
-        const contenedorIdentificadores = document.getElementById('identificadoresMesas');
-        const seleccionadas = new Set();
-        function actualizarSeleccion() {
-            const botonesSeleccionados = Array.from(document.querySelectorAll('.mesa.seleccionada, .mesa-extra.seleccionada'));
-
-            const codigos = botonesSeleccionados.map(boton => boton.querySelector('strong').textContent);
-            contenedorSeleccionadas.textContent =
-                codigos.length > 0
-                    ? 'Mesas seleccionadas: ' + codigos.join(', ')
-                    : 'Todavía no has seleccionado ninguna mesa.';
-            contenedorIdentificadores.innerHTML = '';
-            seleccionadas.forEach(id => {
-                const campo = document.createElement('input');
-                campo.type = 'hidden';
-                campo.name = 'idsMesas';
-                campo.value = id;
-                contenedorIdentificadores.appendChild(campo);
-            });
-        }
-        document.querySelectorAll('[data-mesa-id]').forEach(mesa => {
-            mesa.addEventListener('click', () => {
-                const id = mesa.dataset.mesaId;
-                if (seleccionadas.has(id)) {
-                    seleccionadas.delete(id);
-                    mesa.classList.remove('seleccionada');
-                } else {
-                    seleccionadas.add(id);
-                    mesa.classList.add('seleccionada');
-
-                }
-                actualizarSeleccion();
-            });
-        });
-
-        if (formulario) {
-            formulario.addEventListener('submit', evento => {
-                if (seleccionadas.size === 0) {
-                    evento.preventDefault();
-                    alert('Debes seleccionar al menos una mesa.');
-                }
-            });
-        }
-    </script>
+    <script src="/js/posiciones.js"></script>
+    <script src="/js/trabajador/sentarClientesSinReserva.js"></script>
 </body>
 </html>

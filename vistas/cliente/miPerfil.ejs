@@ -52,7 +52,7 @@
                     <button type="button">Vincular reserva</button>
                 </a>
 
-                <form action="/cerrarSesion" method="POST">
+                <form action="/cerrarSesion" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
                     <button type="submit">Cerrar sesión</button>
                 </form>
             </div>
@@ -84,13 +84,13 @@
                     <button type="submit">Modificar perfil</button>
                 </form>
 
-                <form action="/cerrarSesion" method="POST">
+                <form action="/cerrarSesion" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
                     <button type="submit">Cerrar sesión</button>
                 </form>
             </div>
 
             <!-- ELIMINAR CUENTA -->
-            <form class="datos" action="/eliminarCuenta" method="POST" onsubmit="return confirm('¿Estás seguro de que quieres eliminar tu cuenta? Esta acción no se puede deshacer.');">
+            <form class="datos" action="/eliminarCuenta" method="POST" data-confirmar="¿Estás seguro de que quieres eliminar tu cuenta? Esta acción no se puede deshacer."><input type="hidden" name="_csrf" value="<%= csrfToken %>">
                 <a>¿Quieres eliminar tu cuenta?</a>
                 <label for="password">Introduce tu contraseña para confirmar:</label>
                 <input type="password" id="password" name="password" placeholder="Introduce tu contraseña" required>
@@ -124,5 +124,6 @@
 
 <script src="/src/cliente/index.js"></script>
 
-</body>
+<script src="/js/confirmar.js"></script>
+    </body>
 </html>

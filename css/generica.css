@@ -166,3 +166,24 @@ textarea{
 .paginaError .datos .botones button{
     white-space: nowrap;
 }
+
+/* CLASES QUE SUSTITUYEN A LOS ESTILOS EN LÍNEA (LA CSP NO LOS PERMITE).
+   LLEVAN !important PARA GANAR COMO GANABA EL style="..." A LAS HOJAS DE COLORES */
+.campo-redondeado{ border-radius: 0.5rem !important; padding: 0.5rem !important; }
+.oculto{ display: none !important; }
+.mensaje-exito{ color: green !important; }
+.sin-relleno-superior{ padding-top: 0 !important; }
+.sin-borde-superior{ border-top: none !important; }
+.nota-pequena{ text-align: justify !important; color: #263F47 !important; font-size: small !important; }
+.bloque-centrado{ width: 100% !important; max-width: 600px !important; margin: 1.5rem auto !important; align-items: center !important; text-align: center !important; }
+.ancho-completo{ width: 100% !important; }
+.lector-qr{ width: 350px !important; max-width: 100% !important; }
+.texto-centrado{ text-align: center !important; }
+
+/* ANTES EN <style> DENTRO DE LAS PÁGINAS DE ADMINISTRACIÓN */
+.tabla-contenedor{ width: 100%; overflow-x: auto; }
+main.main-columna{ flex-direction: column !important; }
+
+/* AVISO DE LA SALA QUE SE ACTUALIZA SOLA (js/trabajador/consultarSala.js) */
+.aviso-actualizacion{ text-align: center; font-size: small; opacity: 0.7; margin: 0.25rem 0; }
+.aviso-actualizacion.sin-conexion{ color: #b3261e; opacity: 1; font-weight: 600; }

@@ -12,16 +12,6 @@
     <link rel="stylesheet" href="/tarjeta.css">
     <link rel="stylesheet" href="/coloresAdmin.css">
 
-    <style>
-        .tabla-contenedor {
-            width: 100%;
-            overflow-x: auto;
-        }
-
-        main {
-            flex-direction: column;
-        }
-    </style>
 </head>
 
 <body class="paginaAdmin">
@@ -49,14 +39,14 @@
                     <button type="button">Cerrar local</button>
                 </a>
 
-                <form action="/trabajador/cerrarSesion" method="POST">
+                <form action="/trabajador/cerrarSesion" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
                     <button type="submit">Cerrar sesión</button>
                 </form>
             </div>
         </nav>
     </header>
 
-    <main>
+    <main class="main-columna">
         <section class="centro">
             <div class="titulo">
                 <h2>Gestión de clientes</h2>

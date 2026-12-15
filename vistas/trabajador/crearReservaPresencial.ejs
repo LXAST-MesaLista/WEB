@@ -73,7 +73,7 @@
                     <h2>Horas disponibles</h2>
                     <% if (horarios.length > 0) { %>
                         <div class="datos">
-                            <form action="/trabajador/crearReservaPresencial" method="POST">
+                            <form action="/trabajador/crearReservaPresencial" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
                                 <!-- CONSERVAR FECHA Y COMENSALES -->
                                 <input type="hidden" name="date" value="<%= fecha %>">
                                 <input type="hidden" name="party" value="<%= comensales %>">
