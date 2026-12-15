@@ -108,9 +108,16 @@
                                     <p style="text-align: justify; color:#263F47; font-size:small;">
                                         Las solicitudes de grupo son para más de
                                         <%= configuracion.max_party %> personas y hasta
-                                        <%= configuracion.max_group_party %>. Una vez el 
-                                        restaurante acepte su reserva deberá depositar un 
-                                        importe de 2€ p.p. que se descontará de la cuenta.
+                                        <%= configuracion.max_group_party %>.
+                                        <%# LA SEÑAL SALE DE LA CONFIGURACIÓN DE LA API (0 = SIN SEÑAL) %>
+                                        <% if (configuracion.deposit_per_person > 0) { %>
+                                            Si el restaurante acepta la solicitud, deberá pagar una
+                                            señal de <%= configuracion.deposit_per_person %> € por persona
+                                            <% if (configuracion.deposit_hold_min) { %>en los <%= configuracion.deposit_hold_min %> minutos siguientes<% } %>,
+                                            que se descontará de la cuenta.
+                                        <% } else if (configuracion.deposit_per_person === 0) { %>
+                                            Este restaurante no pide señal para las reservas de grupo.
+                                        <% } %>
                                     </p>
                                     <br>
                                     <label for="note">Notas adicionales:</label>
