@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title><%= titulo %> · MesaLista</title>
+
+    <link rel="icon" href="/imagenes/logoMesaLista.svg"/>
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/generica.css">
+    <% if (zona === 'admin') { %>
+        <link rel="stylesheet" href="/tarjeta.css">
+        <link rel="stylesheet" href="/coloresAdmin.css">
+    <% } else if (zona === 'trabajador') { %>
+        <link rel="stylesheet" href="/tarjeta.css">
+        <link rel="stylesheet" href="/coloresTrabajador.css">
+    <% } %>
+</head>
+
+<%# PÁGINA DE ERROR COMÚN: LA PINTA servidor.js (404 Y ERRORES NO PREVISTOS) CON
+    zona ('cliente', 'trabajador' O 'admin'), sesion (SI HAY SESIÓN EN ESA ZONA),
+    codigo, titulo, mensaje Y enlaces ([{ texto, href }]) %>
+<body class="<%= zona === 'admin' ? 'paginaAdmin' : (zona === 'trabajador' ? 'paginaTrabajador' : '') %>">
+
+    <header>
+        <nav>
+            <div class="marca">
+                <a href="<%= zona === 'cliente' ? '/' : '/trabajador' %>">
+                    <img src="/imagenes/logoMesaLista.svg" alt="Logo MesaLista">
+                </a>
+                <h1>MesaLista</h1>
+            </div>
+
+            <button id="botonMenu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+            <div class="botones">
+                <% if (zona === 'cliente' && sesion) { %>
+                    <a href="/reservar"><button type="button">Reservar</button></a>
+                    <a href="/misReservas"><button type="button">Mis reservas</button></a>
+                    <a href="/miPerfil"><button type="button">Mi perfil</button></a>
+                    <form action="/cerrarSesion" method="POST">
+                        <button type="submit">Cerrar sesión</button>
+                    </form>
+                <% } else if (zona === 'cliente') { %>
+                    <a href="/reservar"><button type="button">Reservar</button></a>
+                    <a href="/registro"><button type="button">Registrarse</button></a>
+                    <a href="/iniciarSesion"><button type="button">Iniciar sesión</button></a>
+                <% } else if (sesion) { %>
+                    <% if (zona === 'admin') { %>
+                        <a href="/admin"><button type="button">Administración</button></a>
+                    <% } %>
+                    <a href="/trabajador/miPerfil"><button type="button">Mi perfil</button></a>
+                    <form action="/trabajador/cerrarSesion" method="POST">
+                        <button type="submit">Cerrar sesión</button>
+                    </form>
+                <% } else { %>
+                    <a href="/trabajador/iniciarSesion"><button type="button">Iniciar sesión</button></a>
+                <% } %>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="paginaError">
+            <div class="titulo">
+                <h1><%= titulo %></h1>
+            </div>
+            <div class="datos">
+                <p class="codigoError">Error <%= codigo %></p>
+                <p><%= mensaje %></p>
+
+                <div class="botones">
+                    <% enlaces.forEach((enlace) => { %>
+                        <a href="<%= enlace.href %>">
+                            <button type="button"><%= enlace.texto %></button>
+                        </a>
+                    <% }) %>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="contacto">
+            <h3>Contacto</h3>
+            <p>Correo electrónico: contacto@mesalista.es</p>
+            <p>Teléfono: +34 600 000 000</p>
+        </div>
+        <% if (zona === 'cliente') { %>
+            <div class="botones">
+                <a href="/trabajador">
+                    <button type="button">Acceso para trabajadores y admin</button>
+                </a>
+            </div>
+        <% } %>
+        <div>
+            <p>© 2026 MesaLista. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+    <script src="/src/cliente/index.js"></script>
+</body>
+</html>

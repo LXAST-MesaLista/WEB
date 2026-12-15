@@ -9,6 +9,7 @@ const fs = require('fs');
 const APIcliente = require('./src/cliente/APIcliente');
 const APItrabajador = require('./src/trabajador/APItrabajador');
 const APIadmin = require('./src/admin/APIadmin');
+const { paginaNoEncontrada, errorNoPrevisto } = require('./src/paginaError');
 //PARA QUE LAS LLAMADAS A LA API LLEVEN LA IP Y EL PROTOCOLO DEL NAVEGADOR
 const { recordarPeticion } = require('./src/conexionAPI');
 
@@ -113,23 +114,9 @@ app.use(APIcliente);
 app.use('/trabajador', APItrabajador);
 app.use('/admin', APIadmin);
 
-//PÁGINA QUE NO EXISTE
-app.use((req, res) => {
-    res.status(404).send('La página que buscas no existe.');
-});
-
-//ERROR NO PREVISTO EN UNA RUTA: SE APUNTA EN LA CONSOLA Y NO SE ENSEÑA AL NAVEGADOR
-app.use((error, req, res, next) => {
-    console.error(`Error en ${req.method} ${req.originalUrl}:`, error);
-    if (res.headersSent) {
-        return next(error);
-    }
-    res.status(error.status || 500).send(
-        error.status && error.status < 500
-            ? (error.message || 'La petición no es válida.')
-            : 'Ha habido un problema. Inténtalo de nuevo en un momento.'
-    );
-});
+//PÁGINA QUE NO EXISTE Y ERRORES NO PREVISTOS: LOS PINTA vistas/error.ejs
+app.use(paginaNoEncontrada);
+app.use(errorNoPrevisto);
 
 //Iniciar el servidor
 app.listen(PUERTO, HOST, () => {

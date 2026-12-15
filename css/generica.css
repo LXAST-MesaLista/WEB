@@ -141,3 +141,28 @@ textarea{
         width: 100%;
     }
 }
+
+/* PÁGINA DE ERROR (vistas/error.ejs) */
+.paginaError .datos{
+    text-align: center;
+}
+.paginaError .codigoError{
+    font-size: 3rem;
+    font-weight: 700;
+    margin: 0.5rem 0;
+    opacity: 0.35;
+}
+.paginaError .datos .botones{
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.75rem;
+}
+.paginaError .datos .botones a{
+    width: auto;
+}
+.paginaError .datos .botones button{
+    white-space: nowrap;
+}
