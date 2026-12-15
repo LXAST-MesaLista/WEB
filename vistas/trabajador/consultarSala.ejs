@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Estado de la sala - MesaLista</title>
+    <title>Estado de la sala</title>
 
     <link rel="icon" href="/imagenes/logoMesaLista.svg"/>
     <link rel="stylesheet" href="/styles.css">
@@ -46,12 +46,13 @@
                 <h1>Estado de la sala</h1>
                 <p>Consulta la distribución y el estado de las mesas del restaurante.</p>
             </div>
-
+            <% if (typeof error !== 'undefined' && error) { %>
+                <p class="mensaje"><%= error %></p>
+            <% } %>
             <p class="hora-servidor">
-                <strong>Hora del servidor:</strong>
+                <strong>Hora actual:</strong>
                 <%= sala.now %>
             </p>
-
             <!-- LEYENDA DE LOS ESTADOS -->
             <div class="leyenda">
                 <div class="elemento-leyenda">
@@ -147,8 +148,11 @@
                     <% }); %>
                 </div>
             </section>
+
+            <br>
+
             <!-- FICHA CON LA INFORMACIÓN DE LA MESA SELECCIONADA -->
-            <section class="ficha-mesa" id="fichaMesa">
+            <section class="tarjeta fichaMesa" id="fichaMesa">
                 <h2>Información de la mesa</h2>
                 <p class="sin-datos"> Selecciona una mesa del plano para consultar su información. </p>
             </section>
@@ -165,7 +169,7 @@
             <p>© 2026 MesaLista. Todos los derechos reservados.</p>
         </div>
     </footer>
-    <script src="/src/cliente/index.js"></script>
+
     <script>
         //RECUPERAR LOS DATOS DE TODAS LAS MESAS
         const mesas = <%- JSON.stringify(sala ? sala.tables : []).replace(/</g, '\\u003c') %>;

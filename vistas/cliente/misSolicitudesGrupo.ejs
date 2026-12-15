@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mis solicitudes de grupo - MesaLista</title>
+    <title>Mis solicitudes de grupo</title>
 
     <link rel="icon" href="/imagenes/logoMesaLista.svg"/>
     <link rel="stylesheet" href="/styles.css">
@@ -67,6 +67,9 @@
             <div class="titulo">
                 <h1>Mis solicitudes de grupo</h1>
             </div>
+            <% if (typeof error !== 'undefined' && error) { %>
+                <p class="mensaje"><%= error %></p>
+            <% } %>
             <%
                 //SOLICITUDES QUE DEBEN APARECER EN EL APARTADO PRINCIPAL
                 const solicitudesActivas = solicitudes.filter(solicitud => {
@@ -131,6 +134,7 @@
                     <% }); %>
                 <% } %>
             </div>
+            <br><br>
             <!-- SOLICITUDES ANTERIORES -->
             <div class="tarjeta">
                 <h2>Solicitudes anteriores</h2>

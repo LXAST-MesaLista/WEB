@@ -46,9 +46,43 @@
     </header>
     
     <main>
-        <h1>Bienvenido a MesaLista</h1>
-        <p>¡Reserva tu mesa!</p>
+        <section class="presentacion">
+            <div class="textoPresentacion">
+                <h2>Una buena experiencia empieza con una reserva.</h2>
+                <p>
+                    En MesaLista puedes consultar la disponibilidad,
+                    reservar tu mesa y gestionar tus reservas fácilmente.
+                </p>
 
+                <a href="/reservar">
+                    <button type="button">Reserva tu mesa</button>
+                </a>
+                <% if (error) { %>
+                    <p class="mensaje"><%= error %></p>
+                <% } %>
+                <% if (mensaje) { %>
+                    <p class="mensaje"><%= mensaje %></p>
+                <% } %>
+            </div>
+        </section>
+
+        <section class="introduccion">
+            <div>
+                <h2>Disfruta del momento. Nosotros nos ocupamos de tu reserva.</h2>
+                <p>
+                    Organiza tu próxima visita de forma sencilla.
+                    Consulta las opciones disponibles y encuentra el momento perfecto.
+                </p>
+            </div>
+        </section>
+
+        <% if (error) { %>
+            <p class="mensaje"><%= error %></p>
+        <% } %>
+
+        <% if (mensaje) { %>
+            <p class="mensaje"><%= mensaje %></p>
+        <% } %>
 
         <section>
             <div class="fotosMovimiento">
@@ -78,7 +112,28 @@
         </div>
     </footer>
 
-<script src="/src/cliente/index.js"></script>
+<script>
+    const galeria = document.querySelector('.fotosMovimiento');
+
+    if(galeria){
+    const observador = new IntersectionObserver((entradas) => {
+        entradas.forEach((entrada) => {
+            if (entrada.isIntersecting) {
+                entrada.target.classList.add('is-visible');
+            }
+        });
+    });
+
+    observador.observe(galeria);
+    }
+
+    const botonMenu = document.getElementById("botonMenu");
+    const botones = document.querySelector(".botones");
+
+    botonMenu.addEventListener("click", () => {
+        botones.classList.toggle("abierto");
+    });
+</script>
 
 </body>
 </html>

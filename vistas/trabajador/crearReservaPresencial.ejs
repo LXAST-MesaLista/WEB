@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Crear reserva presencial - MesaLista</title>
+    <title>Crear reserva presencial</title>
 
     <link rel="icon" href="/imagenes/logoMesaLista.svg"/>
     <link rel="stylesheet" href="/styles.css">
@@ -43,6 +43,9 @@
                 <h1>Crear reserva presencial</h1>
                 <p>Introduce la fecha y el número de comensales para consultar las horas disponibles.</p>
             </div>
+            <% if (typeof error !== 'undefined' && error) { %>
+                    <p><strong>Error:</strong> <%= error %></p>
+            <% } %>
             <% if (configuracion) { %>
                 <!-- CONSULTAR DISPONIBILIDAD -->
                 <div class="tarjeta">
@@ -86,13 +89,13 @@
                                 <h3>Datos del cliente</h3>
                                 <label for="name">Nombre:</label>
                                 <br>
-                                <input type="text" id="name" name="name" value="<%= (typeof datos !== 'undefined' && datos) ? datos.name : '' %>" required>
+                                <input type="text" id="name" name="name" value="<%= (typeof datos !== 'undefined' && datos) ? datos.name : '' %>" placeholder="Introduce el nombre del cliente" required>
                                 <br><br>
                                 <label for="phone">Teléfono:</label>
                                 <br>
-                                <input type="tel" id="phone" name="phone" value="<%= (typeof datos !== 'undefined' && datos) ? datos.phone : '' %>" required>
+                                <input type="tel" id="phone" name="phone" value="<%= (typeof datos !== 'undefined' && datos) ? datos.phone : '' %>" placeholder="Introduce el número de teléfono del cliente" required>
                                 <hr>
-                                <br><br>
+                                <br>
                                 <!-- OPCIONES ADICIONALES -->
                                 <h3>Opciones adicionales</h3>
                                 <label for="menu_options">Opciones de menú:</label>
@@ -105,7 +108,7 @@
                                 <br>
                                 <label for="note">Nota:</label>
                                 <br>
-                                <textarea id="note" name="note" maxlength="200" rows="4" cols="40"><%= (typeof datos !== 'undefined' && datos) ? datos.note : '' %></textarea>
+                                <textarea id="note" name="note" maxlength="200" rows="4" cols="40" placeholder="Apunte cualquier dato de interés sobre la reserva."><%= (typeof datos !== 'undefined' && datos) ? datos.note : '' %></textarea>
                                 <br><br>
                                 <p> Si el cliente da su consentimiento, puedes indicar las opciones de menú y añadir una nota para la reserva.
                                 </p>
@@ -125,12 +128,6 @@
                     <% } %>
                 </div>
 
-            <% } %>
-            <!-- MENSAJE DE ERROR -->
-            <% if (typeof error !== 'undefined' && error) { %>
-                <div class="tarjeta">
-                    <p><strong>Error:</strong> <%= error %></p>
-                </div>
             <% } %>
         </section>
     </main>

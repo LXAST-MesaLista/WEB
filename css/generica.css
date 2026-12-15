@@ -75,19 +75,19 @@ section{
 }
 
 .datos label{
-    display: block;                /* AÑADIDO (y borra el margin-left: -8%) */
-    margin-bottom: 0.3rem;         /* AÑADIDO */
+    display: block;                
+    margin-bottom: 0.3rem;         
 }
 
 .datos input{
-    width: 100%;                   /* CAMBIO: antes 120% (y borra el margin-left: -10%) */
-    display: block;                /* AÑADIDO */
-    box-sizing: border-box;        /* AÑADIDO */
+    width: 100%;                   
+    display: block;                
+    box-sizing: border-box;        
     border-radius: 1rem;
     border: 1px solid #A83F36;
     padding: 0.65rem 1rem;
     font-family: inherit;
-    font-size: 1rem;               /* AÑADIDO: evita el zoom en iPhone */
+    font-size: 1rem;               /*evita el zoom en iPhone */
 }
 
 /*Para q lo checkbox y radio no ocupen toda la pantalla*/
@@ -105,6 +105,20 @@ section{
     margin-bottom: 0;
 }
 
+textarea, select {
+    
+    border: 1px solid #A83F36;
+    color: #263F47;
+    border-radius: 1rem;
+    font-family: inherit;
+    box-sizing: border-box;
+    padding: 0.5rem;
+}
+
+textarea{
+    width: 100%;
+    padding: 0.75rem;
+}
 /* AÑADIDO: centra los botones (arregla el botón de Registrarse) */
 .datos .botones{
     justify-content: center;

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MesaLista - Trabajador</title>
+    <title>MesaLista</title>
 
     <link rel="icon" href="/imagenes/logoMesaLista.svg"/>
     <link rel="stylesheet" href="/styles.css">
@@ -43,11 +43,18 @@
     </header>
 
     <main>
-        <section class="centro">
+        <section class="centro menuTrabajador">
             <div class="titulo">
                 <h2>Bienvenido al área de trabajadores de MesaLista</h2>
                 <p>¿Qué quieres gestionar?</p>
             </div>
+            <% if (error) { %>
+                <p class="mensaje"><%= error %></p>
+            <% } %>
+
+            <% if (mensaje) { %>
+                <p class="mensaje"><%= mensaje %></p>
+            <% } %>
             <div class="tarjeta">
                 <h2>Consultar reservas</h2>
                 <p>Consulta y gestiona las reservas del restaurante.</p>
@@ -69,7 +76,7 @@
             </div>
             <h5> </h5>
             <div class="tarjeta">
-                <h2>Registrar llegada mediante QR</h2>
+                <h2>Registrar llegada con QR</h2>
                 <p>Escanea el código QR de una reserva para registrar su llegada.</p>
                 <div class="botones">
                     <a href="/trabajador/registrarLlegadaQR">
@@ -128,7 +135,6 @@
             <p>© 2026 MesaLista. Todos los derechos reservados.</p>
         </div>
     </footer>
-    <script src="/src/cliente/index.js"></script>
 
 </body>
 </html>

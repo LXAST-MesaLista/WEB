@@ -36,20 +36,47 @@
     }
 }
 
+.bienv{
+    text-align: center;
+    padding: 3rem 8% 1rem;
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.bienv h1{
+    color: #3D302C;
+    font-size: 2rem;
+    margin: 0 0 0.8rem;
+}
+
+.bienv p{
+    color: #66534D;
+    line-height: 1.7;
+    margin: 0;
+}
+
+.fotosMovimiento img{
+    border: 1px solid #435846;
+}
+
 /* TARJETAS */
 .paginaTrabajador .tarjeta {
     background-color: #E1E8DD;
     border: 1px solid #C2D0BE;
-    color: #354A38;
+    color: #354A38 !important;
 }
 
 /* CAMPOS DE FORMULARIO */
 .paginaTrabajador .datos input,
 .paginaTrabajador .datos select,
-.paginaTrabajador .datos textarea {
+ textarea {
     background-color: #F0F1E9;
     border: 1px solid #A8B9A5;
     color: #354A38;
+}
+
+.paginaTrabajador .datos{
+    border-top: 1px solid #C2D0BE; 
 }
 
 /* BOTONES DE FORMULARIOS Y TARJETAS */
@@ -58,6 +85,10 @@
     background-color: #536A56;
     border: 1px solid #435846;
     color: #F5F0E8;
+}
+
+.bot{
+    margin-bottom: 1rem;
 }
 
 /* PIE DE PÁGINA */
@@ -85,4 +116,56 @@
     background-color: #536A56;
     border: 1px solid #435846;
     color: #F5F0E8;
+}
+
+.fichaMesa {
+    max-width: 100%;
+
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 0.75rem 1.5rem;
+}
+
+/* Títulos y mensajes: ocupan toda la fila */
+.fichaMesa h2,
+.fichaMesa h3,
+.fichaMesa .sin-datos {
+    grid-column: 1 / -1;
+}
+
+.fichaMesa h2 {
+    margin: 0;
+}
+
+/* Cada sección nueva, con línea de separación */
+.fichaMesa h3 {
+    margin: 0.75rem 0 0;
+    padding-top: 1.25rem;
+    border-top: 1px solid rgba(0, 0, 0, 0.12);
+    font-size: 1.1rem;
+}
+
+/* Cada dato: recuadro suave */
+.fichaMesa p:not(.sin-datos) {
+    margin: 0;
+    padding: 0.75rem 1rem;
+    background: rgba(0, 0, 0, 0.04);
+    border-radius: 1rem;
+
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    overflow-wrap: anywhere;
+}
+
+/* Nombre del dato: en negrita */
+.fichaMesa p strong {
+    font-size: 0.95rem;
+    font-weight: 700;
+    opacity: 1;
+}
+
+/* Información: letra normal */
+.fichaMesa p span {
+    font-weight: 400;
 }

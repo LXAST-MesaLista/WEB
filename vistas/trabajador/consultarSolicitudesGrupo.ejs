@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Solicitudes de grupo - MesaLista</title>
+    <title>Solicitudes de grupo</title>
 
     <link rel="icon" href="/imagenes/logoMesaLista.svg"/>
     <link rel="stylesheet" href="/styles.css">
@@ -43,33 +43,29 @@
                 <h1>Solicitudes de grupo</h1>
                 <p>Consulta y gestiona las solicitudes de reservas de grupo.</p>
             </div>
+            <% if (typeof error !== 'undefined' && error) { %>
+                <p class="mensaje"><%= error %></p>
+            <% } %>
             <!-- MENSAJES -->
             <% if (mensaje) { %>
                 <% if (tipoMensaje === 'exito') { %>
-                    <div class="tarjeta">
-                        <p role="status">
-                            <strong><%= mensaje %></strong>
-                        </p>
-                    </div>
+                        <p class="mensaje"><%= mensaje %></p>
                 <% } else { %>
-                    <div class="tarjeta">
-                        <p role="alert">
-                            <strong>Error: <%= mensaje %></strong>
-                        </p>
-                    </div>
+                        <p class="mensaje">Error: <%= mensaje %></p>
                 <% } %>
             <% } %>
             <!-- RESULTADOS -->
-            <div class="titulo">
-                <h2>Resultados de la consulta</h2>
-            </div>
+                    
+            <h2>Resultados de la consulta</h2>
+            
             <% if (solicitudes.length === 0) { %>
                 <p>No hay solicitudes de reservas de grupo.</p>
             <% } else { %>
                     <p> Total de solicitudes encontradas: <strong><%= solicitudes.length %></strong> </p>
                 <h5> </h5>
                 <!-- RECORRER TODAS LAS SOLICITUDES -->
-                <% solicitudes.forEach(solicitud => { %>
+                
+                <% [...solicitudes].sort((a, b) => new Date(b.created_at) - new Date(a.created_at)).forEach(solicitud => { %>
                     <div class="tarjeta">
                         <h2>Solicitud #<%= solicitud.id %></h2>
                         <!-- DATOS DEL CLIENTE -->
@@ -134,12 +130,15 @@
                             <hr>
                             <h3>Gestionar solicitud</h3>
                             <div class="botones">
-                                <a href="/trabajador/solicitudesGrupo/<%= solicitud.id %>/mesas"> Consultar mesas disponibles y aceptar </a>
+                                <a href="/trabajador/solicitudesGrupo/<%= solicitud.id %>/mesas"> 
+                                    <button type="button">Consultar mesas disponibles y aceptar</button>
+                                </a>
                             </div>
                             <div class="datos">
                                 <form action="/trabajador/solicitudesGrupo/<%= solicitud.id %>/rechazar" method="POST">
                                     <label for="reply-<%= solicitud.id %>"> Motivo del rechazo: </label>
-                                    <textarea id="reply-<%= solicitud.id %>" name="reply" maxlength="200" required></textarea>
+                                    <textarea id="reply-<%= solicitud.id %>" name="reply" maxlength="200" placeholder="Escribe el motivo del rechazo de la solicitud" required></textarea>
+                                    <br><br>
                                     <div class="botones">
                                         <button type="submit">Rechazar solicitud</button>
                                     </div>
@@ -165,7 +164,6 @@
         </div>
     </footer>
 
-    <script src="/src/cliente/index.js"></script>
 </body>
 
 </html>

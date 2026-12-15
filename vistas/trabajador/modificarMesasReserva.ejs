@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Modificar mesas - MesaLista</title>
+    <title>Modificar mesas</title>
 
     <link rel="icon" href="/imagenes/logoMesaLista.svg"/>
     <link rel="stylesheet" href="/styles.css">
@@ -46,16 +46,11 @@
             </div>
             <!-- MENSAJES -->
             <% if (mensaje) { %>
-                <div class="tarjeta">
                     <p class="mensaje"><%= mensaje %></p>
-                </div>
             <% } %>
             <% if (error) { %>
-                <div class="tarjeta">
                     <p class="mensaje"><%= error %></p>
-                </div>
             <% } %>
-            <!-- INFORMACIÓN DE LA RESERVA -->
             <!-- INFORMACIÓN DE LA RESERVA -->
             <section class="centro">
                 <div class="tarjeta">

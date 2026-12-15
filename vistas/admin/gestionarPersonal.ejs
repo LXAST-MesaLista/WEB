@@ -58,15 +58,11 @@
                 <p>Administra las cuentas y los permisos del personal del restaurante.</p>
             </div>
             <% if (error) { %>
-                <div class="tarjeta">
                     <h2>Error</h2>
                     <p><strong><%= error %></strong></p>
-                </div>
             <% } %>
             <% if (mensaje) { %>
-                <div class="tarjeta">
                     <p><strong><%= mensaje %></strong></p>
-                </div>
             <% } %>
         </section>
         <section class="centro">
@@ -75,11 +71,11 @@
                 <div class="datos">
                     <form action="/admin/personal/crear" method="POST">
                         <label for="nombre">Nombre:</label>
-                        <input type="text" id="nombre" name="nombre" required>
+                        <input type="text" id="nombre" name="nombre" placeholder="Introduce el nombre" required>
                         <label for="email">Correo electrónico:</label>
-                        <input type="email" id="email" name="email" required>
+                        <input type="email" id="email" name="email" placeholder="Introduce el correo electrónico" required>
                         <label for="contrasena">Contraseña:</label>
-                        <input type="password" id="contrasena" name="contrasena" minlength="10" required>
+                        <input type="password" id="contrasena" name="contrasena" minlength="10" placeholder="Introduce la contraseña" required>
                         <label for="rol">Rol:</label>
                         <select id="rol" name="rol" required>
                             <option value="staff">Trabajador</option>

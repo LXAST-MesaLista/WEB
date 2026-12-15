@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MesaLista - Trabajador</title>
+    <title>MesaLista</title>
 
     <link rel="icon" href="/imagenes/logoMesaLista.svg"/>
     <link rel="stylesheet" href="/styles.css">
@@ -36,8 +36,17 @@
     </header>
 
     <main>
-        <h1>Bienvenido al área de trabajadores y administradores de MesaLista</h1>
-        <p>Accede al panel de gestión del restaurante.</p>
+        <section class="bienv">
+            <h1>Bienvenido al área de trabajadores y administradores de MesaLista</h1>
+            <p>Accede al panel de gestión del restaurante.</p>
+            <% if (error) { %>
+                <p class="mensaje"><%= error %></p>
+            <% } %>
+            <% if (mensaje) { %>
+                <p class="mensaje"><%= mensaje %></p>
+            <% } %>
+        </section>
+
         <section>
             <div class="fotosMovimiento">
                 <img src="/imagenes/bar-and-back-bar.jpg" alt="Barra del restaurante">
@@ -57,6 +66,28 @@
             <p>© 2026 MesaLista. Todos los derechos reservados.</p>
         </div>
     </footer>
-    <script src="/src/cliente/index.js"></script>
+    <script>
+        const galeria = document.querySelector('.fotosMovimiento');
+
+    if(galeria){
+    const observador = new IntersectionObserver((entradas) => {
+        entradas.forEach((entrada) => {
+            if (entrada.isIntersecting) {
+                entrada.target.classList.add('is-visible');
+            }
+        });
+    });
+
+    observador.observe(galeria);
+    }
+
+    const botonMenu = document.getElementById("botonMenu");
+    const botones = document.querySelector(".botones");
+
+    botonMenu.addEventListener("click", () => {
+        botones.classList.toggle("abierto");
+    });
+
+    </script>
 </body>
 </html>

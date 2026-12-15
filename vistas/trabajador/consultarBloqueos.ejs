@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gestión de bloqueos - MesaLista</title>
+    <title>Gestión de bloqueos</title>
 
     <link rel="icon" href="/imagenes/logoMesaLista.svg"/>
     <link rel="stylesheet" href="/styles.css">
@@ -49,7 +49,7 @@
             <% if (mensaje) { %>
                 <p class="mensaje"><%= mensaje %></p>
             <% } %>
-            <% if (error) { %>
+            <% if (typeof error !== 'undefined' && error) { %>
                 <p class="mensaje"><%= error %></p>
             <% } %>
             <!-- CONSULTAR BLOQUEOS -->
@@ -64,8 +64,10 @@
                             <input type="time" id="time" name="time" value="<%= hora || '' %>" required>
                             <div class="botones">
                                 <button type="submit">Consultar bloqueos</button>
+                                <a href="/trabajador/bloqueos">
+                                    <button type="button">Consultar todos</button>
+                                </a>
                             </div>
-                            <a href="/trabajador/bloqueos">Consultar todos</a>
                         </form>
                     </div>
                 </div>
@@ -187,6 +189,7 @@
                         </div>
                     </section>
                 </div>
+                <br>
                 <!-- IDENTIFICADORES DE MESAS SELECCIONADAS -->
                 <div id="camposMesas"></div>
                 <!-- RESUMEN DE LA SELECCIÓN -->
@@ -198,7 +201,7 @@
                     </div>
                 </section>
             </form>
-            <h5> </h5>
+            <br>
             <!-- LISTADO DE BLOQUEOS -->
             <section class="centro">
             <div class="tarjeta">
@@ -237,7 +240,6 @@
 
         <p>© 2026 MesaLista. Todos los derechos reservados.</p>
     </footer>
-    <script src="/src/cliente/index.js"></script>
     <script>
         //RECUPERAR LOS ELEMENTOS DEL FORMULARIO
         const formulario = document.getElementById('formCrearBloqueo');

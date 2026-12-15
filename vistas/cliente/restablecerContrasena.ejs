@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Restablecer contraseña - MesaLista</title>
+    <title>Restablecer contraseña</title>
 
     <link rel="icon" href="/imagenes/logoMesaLista.svg"/>
     <link rel="stylesheet" href="/styles.css">
@@ -52,6 +52,9 @@
             <div class="titulo">
                 <h1>Restablecer contraseña</h1>
             </div>
+            <% if (typeof error !== 'undefined' && error) { %>
+                <p class="mensaje"><%= error %></p>
+            <% } %>
             <div class="datos">
                 <% if (typeof mensaje !== 'undefined') { %>
                     <p><%= mensaje %></p>

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Iniciar sesión - MesaLista</title>
+    <title>Iniciar sesión</title>
     <link rel="icon" href="/imagenes/logoMesaLista.svg"/>
     <link rel="stylesheet" href="/styles.css">
     <link rel="stylesheet" href="/generica.css">
@@ -48,6 +48,13 @@
             <div class="titulo">
                 <h1>Iniciar sesión en MesaLista</h1>
             </div>
+            <% if (mensaje) { %>
+                <p class="mensaje"><%= mensaje %></p>
+            <% } %>
+
+            <% if (error) { %>
+                <p class="mensaje"><%= error %></p>
+            <% } %>
             <div class="datos">
                 <form action="/iniciarSesion" method="POST">
                     <label for="email">Correo electrónico:</label>

@@ -98,7 +98,11 @@ router.get('/mesas', comprobarAdmin, async (req, res) => {
             });
         }
         //MOSTRAR EL ERROR
-        res.status(error.status || 500).send(error.message);
+        res.status(error.status || 500).render('admin/configurarMesas', {
+            mesas: [],
+            error: error.message,
+            mensaje: null
+        });
     }
 });
 
@@ -130,7 +134,11 @@ router.post('/mesas', comprobarAdmin, async (req, res) => {
                 mensaje: null
             });
         } catch (errorConsulta) {
-            res.status(errorConsulta.status || 500).send(errorConsulta.message);
+            res.status(errorConsulta.status || 500).render('admin/configurarMesas', {
+                mesas: [],
+                error: errorConsulta.message,
+                mensaje: null
+            });
         }
     }
 });
@@ -140,7 +148,7 @@ router.post('/mesas/:id/modificar', comprobarAdmin, async (req, res) => {
     try {
         const idMesa = Number(req.params.id);
         if (!Number.isInteger(idMesa) || idMesa < 1) {
-            return res.status(400).send('Identificador de mesa no válido');
+            throw new Error('Identificador de mesa no válido.');
         }
         const datos = {
             number: Number(req.body.number),
@@ -167,7 +175,11 @@ router.post('/mesas/:id/modificar', comprobarAdmin, async (req, res) => {
                 mensaje: null
             });
         } catch (errorConsulta) {
-            res.status(errorConsulta.status || 500).send(errorConsulta.message);
+            res.status(errorConsulta.status || 500).render('admin/configurarMesas', {
+                mesas: [],
+                error: errorConsulta.message,
+                mensaje: null
+            });
         }
     }
 });
@@ -178,7 +190,7 @@ router.post('/mesas/:id/eliminar', comprobarAdmin, async (req, res) => {
         const idMesa = Number(req.params.id);
 
         if (!Number.isInteger(idMesa) || idMesa < 1) {
-            return res.status(400).send('Identificador de mesa no válido');
+            throw new Error('Identificador de mesa no válido.');
         }
         await eliminarMesa(req.session.panelToken, idMesa, req.ip);
         res.redirect('/admin/mesas?eliminada=1');
@@ -197,7 +209,11 @@ router.post('/mesas/:id/eliminar', comprobarAdmin, async (req, res) => {
                 mensaje: null
             });
         } catch (errorConsulta) {
-            res.status(errorConsulta.status || 500).send(errorConsulta.message);
+            res.status(errorConsulta.status || 500).render('admin/configurarMesas', {
+                mesas: [],
+                error: errorConsulta.message,
+                mensaje: null
+            });
         }
     }
 });
@@ -226,7 +242,11 @@ router.post('/mesas/plano', comprobarAdmin, async (req, res) => {
                 mensaje: null
             });
         } catch (errorCarga) {
-            res.status(errorCarga.status || 500).send(errorCarga.message);
+            res.status(errorCarga.status || 500).render('admin/configurarMesas', {
+                mesas: [],
+                error: errorCarga.message,
+                mensaje: null
+            });
         }
     }
 });
@@ -258,7 +278,12 @@ router.get('/horarios', comprobarAdmin, async (req, res) => {
                 res.redirect('/trabajador/iniciarSesion');
             });
         }
-        res.status(error.status || 500).send(error.message);
+        res.status(error.status || 500).render('admin/configurarHorario', {
+            franjas: [],
+            diasCerrados: [],
+            error: error.message,
+            mensaje: null
+        });
     }
 });
 
@@ -287,7 +312,12 @@ router.post('/horarios/modificar', comprobarAdmin, async (req, res) => {
                 mensaje: null
             });
         } catch (errorConsulta) {
-            return res.status(errorConsulta.status || 500).send(errorConsulta.message);
+            return res.status(errorConsulta.status || 500).render('admin/configurarHorario', {
+                franjas: [],
+                diasCerrados: [],
+                error: errorConsulta.message,
+                mensaje: null
+            });
         }
     }
 });
@@ -317,7 +347,12 @@ router.post('/horarios/cerrar', comprobarAdmin, async (req, res) => {
                 mensaje: null
             });
         } catch (errorConsulta) {
-            return res.status(errorConsulta.status || 500).send(errorConsulta.message);
+            return res.status(errorConsulta.status || 500).render('admin/configurarHorario', {
+                franjas: [],
+                diasCerrados: [],
+                error: errorConsulta.message,
+                mensaje: null
+            });
         }
     }
 });
@@ -347,7 +382,12 @@ router.post('/horarios/abrir', comprobarAdmin, async (req, res) => {
                 mensaje: null
             });
         } catch (errorConsulta) {
-            return res.status(errorConsulta.status || 500).send(errorConsulta.message);
+            return res.status(errorConsulta.status || 500).render('admin/configurarHorario', {
+                franjas: [],
+                diasCerrados: [],
+                error: errorConsulta.message,
+                mensaje: null
+            });
         }
     }
 });
@@ -381,7 +421,14 @@ router.get('/configuracion', comprobarAdmin, async (req, res) => {
                 res.redirect('/trabajador/iniciarSesion');
             });
         }
-        res.status(error.status || 500).send(error.message);
+        res.status(error.status || 500).render('admin/configurarServicio', {
+            configuracion: {},
+            rangos: [],
+            opcionesMenu: [],
+            pinConfigurado: false,
+            error: error.message,
+            mensaje: null
+        });
     }
 });
 
@@ -412,7 +459,14 @@ router.post('/configuracion/modificar', comprobarAdmin, async (req, res) => {
                 mensaje: null
             });
         } catch (errorConsulta) {
-            res.status(errorConsulta.status || 500).send(errorConsulta.message);
+            res.status(errorConsulta.status || 500).render('admin/configurarServicio', {
+                configuracion: {},
+                rangos: [],
+                opcionesMenu: [],
+                pinConfigurado: false,
+                error: errorConsulta.message,
+                mensaje: null
+            });
         }
     }
 });
@@ -447,7 +501,14 @@ router.post('/configuracion/menu-opciones', comprobarAdmin, async (req, res) => 
                 mensaje: null
             });
         } catch (errorConsulta) {
-            res.status(errorConsulta.status || 500).send(errorConsulta.message);
+            res.status(errorConsulta.status || 500).render('admin/configurarServicio', {
+                configuracion: {},
+                rangos: [],
+                opcionesMenu: [],
+                pinConfigurado: false,
+                error: errorConsulta.message,
+                mensaje: null
+            });
         }
     }
 });
@@ -492,7 +553,14 @@ router.post('/configuracion/menu-opciones/:id/modificar', comprobarAdmin, async 
                 mensaje: null
             });
         } catch (errorConsulta) {
-            res.status(errorConsulta.status || 500).send(errorConsulta.message);
+            res.status(errorConsulta.status || 500).render('admin/configurarServicio', {
+                configuracion: {},
+                rangos: [],
+                opcionesMenu: [],
+                pinConfigurado: false,
+                error: errorConsulta.message,
+                mensaje: null
+            });
         }
     }
 });
@@ -527,7 +595,14 @@ router.post('/configuracion/pin-cierre', comprobarAdmin, async (req, res) => {
                 mensaje: null
             });
         } catch (errorConsulta) {
-            res.status(errorConsulta.status || 500).send(errorConsulta.message);
+            res.status(errorConsulta.status || 500).render('admin/configurarServicio', {
+                configuracion: {},
+                rangos: [],
+                opcionesMenu: [],
+                pinConfigurado: false,
+                error: errorConsulta.message,
+                mensaje: null
+            });
         }
     }
 });
@@ -540,12 +615,7 @@ router.get('/estadisticas', comprobarAdmin, async (req, res) => {
     try {
         const desde = req.query.desde || '';
         const hasta = req.query.hasta || '';
-        const resultado = await consultarEstadisticas(
-            req.session.panelToken,
-            desde,
-            hasta,
-            req.ip
-        );
+        const resultado = await consultarEstadisticas(req.session.panelToken, desde, hasta, req.ip);
         res.render('admin/consultarEstadisticas', {
             estadisticas: resultado,
             desde: desde,
@@ -672,8 +742,8 @@ router.post('/personal/:id/modificar', comprobarAdmin, async (req, res) => {
         if (req.body.rol) {
             cambios.role = req.body.rol;
         }
-        if (req.body.activa !== undefined) {
-            cambios.active = req.body.activa === 'true';
+        if (req.body.activo !== undefined) {
+            cambios.active = req.body.activo === 'true';
         }
         if (req.body.contrasena) {
             cambios.password = req.body.contrasena;

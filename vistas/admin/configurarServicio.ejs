@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Configuración del servicio - MesaLista</title>
+    <title>Configuración del servicio</title>
 
     <link rel="icon" href="/imagenes/logoMesaLista.svg"/>
     <link rel="stylesheet" href="/styles.css">
@@ -82,7 +82,7 @@
             %>
 
             <!-- PARÁMETROS DEL SERVICIO -->
-            <div class="tarjeta">
+            <div class="tarjeta tarjetaAncha">
                 <h2>Parámetros del servicio</h2>
                 <% if (configuracion && Object.keys(configuracion).length > 0) { %>
                     <form action="/admin/configuracion/modificar" method="POST" id="formConfiguracion">
@@ -105,7 +105,7 @@
                                                 <%= descripciones[nombre] || 'Parámetro de configuración del servicio.' %>
                                             </td>
                                             <td>
-                                                <input type="number" class="valorConfiguracion" data-parametro="<%= nombre %>" value="<%= valor %>" min="<%= rangos[nombre] ? rangos[nombre][0] : '' %>" max="<%= rangos[nombre] ? rangos[nombre][1] : '' %>" step="any" required>
+                                                <input type="number" style="border-radius: 0.5rem; padding: 0.5rem;" data-parametro="<%= nombre %>" value="<%= valor %>" min="<%= rangos[nombre] ? rangos[nombre][0] : '' %>" max="<%= rangos[nombre] ? rangos[nombre][1] : '' %>" step="any" required>
                                             </td>
                                             <td><%= rangos[nombre] ? rangos[nombre][0] : '-' %></td>
                                             <td><%= rangos[nombre] ? rangos[nombre][1] : '-' %></td>
@@ -131,13 +131,14 @@
                     <h3>Añadir opción de menú</h3>
                     <form action="/admin/configuracion/menu-opciones" method="POST">
                         <label for="nombre">Nombre de la opción:</label>
-                        <input type="text" id="nombre" name="nombre" minlength="2" maxlength="40" required>
+                        <input type="text" id="nombre" name="nombre" minlength="2" maxlength="40" placeholder="Escribe la nueva opción de tipo de menú" required>
                         <div class="botones">
                             <button type="submit">Añadir opción</button>
                         </div>
+                        <br>
                     </form>
                 </div>
-                <hr>
+                
                 <h3>Opciones existentes</h3>
                 <% if (opcionesMenu && opcionesMenu.length > 0) { %>
                     <% opcionesMenu.forEach(opcion => { %>

@@ -1,10 +1,11 @@
+//DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
+const { API_URL, fetch } = require('../conexionAPI');
+
 //LA FUNCION ES ASINCRONA PORQUE VA A COMUNICARSE CON OTRO SERVIDOR
 //FUNCION separarMesaReserva QUE UTILIZARÁ SERVIDOR.JS
 
 //ESTA CLASE PERMITE PERMITE EXTRAER UN ARCHIVO CSV CON EL RESUMEN DE LAS RESERVAS PARA UNA FECHA DETERMINADA
-async function exportarExcelAgenda(token, fecha) {
-    //DIRECCION DE LA API DEL SERVIDOR MESALISTA
-    const { API_URL, fetch } = require('../conexionAPI');
+async function exportarExcelAgenda(token, fecha,ip) {
     //CONSTRUIR LOS PARAMETROS DE LA CONSULTA
     const parametros = new URLSearchParams();
     if (fecha) {
@@ -16,21 +17,18 @@ async function exportarExcelAgenda(token, fecha) {
         {
             method: 'GET',
             headers: {
-                'Authorization': `Bearer ${token}`
+                'Authorization': `Bearer ${token}`,
+                'X-Forwarded-For': ip
             }
         }
     );
     //SI HAY UN ERROR, LA API DEVUELVE JSON
     if (!respuesta.ok) {
         const resultado = await respuesta.json();
-
-        const error = new Error(
-            resultado.error?.message || 'Error al exportar la agenda'
-        );
-
+        //CON LA ? DE resultado.error? NOS ASEGURAMOS Q NO HAYA ERROR EN EL CASO DE Q NO EXISTA resultado.error
+        const error = new Error(resultado.error?.message || 'Error al exportar la agenda');
         error.status = respuesta.status;
         error.code = resultado.error?.code;
-
         throw error;
     }
     //RECUPERAR EL ARCHIVO CSV SIN TRANSFORMARLO

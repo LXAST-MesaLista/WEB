@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cerrar local - MesaLista</title>
+    <title>Cerrar local</title>
 
     <link rel="icon" href="/imagenes/logoMesaLista.svg"/>
     <link rel="stylesheet" href="/styles.css">
@@ -45,15 +45,13 @@
                 </p>
             </div>
 
-            <div class="datos">
-                <% if (error) { %>
-                    <div class="mensaje error">
-                        <p><%= error %></p>
-                    </div>
+            <div class="datos" style="border-top:none;">
+                <% if (typeof error !== 'undefined' && error) { %>
+                    <p class="mensaje"><%= error %></p>
                 <% } %>
 
                 <% if (resultado) { %>
-                    <div class="mensaje exito">
+                    <div class="mensaje">
                         <h2>Local cerrado correctamente</h2>
                         <p>
                             Se han finalizado

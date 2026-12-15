@@ -132,6 +132,11 @@
             margin: 0;
         }
 
+
+        .paginaAdmin .tarjeta-plano{
+             padding-bottom: 7rem;
+        }
+
         /* MESAS DEL PLANO */
         .mesa {
             position: absolute;

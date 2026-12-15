@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Llegada registrada - MesaLista</title>
+    <title>Llegada registrada</title>
 
     <link rel="icon" href="/imagenes/logoMesaLista.svg"/>
     <link rel="stylesheet" href="/styles.css">
@@ -49,8 +49,11 @@
             <div class="titulo">
                 <h1>¡Llegada registrada correctamente!</h1>
             </div>
+            <% if (typeof error !== 'undefined' && error) { %>
+                <p class="mensaje"><%= error %></p>
+            <% } %>
             <div class="tarjeta">
-                <h2 class="bienvenida">El cliente ha quedado registrado como llegado.</h2>
+                <h2 class="bienvenida">El cliente ha quedado registrado como 'Sentado'.</h2>
                 <h2>Información de la reserva</h2>
                 <div class="info">
                     <p><strong>Identificador:</strong> <%= reserva.id %></p>

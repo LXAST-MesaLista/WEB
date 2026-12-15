@@ -63,6 +63,9 @@
             <div class="titulo">
                 <h1>Mis reservas</h1>
             </div>
+            <% if (typeof error !== 'undefined' && error) { %>
+                <p class="mensaje"><%= error %></p>
+            <% } %>
             <div class="tarjeta">
                 <% if (mensaje) { %>
                     <% if (tipoMensaje === 'exito') { %>

@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MesaLista - Administrador</title>
+    <title>MesaLista</title>
 
     <link rel="icon" href="/imagenes/logoMesaLista.svg"/>
     <link rel="stylesheet" href="/styles.css">
@@ -45,13 +45,16 @@
     </header>
 
     <main>
-        <section class="centro">
+        <section class="centro menuTrabajador">
             <div class="titulo">
                 <h2>Bienvenido al área de administradores de MesaLista</h2>
                 <p>¿Qué quieres gestionar?</p>
             </div>
 
-            <h2>Administración del restaurante</h2>
+            <div class="titulo">
+                <h2>Administración del restaurante</h2>
+            </div>
+
             <div class="tarjeta">
                 <h2>Configurar mesas</h2>
                 <p>Gestiona la distribución y configuración de las mesas.</p>
@@ -111,9 +114,10 @@
                     </a>
                 </div>
             </div>
-
-
-            <h2>Operativa del restaurante</h2>
+            <br><br>
+            <div class="titulo">
+                <h2>Operativa del restaurante</h2>
+            </div>
             <div class="tarjeta">
                 <h2>Consultar reservas</h2>
                 <p>Consulta y gestiona las reservas del restaurante.</p>
@@ -135,7 +139,7 @@
             </div>
             <h5> </h5>
             <div class="tarjeta">
-                <h2>Registrar llegada QR</h2>
+                <h2>Registrar llegada con QR</h2>
                 <p>Escanea el código QR de una reserva para registrar su llegada.</p>
                 <div class="botones">
                     <a href="/trabajador/registrarLlegadaQR">
@@ -179,26 +183,6 @@
                 <p>Consulta y gestiona los bloqueos de mesas.</p>
                 <div class="botones">
                     <a href="/trabajador/bloqueos">
-                        <button type="button">Acceder</button>
-                    </a>
-                </div>
-            </div>
-            <h5> </h5>
-            <div class="tarjeta">
-                <h2>Mi perfil</h2>
-                <p>Consulta y modifica los datos de tu perfil.</p>
-                <div class="botones">
-                    <a href="/trabajador/miPerfil">
-                        <button type="button">Acceder</button>
-                    </a>
-                </div>
-            </div>
-            <h5> </h5>
-            <div class="tarjeta">
-                <h2>Cerrar local</h2>
-                <p>Gestiona el cierre temporal del restaurante.</p>
-                <div class="botones">
-                    <a href="/trabajador/cerrarLocal">
                         <button type="button">Acceder</button>
                     </a>
                 </div>

@@ -60,24 +60,26 @@ const cerrarLocal = require('./cerrarLocal');
 const express = require('express');
 const router = express.Router();
 const QRCode = require('qrcode');
-//PARA EMPEZAR UNA SESIÓN NUEVA AL INICIAR SESIÓN
-const renovarSesion = require('../renovarSesion');
 
 //////////////////////////////////////////////////////////////////////////////////
 //ABRIR PAGINA PRINCIPAL DEL TRABAJADOR
 //////////////////////////////////////////////////////////////////////////////////
 router.get('/', (req, res) => {
-    //COMPROBAR SI HA INICIADO SESION
+    const error = req.query.error || null;
+    const mensaje = req.query.mensaje || null;
     if (req.session.panelToken) {
-        //SI ES ADMINISTRADOR, IR A SU PANEL
         if (req.session.panelUser?.role === 'admin') {
             return res.redirect('/admin');
         }
-        //SI ES TRABAJADOR, MOSTRAR SU PAGINA PRINCIPAL
-        return res.render('trabajador/indexSesionIniciada');
+        return res.render('trabajador/indexSesionIniciada', {
+            error,
+            mensaje
+        });
     }
-    //SI NO HA INICIADO SESION, MOSTRAR LA PAGINA PRINCIPAL
-    res.render('trabajador/index');
+    res.render('trabajador/index', {
+        error,
+        mensaje
+    });
 });
 
 //////////////////////////////////////////////////////////////////////////////////
@@ -107,28 +109,36 @@ router.get('/iniciarSesion', (req, res) => {
 });
 
 router.post('/iniciarSesion', async (req, res) => {
-    // RECOGER LAS CREDENCIALES DEL FORMULARIO
+    //RECOGER LAS CREDENCIALES DEL FORMULARIO
     const datos = {
         email: req.body.email,
         password: req.body.password
     };
     try {
-        //INICIAR SESION MEDIANTE LA API
-        const resultado = await iniciarSesion(datos);
-        //SESIÓN NUEVA (CONSERVANDO LA DEL CLIENTE SI LA HABÍA)
-        await renovarSesion(req);
+        // INICIAR SESION MEDIANTE LA API
+        const resultado = await iniciarSesion(datos, req.ip);
         //GUARDAR EL TOKEN Y LOS DATOS DEL USUARIO EN LA SESION
         req.session.panelToken = resultado.session.token;
         req.session.panelUser = resultado.user;
-        //VOLVER A LA PAGINA PRINCIPAL DEL TRABAJADOR
-        if (resultado.user.role === 'admin') {
-            res.redirect('/admin');
-        } else {
-            res.redirect('/trabajador');
-        }
+        //ESPERAR A QUE LA SESION SE GUARDE
+        req.session.save((error) => {
+            if (error) {
+                return res.status(500).render('trabajador/iniciarSesion', {
+                    error: 'No se ha podido guardar la sesión. Inténtalo de nuevo.',
+                    email: datos.email
+                });
+            }
+            //VOLVER A LA PAGINA CORRESPONDIENTE
+            if (resultado.user.role === 'admin') {
+                res.redirect('/admin');
+            } else {
+                res.redirect('/trabajador');
+            }
+        });
     } catch (error) {
         // MOSTRAR EL ERROR EN EL FORMULARIO
         let mensaje = error.message;
+
         if (error.status === 401) {
             mensaje = 'El correo electrónico o la contraseña son incorrectos.';
         } else if (error.status === 429) {
@@ -153,14 +163,12 @@ router.post('/cerrarSesion', comprobarSesion, async (req, res) => {
         //CERRAR LA SESION EN LA API
         await cerrarSesion(token,req.ip);
     } catch (error) {
-        //MOSTRAR EL ERROR EN CONSOLA SI NO SE HA PODIDO CERRAR EN LA API
-        console.error('Error al cerrar sesión en la API:', error.message);
     //AUNQUE LA API NO RESPONDA, SE CIERRA LA SESION LOCALMENTE
     } finally {
         //DESTRUIR LA SESION LOCAL
         req.session.destroy((error) => {
             if (error) {
-                return res.status(500).send('Error al cerrar la sesión');
+                return res.redirect('/trabajador?error=' + encodeURIComponent('No se ha podido cerrar la sesión. Inténtalo de nuevo.'));
             }
             //ELIMINAR LA COOKIE DE SESION
             res.clearCookie('mesalista.sid');
@@ -183,15 +191,16 @@ router.get('/miPerfil', comprobarSesion, async (req, res) => {
             error: null
         });
     } catch (error) {
-        //SI EL TOKEN HA CADUCADO, CERRAR LA SESION LOCAL
+        // SI EL TOKEN HA CADUCADO, CERRAR LA SESION LOCAL
         if (error.status === 401) {
             return req.session.destroy(() => {
                 res.clearCookie('mesalista.sid');
-                res.redirect('/trabajador/iniciarSesion');
+                return res.redirect('/trabajador/iniciarSesion');
             });
         }
-        //MOSTRAR EL ERROR
-        res.status(error.status || 500).render('trabajador/miPerfil', {
+
+        // MOSTRAR EL ERROR
+        return res.status(error.status || 500).render('trabajador/miPerfil', {
             usuario: null,
             error: error.message || 'No se ha podido consultar el perfil.'
         });
@@ -219,23 +228,24 @@ router.get('/reservas', comprobarSesion, async (req, res) => {
             fecha: fecha,
             busqueda: busqueda,
             configuracion,
-            error: null
+            error: req.query.error || null
         });
     } catch (error) {
-        //SI EL TOKEN HA CADUCADO, CERRAR LA SESION LOCAL
+        // SI EL TOKEN HA CADUCADO, CERRAR LA SESION LOCAL
         if (error.status === 401) {
             return req.session.destroy(() => {
                 res.clearCookie('mesalista.sid');
-                res.redirect('/trabajador/iniciarSesion');
+                return res.redirect('/trabajador/iniciarSesion');
             });
         }
-        //MOSTRAR LA PAGINA CON EL ERROR
-        res.status(error.status || 500).render('trabajador/consultarReservas', {
+
+        // MOSTRAR EL ERROR
+        return res.status(error.status || 500).render('trabajador/consultarReservas', {
             reservas: [],
-            fecha: fecha,
-            busqueda: busqueda,
+            fecha,
+            busqueda,
             configuracion: { menu_options: [] },
-            error: error.message
+            error: error.message || 'No se han podido consultar las reservas.'
         });
     }
 });
@@ -262,19 +272,20 @@ router.get('/reservas/:id/ticket', comprobarSesion, async (req, res) => {
             error: null
         });
     } catch (error) {
-        //SI EL TOKEN HA CADUCADO, CERRAR LA SESIÓN LOCAL
+        // SI EL TOKEN HA CADUCADO, CERRAR LA SESION LOCAL
         if (error.status === 401) {
             return req.session.destroy(() => {
                 res.clearCookie('mesalista.sid');
-                res.redirect('/trabajador/iniciarSesion');
+                return res.redirect('/trabajador/iniciarSesion');
             });
         }
-        //MOSTRAR EL ERROR
-        res.status(error.status || 500).render('trabajador/verTicketReserva', {
+
+        // MOSTRAR EL ERROR
+        return res.status(error.status || 500).render('trabajador/verTicketReserva', {
             ticket: null,
             qrImagen: null,
             idReserva,
-            error: error.message
+            error: error.message || 'No se ha podido consultar el ticket.'
         });
     }
 });
@@ -297,12 +308,12 @@ router.get('/crearReservaPresencial', comprobarSesion, async (req, res) => {
             error: null
         });
     } catch (error) {
-        res.render('trabajador/crearReservaPresencial', {
+        return res.status(error.status || 500).render('trabajador/crearReservaPresencial', {
             configuracion: null,
             fecha: '',
             comensales: '',
             horarios: [],
-            error: 'No se ha podido cargar la configuración del restaurante.'
+            error: error.message || 'No se ha podido cargar la configuración del restaurante.'
         });
     }
 });
@@ -336,24 +347,24 @@ router.get('/consultarDisponibilidadMesas', comprobarSesion, async (req, res) =>
             error: null
         });
     } catch (error) {
-        // SI EL TOKEN HA CADUCADO, CERRAR LA SESION LOCAL
+        //SI EL TOKEN HA CADUCADO, CERRAR LA SESION LOCAL
         if (error.status === 401) {
             return req.session.destroy(() => {
                 res.clearCookie('mesalista.sid');
-                res.redirect('/trabajador/iniciarSesion');
+                return res.redirect('/trabajador/iniciarSesion');
             });
         }
-        // MOSTRAR EL FORMULARIO CON EL ERROR
+        //RECUPERAR LA CONFIGURACION PARA MOSTRAR EL FORMULARIO
         let configuracion = null;
         try {
             configuracion = await obtenerConfiguracion(req.ip);
         } catch (errorConfiguracion) {
-            console.error('Error al recuperar la configuración:', errorConfiguracion);
         }
-        res.render('trabajador/crearReservaPresencial', {
+        //MOSTRAR EL ERROR
+        return res.status(error.status || 500).render('trabajador/crearReservaPresencial', {
             configuracion,
-            fecha,
-            comensales,
+            fecha: fecha || '',
+            comensales: comensales || '',
             horarios: [],
             error: error.message || 'No se ha podido consultar la disponibilidad.'
         });
@@ -400,22 +411,21 @@ router.post('/crearReservaPresencial', comprobarSesion, async (req, res) => {
         if (error.status === 401) {
             return req.session.destroy(() => {
                 res.clearCookie('mesalista.sid');
-                res.redirect('/trabajador/iniciarSesion');
+                return res.redirect('/trabajador/iniciarSesion');
             });
         }
-        //RECUPERAR LA CONFIGURACION PARA VOLVER A MOSTRAR EL FORMULARIO
+        //RECUPERAR LA CONFIGURACION
         let configuracion = null;
         try {
             configuracion = await obtenerConfiguracion(req.ip);
         } catch (errorConfiguracion) {
-            console.error('Error al recuperar la configuración:', errorConfiguracion);
         }
         //MOSTRAR EL ERROR SIN PERDER LOS DATOS INTRODUCIDOS
-        res.render('trabajador/crearReservaPresencial', {
+        return res.status(error.status || 500).render('trabajador/crearReservaPresencial', {
             configuracion,
             fecha: datos.date,
             comensales: datos.party,
-            horarios: [datos.time],
+            horarios: datos.time ? [datos.time] : [],
             datos,
             error: error.message || 'No se ha podido crear la reserva presencial.'
         });
@@ -448,31 +458,35 @@ router.post('/registrarLlegadaQR', comprobarSesion, async (req, res) => {
 });
 
 
-//UNA VEZ YA HEMOS LEIDO EL QR, CON ESTE POST REGISTRAMOS LA LLEGADA/LLEGA TEMPRANA
+// UNA VEZ YA HEMOS LEIDO EL QR, REGISTRAMOS LA LLEGADA
 router.post('/registrarLlegadaQR/confirmar', comprobarSesion, async (req, res) => {
-    //RECUPERAR EL QR Y EL TIPO DE LLEGADA
     const qr = req.body.qr;
     const early = req.body.early === 'true';
+
     try {
-        //REGISTRAR LA LLEGADA MEDIANTE LA API
+        // REGISTRAR LA LLEGADA MEDIANTE LA API
         const resultado = await registrarLlegadaQR(req.session.panelToken, qr, early, req.ip);
-        //MOSTRAR LOS DATOS DE LA RESERVA ACTUALIZADA
-        res.render('trabajador/resultadoLlegadaManual', {
+        //MOSTRAR EL RESULTADO EN LA PAGINA DE CONFIRMACION
+        return res.render('trabajador/confirmarLlegadaQR', {
+            qr,
             reserva: resultado.reservation,
-            error: null
+            error: null,
+            mensaje: 'La llegada se ha registrado correctamente.'
         });
     } catch (error) {
         //SI EL TOKEN HA CADUCADO, CERRAR LA SESION LOCAL
         if (error.status === 401) {
             return req.session.destroy(() => {
                 res.clearCookie('mesalista.sid');
-                res.redirect('/trabajador/iniciarSesion');
+                return res.redirect('/trabajador/iniciarSesion');
             });
         }
         //MOSTRAR EL ERROR EN LA PAGINA DE CONFIRMACION
-        res.status(error.status || 500).render('trabajador/confirmarLlegadaQR', {
+        return res.status(error.status || 500).render('trabajador/confirmarLlegadaQR', {
             qr,
-            error: error.message || 'No se ha podido registrar la llegada.'
+            reserva: null,
+            error: error.message || 'No se ha podido registrar la llegada.',
+            mensaje: null
         });
     }
 });
@@ -494,11 +508,11 @@ router.get('/consultarSala', comprobarSesion, async (req, res) => {
         if (error.status === 401) {
             return req.session.destroy(() => {
                 res.clearCookie('mesalista.sid');
-                res.redirect('/trabajador/iniciarSesion');
+                return res.redirect('/trabajador/iniciarSesion');
             });
         }
         //MOSTRAR EL ERROR
-        res.status(error.status || 500).render('trabajador/consultarSala', {
+        return res.status(error.status || 500).render('trabajador/consultarSala', {
             sala: null,
             error: error.message || 'No se ha podido consultar la sala.'
         });
@@ -517,7 +531,7 @@ router.get('/solicitudesGrupo', comprobarSesion, async (req, res) => {
     delete req.session.tipoMensajeSolicitudesGrupo;
     try {
         // CONSULTAR LAS SOLICITUDES MEDIANTE LA API
-        const resultado = await consultarSolicitudesGrupo(req.session.panelToken);
+        const resultado = await consultarSolicitudesGrupo(req.session.panelToken,req.ip);
         //MOSTRAR LAS SOLICITUDES
         res.render('trabajador/consultarSolicitudesGrupo', {
             solicitudes: resultado.requests,
@@ -530,19 +544,16 @@ router.get('/solicitudesGrupo', comprobarSesion, async (req, res) => {
         if (error.status === 401) {
             return req.session.destroy(() => {
                 res.clearCookie('mesalista.sid');
-                res.redirect('/trabajador/iniciarSesion');
+                return res.redirect('/trabajador/iniciarSesion');
             });
         }
         //MOSTRAR EL ERROR
-        res.status(error.status || 500).render(
-            'trabajador/consultarSolicitudesGrupo',
-            {
-                solicitudes: [],
-                error: error.message || 'No se han podido consultar las solicitudes.',
-                mensaje,
-                tipoMensaje
-            }
-        );
+        return res.status(error.status || 500).render('trabajador/consultarSolicitudesGrupo', {
+            solicitudes: [],
+            error: error.message || 'No se han podido consultar las solicitudes.',
+            mensaje,
+            tipoMensaje
+        });
     }
 });
 
@@ -554,10 +565,7 @@ router.get('/solicitudesGrupo/:id/mesas', comprobarSesion, async (req, res) => {
     const idSolicitud = req.params.id;
     try {
         //CONSULTAR LAS MESAS DISPONIBLES PARA LA SOLICITUD
-        const resultado = await consultarMesasDisponiblesGrupo(
-            req.session.panelToken,
-            idSolicitud
-        );
+        const resultado = await consultarMesasDisponiblesGrupo(req.session.panelToken, idSolicitud,req.ip);
         //CONSULTAR LA DISTRIBUCION FISICA DE LA SALA
         const resultadoSala = await consultarSala(req.session.panelToken,req.ip);
         //COMBINAR LA INFORMACION DE LAS DOS CONSULTAS
@@ -578,20 +586,20 @@ router.get('/solicitudesGrupo/:id/mesas', comprobarSesion, async (req, res) => {
             error: null
         });
     } catch (error) {
+        // SI EL TOKEN HA CADUCADO, CERRAR LA SESION LOCAL
         if (error.status === 401) {
             return req.session.destroy(() => {
                 res.clearCookie('mesalista.sid');
-                res.redirect('/trabajador/iniciarSesion');
+                return res.redirect('/trabajador/iniciarSesion');
             });
         }
-        res.status(error.status || 500).render(
-            'trabajador/consultarMesasDisponiblesGrupo',
-            {
-                solicitudId: idSolicitud,
-                mesas: [],
-                error: error.message || 'No se han podido consultar las mesas.'
-            }
-        );
+
+        // MOSTRAR EL ERROR
+        return res.status(error.status || 500).render('trabajador/consultarMesasDisponiblesGrupo', {
+            solicitudId: idSolicitud,
+            mesas: [],
+            error: error.message || 'No se han podido consultar las mesas.'
+        });
     }
 });
 
@@ -606,7 +614,10 @@ router.post('/solicitudesGrupo/:id/aceptar', comprobarSesion, async (req, res) =
     let table_ids = req.body.table_ids;
     //COMPROBAR QUE SE HA SELECCIONADO ALGUNA MESA
     if (!table_ids) {
-        return res.status(400).send('Debes seleccionar al menos una mesa.');
+        req.session.mensajeSolicitudesGrupo = 'Debes seleccionar al menos una mesa.';
+        req.session.tipoMensajeSolicitudesGrupo = 'error';
+
+        return res.redirect('/trabajador/solicitudesGrupo');
     }
     //NORMALIZAR LA SELECCION A UN ARRAY
     if (!Array.isArray(table_ids)) {
@@ -618,12 +629,7 @@ router.post('/solicitudesGrupo/:id/aceptar', comprobarSesion, async (req, res) =
     const reply = req.body.reply;
     try {
         //ACEPTAR LA SOLICITUD MEDIANTE LA API
-        const resultado = await aceptarSolicitudGrupo(
-            req.session.panelToken,
-            idSolicitud,
-            table_ids,
-            reply
-        );
+        const resultado = await aceptarSolicitudGrupo(req.session.panelToken, idSolicitud, table_ids, reply, req.ip);
         //MOSTRAR EL RESULTADO DE LA ACEPTACION
         res.render('trabajador/resultadoAceptarSolicitudGrupo', {
             reserva: resultado.reservation,
@@ -635,13 +641,14 @@ router.post('/solicitudesGrupo/:id/aceptar', comprobarSesion, async (req, res) =
         if (error.status === 401) {
             return req.session.destroy(() => {
                 res.clearCookie('mesalista.sid');
-                res.redirect('/trabajador/iniciarSesion');
+                return res.redirect('/trabajador/iniciarSesion');
             });
         }
-        //MOSTRAR EL ERROR
-        res.status(error.status || 500).send(
-            error.message || 'No se ha podido aceptar la solicitud.'
-        );
+        //GUARDAR EL MENSAJE DE ERROR
+        req.session.mensajeSolicitudesGrupo = error.message || 'No se ha podido aceptar la solicitud.';
+        req.session.tipoMensajeSolicitudesGrupo = 'error';
+        //VOLVER A LAS SOLICITUDES
+        return res.redirect('/trabajador/solicitudesGrupo');
     }
 });
 
@@ -660,7 +667,7 @@ router.post('/solicitudesGrupo/:id/rechazar', comprobarSesion, async (req, res) 
     }
     try {
         //RECHAZAR LA SOLICITUD MEDIANTE LA API
-        await rechazarSolicitudGrupo(req.session.panelToken, idSolicitud, reply.trim());
+        await rechazarSolicitudGrupo(req.session.panelToken, idSolicitud, reply.trim(),req.ip);
         // GUARDAR EL MENSAJE DE EXITO
         req.session.mensajeSolicitudesGrupo = 'La solicitud de grupo se ha rechazado correctamente.';
         req.session.tipoMensajeSolicitudesGrupo = 'exito';
@@ -693,24 +700,22 @@ router.post('/reservas/:id/registrarLlegada', comprobarSesion, async (req, res) 
     const idReserva = req.params.id;
     try {
         const early = req.body.early === 'true';
-        const resultado = await registrarLlegadaManual(
-            req.session.panelToken,
-            idReserva,
-            early
-        );
+        const resultado = await registrarLlegadaManual(req.session.panelToken, idReserva, early,req.ip);
         res.render('trabajador/resultadoLlegadaManual', {
             reserva: resultado.reservation,
-            error: null
+            error: req.query.error || null
         });
     } catch (error) {
+        //SI EL TOKEN HA CADUCADO, CERRAR LA SESION LOCAL
         if (error.status === 401) {
             return req.session.destroy(() => {
                 res.clearCookie('mesalista.sid');
-                res.redirect('/trabajador/iniciarSesion');
+                return res.redirect('/trabajador/iniciarSesion');
             });
         }
-        res.status(error.status || 500).send(
-            error.message || 'No se ha podido registrar la llegada.'
+        //VOLVER A LAS RESERVAS MOSTRANDO EL ERROR
+        return res.redirect(
+            `/trabajador/reservas?error=${encodeURIComponent(error.message || 'No se ha podido registrar la llegada.')}`
         );
     }
 });
@@ -721,23 +726,22 @@ router.post('/reservas/:id/registrarLlegada', comprobarSesion, async (req, res) 
 router.post('/reservas/:id/finalizar', comprobarSesion, async (req, res) => {
     const idReserva = req.params.id;
     try {
-        const resultado = await finalizarReserva(
-            req.session.panelToken,
-            idReserva
-        );
+        const resultado = await finalizarReserva(req.session.panelToken,idReserva,req.ip);
         res.render('trabajador/resultadoFinalizarReserva', {
             reserva: resultado.reservation,
-            error: null
+            error: req.query.error || null
         });
     } catch (error) {
+        //SI EL TOKEN HA CADUCADO, CERRAR LA SESION LOCAL
         if (error.status === 401) {
             return req.session.destroy(() => {
                 res.clearCookie('mesalista.sid');
-                res.redirect('/trabajador/iniciarSesion');
+                return res.redirect('/trabajador/iniciarSesion');
             });
         }
-        res.status(error.status || 500).send(
-            error.message || 'No se ha podido finalizar la reserva.'
+        //VOLVER A LAS RESERVAS MOSTRANDO EL ERROR
+        return res.redirect(
+            `/trabajador/reservas?error=${encodeURIComponent(error.message || 'No se ha podido finalizar la reserva.')}`
         );
     }
 });
@@ -751,29 +755,25 @@ router.post('/reservas/:id/anadirComensales', comprobarSesion, async (req, res) 
     const party = Number(req.body.party);
     // Comprobar que el número de comensales sea válido
     if (!Number.isInteger(party) || party <= 0) {
-        return res.status(400).send(
-            'Debes introducir un número válido de comensales.'
-        );
+        return res.redirect('/trabajador/reservas?error=' + encodeURIComponent('Debes introducir un número válido de comensales.'));
     }
     try {
-        const resultado = await anadirComensalesReserva(
-            req.session.panelToken,
-            idReserva,
-            party
-        );
+        const resultado = await anadirComensalesReserva(req.session.panelToken, idReserva, party, req.ip);
         res.render('trabajador/resultadoAnadirComensalesReserva', {
             reserva: resultado.reservation,
-            error: null
+            error: req.query.error || null
         });
     } catch (error) {
+        //SI EL TOKEN HA CADUCADO, CERRAR LA SESION LOCAL
         if (error.status === 401) {
             return req.session.destroy(() => {
                 res.clearCookie('mesalista.sid');
-                res.redirect('/trabajador/iniciarSesion');
+                return res.redirect('/trabajador/iniciarSesion');
             });
         }
-        res.status(error.status || 500).send(
-            error.message || 'No se ha podido modificar el número de comensales.'
+        //VOLVER A LAS RESERVAS MOSTRANDO EL ERROR
+        return res.redirect(
+            `/trabajador/reservas?error=${encodeURIComponent(error.message || 'No se ha podido modificar el número de comensales.')}`
         );
     }
 });
@@ -784,43 +784,56 @@ router.post('/reservas/:id/anadirComensales', comprobarSesion, async (req, res) 
 //CAMBIAR MESA PRINCIPAL (O MESAS) A UNA RESERVA, UNIR UNA MESA (O MESAS) A UNA RESERVA, SEPARAR UNA MESA A UNA RESERVA
 //////////////////////////////////////////////////////////////////////////////////
 router.get('/reservas/:id/modificarMesas', comprobarSesion, async (req, res) => {
+    const idReserva = Number(req.params.id);
+    const fecha = req.query.date || '';
     try {
-        const idReserva = Number(req.params.id);
-        const fecha = req.query.date;
+        //COMPROBAR QUE EL IDENTIFICADOR DE LA RESERVA ES VALIDO
         if (!Number.isInteger(idReserva) || idReserva < 1) {
-            return res.status(400).send('Identificador de reserva no válido');
+            throw new Error('Identificador de reserva no válido');
         }
+        //COMPROBAR QUE SE HA INDICADO LA FECHA
         if (!fecha) {
-            return res.status(400).send('Fecha de reserva no indicada');
+            throw new Error('Fecha de reserva no indicada');
         }
+        // CONSULTAR LAS RESERVAS, LA SALA Y LAS MESAS DISPONIBLES
         const [resultado, sala, resultadoMesas] = await Promise.all([
-            consultarReservas(req.session.panelToken, fecha, '', req.ip),
-            consultarSala(req.session.panelToken,req.ip),
-            consultarMesasLibresReserva(req.session.panelToken, idReserva)
+            consultarReservas(req.session.panelToken, fecha, null, req.ip),
+            consultarSala(req.session.panelToken, req.ip),
+            consultarMesasLibresReserva(req.session.panelToken, idReserva, req.ip)
         ]);
+        //BUSCAR LA RESERVA SOLICITADA
         const reserva = resultado.reservations.find(
             reserva => reserva.id === idReserva
         );
         if (!reserva) {
-            return res.status(404).send('Reserva no encontrada');
+            throw new Error('Reserva no encontrada');
         }
-        res.render('trabajador/modificarMesasReserva', {
+        //MOSTRAR LA PAGINA DE MODIFICACION DE MESAS
+        return res.render('trabajador/modificarMesasReserva', {
             reserva,
             sala,
             mesasDisponibles: resultadoMesas.tables,
             pestaña: req.query.pestana || 'mover',
             mensaje: req.query.mensaje || null,
-            error: req.query.error || null
+            error: null
         });
     } catch (error) {
+        //SI EL TOKEN HA CADUCADO, CERRAR LA SESION LOCAL
         if (error.status === 401) {
             return req.session.destroy(() => {
                 res.clearCookie('mesalista.sid');
-                res.redirect('/trabajador/iniciarSesion');
+                return res.redirect('/trabajador/iniciarSesion');
             });
         }
-
-        res.status(error.status || 500).send(error.message);
+        //MOSTRAR EL ERROR EN LA PROPIA PAGINA
+        return res.status(error.status || 400).render('trabajador/modificarMesasReserva', {
+            reserva: null,
+            sala: null,
+            mesasDisponibles: [],
+            pestaña: req.query.pestana || 'mover',
+            mensaje: null,
+            error: error.message || 'No se ha podido modificar la distribución de las mesas.'
+        });
     }
 });
 
@@ -832,18 +845,10 @@ router.post('/reservas/:id/mover', comprobarSesion, async (req, res) => {
         const idReserva = Number(req.params.id);
         const idMesa = Number(req.body.table_id);
         const fecha = req.body.date;
-        if (
-            !Number.isInteger(idReserva) || idReserva < 1 ||
-            !Number.isInteger(idMesa) || idMesa < 1 ||
-            !fecha
-        ) {
-            return res.status(400).send('Datos de la reserva no válidos');
+        if (!Number.isInteger(idReserva) || idReserva < 1 || !Number.isInteger(idMesa) || idMesa < 1 || !fecha) {
+            return res.redirect('/trabajador/reservas/' + req.params.id + '/modificarMesas?error=' + encodeURIComponent('Los datos de la reserva no son válidos.'));
         }
-        await moverReservaMesa(
-            req.session.panelToken,
-            idReserva,
-            idMesa
-        );
+        await moverReservaMesa(req.session.panelToken, idReserva, idMesa,req.ip);
         res.redirect(
             `/trabajador/reservas/${idReserva}/modificarMesas?date=${encodeURIComponent(fecha)}&mensaje=${encodeURIComponent('Mesa principal modificada correctamente')}`
         );
@@ -860,7 +865,7 @@ router.post('/reservas/:id/mover', comprobarSesion, async (req, res) => {
                 `/trabajador/reservas/${req.params.id}/modificarMesas?date=${encodeURIComponent(fecha)}&error=${encodeURIComponent(error.message)}`
             );
         }
-        res.status(error.status || 500).send(error.message);
+        return res.redirect('/trabajador/reservas?error=' + encodeURIComponent(error.message || 'No se ha podido mover la reserva.'));
     }
 });
 
@@ -883,13 +888,9 @@ router.post('/reservas/:id/unirMesas', comprobarSesion, async (req, res) => {
             idsMesas.some(id => !Number.isInteger(id) || id < 1) ||
             new Set(idsMesas).size !== idsMesas.length
         ) {
-            return res.status(400).send('Datos de las mesas no válidos');
+            return res.redirect('/trabajador/reservas/' + req.params.id + '/modificarMesas?pestana=unir&error=' + encodeURIComponent('Los datos de las mesas no son válidos.'));
         }
-        await unirMesasReserva(
-            req.session.panelToken,
-            idReserva,
-            idsMesas
-        );
+        await unirMesasReserva(req.session.panelToken, idReserva, idsMesas,req.ip);
         res.redirect(
             `/trabajador/reservas/${idReserva}/modificarMesas?date=${encodeURIComponent(fecha)}&mensaje=${encodeURIComponent('Mesas unidas correctamente')}`
         );
@@ -906,7 +907,7 @@ router.post('/reservas/:id/unirMesas', comprobarSesion, async (req, res) => {
                 `/trabajador/reservas/${req.params.id}/modificarMesas?date=${encodeURIComponent(fecha)}&error=${encodeURIComponent(error.message)}`
             );
         }
-        res.status(error.status || 500).send(error.message);
+        return res.redirect('/trabajador/reservas?error=' + encodeURIComponent(error.message || 'No se han podido unir las mesas.'));
     }
 });
 
@@ -918,18 +919,10 @@ router.post('/reservas/:id/separarMesa', comprobarSesion, async (req, res) => {
         const idReserva = Number(req.params.id);
         const idMesa = Number(req.body.table_id);
         const fecha = req.body.date;
-        if (
-            !Number.isInteger(idReserva) || idReserva < 1 ||
-            !Number.isInteger(idMesa) || idMesa < 1 ||
-            !fecha
-        ) {
-            return res.status(400).send('Datos de la reserva o mesa no válidos');
+        if (!Number.isInteger(idReserva) || idReserva < 1 || !Number.isInteger(idMesa) || idMesa < 1 || !fecha) {
+            return res.redirect('/trabajador/reservas/' + req.params.id + '/modificarMesas?pestana=separar&error=' + encodeURIComponent('Los datos de la reserva o de la mesa no son válidos.'));
         }
-        await separarMesaReserva(
-            req.session.panelToken,
-            idReserva,
-            idMesa
-        );
+        await separarMesaReserva(req.session.panelToken, idReserva, idMesa,req.ip);
         res.redirect(
             `/trabajador/reservas/${idReserva}/modificarMesas?date=${encodeURIComponent(fecha)}&mensaje=${encodeURIComponent('Mesa separada correctamente')}`
         );
@@ -946,7 +939,7 @@ router.post('/reservas/:id/separarMesa', comprobarSesion, async (req, res) => {
                 `/trabajador/reservas/${req.params.id}/modificarMesas?date=${encodeURIComponent(fecha)}&error=${encodeURIComponent(error.message)}`
             );
         }
-        res.status(error.status || 500).send(error.message);
+        return res.redirect('/trabajador/reservas?error=' + encodeURIComponent(error.message || 'No se ha podido separar la mesa.'));
     }
 });
 
@@ -958,24 +951,24 @@ router.post('/reservas/:id/cancelar', comprobarSesion, async (req, res) => {
     try {
         const idReserva = req.params.id;
         const refund = req.body.refund !== 'false';
-        const resultado = await cancelarReserva(
-            req.session.panelToken,
-            idReserva,
-            //REFUND ES PARA DEVOLVER EL DINERO
-            refund
-        );
+        //REFUND ES PARA DEVOLVER EL DINERO
+        const resultado = await cancelarReserva(req.session.panelToken,idReserva, refund, req.ip);
         res.render('trabajador/resultadoCancelarReserva', {
             reserva: resultado.reservation || resultado,
-            error: null
+            error: req.query.error || null
         });
     } catch (error) {
+        //SI EL TOKEN HA CADUCADO, CERRAR LA SESION LOCAL
         if (error.status === 401) {
             return req.session.destroy(() => {
                 res.clearCookie('mesalista.sid');
-                res.redirect('/trabajador/iniciarSesion');
+                return res.redirect('/trabajador/iniciarSesion');
             });
         }
-        res.status(error.status || 500).send(error.message);
+        //VOLVER A LAS RESERVAS MOSTRANDO EL ERROR
+        return res.redirect(
+            `/trabajador/reservas?error=${encodeURIComponent(error.message || 'No se ha podido cancelar la reserva.')}`
+        );
     }
 });
 
@@ -985,7 +978,7 @@ router.post('/reservas/:id/cancelar', comprobarSesion, async (req, res) => {
 //////////////////////////////////////////////////////////////////////////////////
 //Mostrar el formulario para sentar clientes sin reserva
 router.get('/sentarClientes', comprobarSesion, (req, res) => {
-    res.render('trabajador/consultarMesasLibresAhora', {
+    res.render('trabajador/sentarClientesSinReserva', {
         mesas: null,
         sala: null,
         comensales: null,
@@ -1001,7 +994,7 @@ router.get('/consultarMesasLibresAhora', comprobarSesion, async (req, res) => {
     try {
         const comensales = Number(req.query.comensales);
         if (!Number.isInteger(comensales) || comensales < 1) {
-            return res.render('trabajador/consultarMesasLibresAhora', {
+            return res.render('trabajador/sentarClientesSinReserva', {
                 mesas: null,
                 sala: null,
                 comensales: req.query.comensales,
@@ -1009,27 +1002,29 @@ router.get('/consultarMesasLibresAhora', comprobarSesion, async (req, res) => {
             });
         }
         //Consultar las mesas disponibles para ese número de comensales
-        const resultado = await consultarMesasLibresAhora(req.session.panelToken, comensales);
+        const resultado = await consultarMesasLibresAhora(req.session.panelToken, comensales,req.ip);
         //Consultar el plano completo de la sala
         const sala = await consultarSala(req.session.panelToken,req.ip);
-        res.render('trabajador/consultarMesasLibresAhora', {
+        res.render('trabajador/sentarClientesSinReserva', {
             mesas: resultado.tables,
             sala,
             comensales,
             error: null
         });
     } catch (error) {
+        //SI EL TOKEN HA CADUCADO, CERRAR LA SESION LOCAL
         if (error.status === 401) {
             return req.session.destroy(() => {
                 res.clearCookie('mesalista.sid');
-                res.redirect('/trabajador/iniciarSesion');
+                return res.redirect('/trabajador/iniciarSesion');
             });
         }
-        res.render('trabajador/consultarMesasLibresAhora', {
+        //MOSTRAR EL ERROR
+        return res.status(error.status || 500).render('trabajador/sentarClientesSinReserva', {
             mesas: null,
             sala: null,
-            comensales: req.query.comensales,
-            error: error.message
+            comensales: req.query.comensales || '',
+            error: error.message || 'No se han podido consultar las mesas libres.'
         });
     }
 });
@@ -1045,32 +1040,34 @@ router.post('/sentarClientes', comprobarSesion, async (req, res) => {
         }
         idsMesas = idsMesas.map(Number);
         // Validar los datos
-        if (
-            !Number.isInteger(comensales) ||
-            comensales < 1 ||
-            idsMesas.length === 0 ||
-            idsMesas.some(id => !Number.isInteger(id) || id < 1) ||
-            new Set(idsMesas).size !== idsMesas.length
-        ) {
-            return res.status(400).send('Datos de la reserva no válidos');
+        if (!Number.isInteger(comensales) || comensales < 1 || idsMesas.length === 0 || idsMesas.some(id => !Number.isInteger(id) || id < 1) || new Set(idsMesas).size !== idsMesas.length) {
+            return res.status(400).render('trabajador/sentarClientesSinReserva', {
+                mesas: null,
+                sala: null,
+                comensales: req.body.comensales,
+                error: 'Los datos de la reserva no son válidos.'
+            });
         }
-        const resultado = await sentarClientesSinReserva(
-            req.session.panelToken,
-            comensales,
-            idsMesas
-        );
+        const resultado = await sentarClientesSinReserva(req.session.panelToken, comensales, idsMesas,req.ip);
         res.render('trabajador/resultadoSentarClientes', {
             reserva: resultado.reservation || resultado,
             error: null
         });
     } catch (error) {
+        //SI EL TOKEN HA CADUCADO, CERRAR LA SESION LOCAL
         if (error.status === 401) {
             return req.session.destroy(() => {
                 res.clearCookie('mesalista.sid');
-                res.redirect('/trabajador/iniciarSesion');
+                return res.redirect('/trabajador/iniciarSesion');
             });
         }
-        res.status(error.status || 500).send(error.message);
+        //MOSTRAR EL ERROR
+        return res.status(error.status || 500).render('trabajador/sentarClientesSinReserva', {
+            mesas: null,
+            sala: null,
+            comensales: req.body.comensales || '',
+            error: error.message || 'No se ha podido sentar a los clientes.'
+        });
     }
 });
 
@@ -1083,10 +1080,7 @@ router.get('/reservas/exportarExcel', comprobarSesion, async (req, res) => {
         //OBTENER LA FECHA SELECCIONADA
         const fecha = req.query.date || null;
         //SOLICITAR EL ARCHIVO CSV A LA API
-        const resultado = await exportarExcelAgenda(
-            req.session.panelToken,
-            fecha
-        );
+        const resultado = await exportarExcelAgenda(req.session.panelToken, fecha,req.ip);
         //ESTABLECER EL TIPO DE CONTENIDO
         res.setHeader(
             'Content-Type',
@@ -1103,14 +1097,17 @@ router.get('/reservas/exportarExcel', comprobarSesion, async (req, res) => {
         //ENVIAR EL ARCHIVO CSV AL NAVEGADOR
         res.send(resultado.contenido);
     } catch (error) {
+        //SI EL TOKEN HA CADUCADO, CERRAR LA SESION LOCAL
         if (error.status === 401) {
             return req.session.destroy(() => {
                 res.clearCookie('mesalista.sid');
-                res.redirect('/trabajador/iniciarSesion');
+                return res.redirect('/trabajador/iniciarSesion');
             });
         }
-        console.error('Error al exportar la agenda:', error);
-        res.status(error.status || 500).send(error.message);
+        //VOLVER A LAS RESERVAS MOSTRANDO EL ERROR
+        return res.redirect(
+            `/trabajador/reservas?error=${encodeURIComponent(error.message || 'No se ha podido exportar la agenda.')}`
+        );
     }
 });
 
@@ -1123,7 +1120,7 @@ router.get('/bloqueos', comprobarSesion, async (req, res) => {
         const fecha = req.query.date || null;
         const hora = req.query.time || null;
         const [resultado, sala] = await Promise.all([
-            consultarBloqueos(req.session.panelToken, fecha),
+            consultarBloqueos(req.session.panelToken, fecha,req.ip),
             consultarSala(req.session.panelToken,req.ip)
         ]);
         res.render('trabajador/consultarBloqueos', {
@@ -1135,13 +1132,22 @@ router.get('/bloqueos', comprobarSesion, async (req, res) => {
             error: req.query.error || null
         });
     } catch (error) {
+        //SI EL TOKEN HA CADUCADO, CERRAR LA SESION LOCAL
         if (error.status === 401) {
             return req.session.destroy(() => {
                 res.clearCookie('mesalista.sid');
-                res.redirect('/trabajador/iniciarSesion');
+                return res.redirect('/trabajador/iniciarSesion');
             });
         }
-        res.status(error.status || 500).send(error.message);
+        //MOSTRAR EL ERROR
+        return res.status(error.status || 500).render('trabajador/consultarBloqueos', {
+            bloqueos: [],
+            sala: null,
+            fecha: req.query.date || null,
+            hora: req.query.time || null,
+            mensaje: null,
+            error: error.message || 'No se han podido consultar los bloqueos.'
+        });
     }
 });
 
@@ -1162,31 +1168,23 @@ router.post('/bloqueos/crear', comprobarSesion, async (req, res) => {
         const todas = req.body.all === 'true';
         //VALIDAR LOS DATOS
         if (!fecha || !desde || !hasta || !motivo) {
-            return res.status(400).send('Faltan datos obligatorios para crear el bloqueo');
+            return res.redirect('/trabajador/bloqueos?error=' + encodeURIComponent('Debes rellenar todos los campos obligatorios.'));
         }
         if (desde >= hasta) {
-            return res.status(400).send('La hora de inicio debe ser anterior a la hora de finalización');
+            return res.redirect('/trabajador/bloqueos?error=' + encodeURIComponent('La hora de inicio debe ser anterior a la hora de finalización.'));
         }
         if (motivo.length > 120) {
-            return res.status(400).send('El motivo no puede superar los 120 caracteres');
+            return res.redirect('/trabajador/bloqueos?error=' + encodeURIComponent('El motivo no puede superar los 120 caracteres.'));
         }
         if (!todas && (
             idsMesas.length === 0 ||
             idsMesas.some(id => !Number.isInteger(id) || id < 1) ||
             new Set(idsMesas).size !== idsMesas.length
         )) {
-            return res.status(400).send('Selecciona al menos una mesa válida');
+            return res.redirect('/trabajador/bloqueos?error=' + encodeURIComponent('Debes seleccionar al menos una mesa válida.'));
         }
         //CREAR EL BLOQUEO
-        await crearBloqueo(
-            req.session.panelToken,
-            fecha,
-            desde,
-            hasta,
-            motivo,
-            idsMesas,
-            todas
-        );
+        await crearBloqueo(req.session.panelToken, fecha, desde, hasta, motivo, idsMesas, todas,req.ip);
         //VOLVER A LA PANTALLA DE BLOQUEOS
         res.redirect(
             `/trabajador/bloqueos?date=${encodeURIComponent(fecha)}&mensaje=${encodeURIComponent('Bloqueo creado correctamente')}`
@@ -1216,7 +1214,7 @@ router.post('/bloqueos/:id/eliminar', comprobarSesion, async (req, res) => {
             );
         }
         //ELIMINAR EL BLOQUEO EN LA API
-        await eliminarBloqueo(req.session.panelToken, idBloqueo);
+        await eliminarBloqueo(req.session.panelToken, idBloqueo,req.ip);
         //VOLVER A LA PANTALLA DE BLOQUEOS
         res.redirect(
             `/trabajador/bloqueos?mensaje=${encodeURIComponent('Bloqueo eliminado correctamente')}`
@@ -1256,24 +1254,23 @@ router.post('/cerrarLocal', comprobarSesion, async (req, res) => {
             });
         }
         //SOLICITAR EL CIERRE DEL LOCAL
-        const resultado = await cerrarLocal(
-            req.session.panelToken,
-            pin
-        );
+        const resultado = await cerrarLocal(req.session.panelToken, pin, req.ip);
         res.render('trabajador/cerrarLocal', {
             resultado,
             error: null
         });
     } catch (error) {
+        //SI EL TOKEN HA CADUCADO, CERRAR LA SESION LOCAL
         if (error.status === 401) {
             return req.session.destroy(() => {
                 res.clearCookie('mesalista.sid');
-                res.redirect('/trabajador/iniciarSesion');
+                return res.redirect('/trabajador/iniciarSesion');
             });
         }
-        res.render('trabajador/cerrarLocal', {
+        //MOSTRAR EL ERROR EN LA MISMA PAGINA
+        return res.status(error.status || 500).render('trabajador/cerrarLocal', {
             resultado: null,
-            error: error.message
+            error: error.message || 'No se ha podido cerrar el local.'
         });
     }
 });

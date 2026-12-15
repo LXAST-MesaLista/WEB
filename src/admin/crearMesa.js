@@ -1,9 +1,10 @@
+//DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
+const { API_URL, fetch } = require('../conexionAPI');
+
 //LA FUNCION ES ASINCRONA PORQUE VA A COMUNICARSE CON OTRO SERVIDOR
 //FUNCION cerrarLocal QUE UTILIZARÁ SERVIDOR.JS
-
 //ESTA CLASE PERMITE AL ADMIN CREAR MESAS EN LA SALA
 async function crearMesa(token, datos, ip) {
-    const { API_URL, fetch } = require('../conexionAPI');
     const cabeceras = {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${token}`,
@@ -16,13 +17,11 @@ async function crearMesa(token, datos, ip) {
     });
     const resultado = await respuesta.json();
     if (!respuesta.ok) {
-        const error = new Error(
-            resultado.error?.message || 'Error al crear la mesa'
-        );
+        //CON LA ? DE resultado.error? NOS ASEGURAMOS Q NO HAYA ERROR EN EL CASO DE Q NO EXISTA resultado.error
+        const error = new Error(resultado.error?.message || 'Error al crear la mesa');
         error.status = respuesta.status;
         error.code = resultado.error?.code;
         error.field = resultado.error?.field;
-
         throw error;
     }
     return resultado;

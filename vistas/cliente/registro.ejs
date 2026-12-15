@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Registro - MesaLista</title>
+    <title>Registro</title>
     <link rel="icon" href="/imagenes/logoMesaLista.svg"/>
     <link rel="stylesheet" href="/styles.css">
     <link rel="stylesheet" href="/generica.css">
@@ -48,7 +48,9 @@
             <div class="titulo">
                 <h1>Crear una cuenta en MesaLista</h1>
             </div>
-
+            <% if (typeof error !== 'undefined' && error) { %>
+                <p class="mensaje"><%= error %></p>
+            <% } %>
             <div class="datos">
                 <form action="/registro" method="POST">
 

@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mi perfil - MesaLista</title>
+    <title>Mi perfil</title>
     <link rel="icon" href="/imagenes/logoMesaLista.svg"/>
     <link rel="stylesheet" href="/styles.css">
     <link rel="stylesheet" href="/generica.css">
@@ -58,47 +58,14 @@
             </div>
         </nav>
     </header>
-<!--
-    <main>
-        <section>
-            <div class="titulo">
-                <h1>Mi perfil</h1>
-            </div>
-
-            <p>Bienvenido, <%= usuario.name %></p>
-
-            <h2>Datos de tu cuenta</h2>
-
-            <p><strong>ID:</strong> <%= usuario.id %></p>
-            <p><strong>Nombre:</strong> <%= usuario.name %></p>
-            <p><strong>Correo:</strong> <%= usuario.email %></p>
-            <p><strong>Teléfono:</strong> <%= usuario.phone || 'No disponible' %></p>
-
-            <form action="/modificarPerfil" method="GET">
-                <button type="submit">Modificar perfil</button>
-            </form>
-
-            <form action="/cerrarSesion" method="POST">
-                <button type="submit">Cerrar sesión</button>
-            </form>
-
-            <br>
-
-           
-            <form action="/eliminarCuenta" method="POST" onsubmit="return confirm('¿Estás seguro de que quieres eliminar tu cuenta? Esta acción no se puede deshacer.');">
-                <label for="password">Introduce tu contraseña para confirmar:</label>
-                <input type="password" id="password" name="password" required>
-                <button type="submit">Eliminar mi cuenta</button>
-            </form>
-        </section>
-    </main>
--->
-
     <main>
     <section class="centro">
         <div class="titulo">
             <h1>Mi perfil</h1>
         </div>
+        <% if (typeof error !== 'undefined' && error) { %>
+            <p class="mensaje"><%= error %></p>
+        <% } %>
 
         <div class="tarjeta">
             <h2 class="bienvenida">Bienvenido, <%= usuario.name %></h2>

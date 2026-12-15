@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mi perfil - MesaLista</title>
+    <title>Mi perfil</title>
 
     <link rel="icon" href="/imagenes/logoMesaLista.svg"/>
     <link rel="stylesheet" href="/styles.css">
@@ -49,7 +49,9 @@
             <div class="titulo">
                 <h1>Mi perfil</h1>
             </div>
-
+            <% if (typeof error !== 'undefined' && error) { %>
+                <p class="mensaje"><%= error %></p>
+            <% } %>
             <div class="tarjeta">
                 <h2 class="bienvenida">Bienvenido, <%= usuario.name %></h2>
 

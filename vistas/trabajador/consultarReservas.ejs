@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Agenda de reservas - MesaLista</title>
+    <title>Agenda de reservas</title>
 
     <link rel="icon" href="/imagenes/logoMesaLista.svg"/>
     <link rel="stylesheet" href="/styles.css">
@@ -40,6 +40,9 @@
                 <h1>Agenda de reservas</h1>
                 <p>Consulta y gestiona las reservas del restaurante.</p>
             </div>
+            <% if (typeof error !== 'undefined' && error) { %>
+                <p class="mensaje"><%= error %></p>
+            <% } %>
             <!-- FILTROS Y EXPORTACIÓN -->
             <div class="tarjeta">
                 <h2>Consultar reservas</h2>
@@ -57,7 +60,7 @@
                             <button type="submit">Consultar reservas</button>
                         </div>
                     </form>
-                    <hr>
+                    <br><br><br>
                     <h2>Exportar agenda</h2>
                     <form action="/trabajador/reservas/exportarExcel" method="GET">
                         <label for="fechaExportacion">Fecha que quieres exportar:</label>
@@ -70,7 +73,7 @@
                     </form>
                 </div>
             </div>
-            <h5> </h5>
+            <br><br><br>
             <!-- RESULTADOS -->
             <div class="titulo"> <h2>Resultados de la consulta</h2> </div>
             <% if (reservas.length === 0) { %>
@@ -84,7 +87,7 @@
                         <h2>Reserva #<%= reserva.id %></h2>
                         <!-- DATOS PRINCIPALES -->
                         <h3>Información de la reserva</h3>
-                        <p><strong>Fecha</strong> <%= reserva.date %></p>
+                        <p><strong>Fecha:</strong> <%= reserva.date %></p>
                         <p><strong>Hora de inicio:</strong> <%= reserva.time %></p>
                         <p><strong>Hora de finalización:</strong> <%= reserva.end_time %></p>
                         <p><strong>Comensales:</strong> <%= reserva.party %></p>
@@ -118,7 +121,6 @@
                         <hr>
                         <!-- DATOS DE LAS MESAS -->
                         <h3>Información de las mesas</h3>
-                        <p><strong>Vinculada a una cuenta:</strong> <%= reserva.table || 'No asignada' %></p>
                         <p><strong>Mesas asignadas:</strong></p>
                         <% if (reserva.tables && reserva.tables.length > 0) { %>
                             <ul>
@@ -153,8 +155,10 @@
                         <h3>Ticket</h3>
                         <p><strong>¿Tiene ticket?</strong> <%= reserva.has_ticket ? 'Sí' : 'No' %></p>
                         <% if (reserva.has_ticket) { %>
-                            <p>
-                                <a href="/trabajador/reservas/<%= reserva.id %>/ticket"> Ver ticket y código QR </a>
+                            <p class="botones">
+                                <a href="/trabajador/reservas/<%= reserva.id %>/ticket">
+                                    <button type="button">Ver ticket y código QR</button>
+                                </a>
                             </p>
                         <% } %>
                         <hr>
@@ -211,23 +215,26 @@
                                     <input type="checkbox" name="early" value="true">
                                     Permitir llegada anticipada
                                 </label>
-                                <br>
+                                <br><br>
                                 <div class="botones">
                                     <button type="submit">Registrar llegada</button>
                                 </div>
                             </form>
+                            <br>
                             <form action="/trabajador/reservas/<%= reserva.id %>/modificarMesas" method="GET">
                                 <input type="hidden" name="date" value="<%= reserva.date %>">
                                 <div class="botones">
                                     <button type="submit">Modificar mesas</button>
                                 </div>
                             </form>
+                            <br>
                             <form action="/trabajador/reservas/<%= reserva.id %>/cancelar" method="POST"
                                 onsubmit="return confirm('¿Seguro que quieres cancelar esta reserva?');">
                                 <label>
                                     <input type="checkbox" name="refund" value="false">
                                     No devolver la señal
                                 </label>
+                                <br><br>
                                 <div class="botones">
                                     <button type="submit">Cancelar reserva</button>
                                 </div>
@@ -239,25 +246,27 @@
                             <hr>
                             <h3>Modificar número de comensales</h3>
                             <p><strong>Comensales actuales:</strong> <%= reserva.party %></p>
-                            <form action="/trabajador/reservas/<%= reserva.id %>/anadirComensales" method="POST">
-                                <label for="party-<%= reserva.id %>">
-                                    Nuevo número total de comensales:
-                                </label>
-                                <br>
-                                <input type="number" id="party-<%= reserva.id %>" name="party" min="1" value="<%= reserva.party %>" required>
-                                <br><br>
-                                <div class="botones">
-                                    <button type="submit">Actualizar comensales</button>
-                                </div>
-                            </form>
-                            <form action="/trabajador/reservas/<%= reserva.id %>/modificarMesas" method="GET">
+                            <div class="datos">
+                                <form action="/trabajador/reservas/<%= reserva.id %>/anadirComensales" method="POST" class="bot">
+                                    <label for="party-<%= reserva.id %>">
+                                        Nuevo número total de comensales:
+                                    </label>
+                                    <br>
+                                    <input type="number" id="party-<%= reserva.id %>" name="party" min="1" value="<%= reserva.party %>" required>
+                                    <br><br>
+                                    <div class="botones">
+                                        <button type="submit">Actualizar comensales</button>
+                                    </div>
+                                </form>
+                            </div>
+                            <form action="/trabajador/reservas/<%= reserva.id %>/modificarMesas" method="GET" class="bot">
                                 <input type="hidden" name="date" value="<%= reserva.date %>">
 
                                 <div class="botones">
                                     <button type="submit">Modificar mesas</button>
                                 </div>
                             </form>
-                            <form action="/trabajador/reservas/<%= reserva.id %>/finalizar" method="POST">
+                            <form action="/trabajador/reservas/<%= reserva.id %>/finalizar" method="POST" class="bot">
                                 <div class="botones">
                                     <button type="submit">Finalizar reserva</button>
                                 </div>

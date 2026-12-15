@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sentar clientes - MesaLista</title>
+    <title>Sentar clientes</title>
 
     <link rel="icon" href="/imagenes/logoMesaLista.svg"/>
     <link rel="stylesheet" href="/styles.css">
@@ -45,6 +45,9 @@
                 <h1>Sentar clientes sin reserva</h1>
                 <p>Consulta las mesas disponibles y selecciona dónde acomodar al grupo.</p>
             </div>
+            <% if (typeof error !== 'undefined' && error) { %>
+                <p class="mensaje"><%= error %></p>
+            <% } %>
             <!-- CONSULTAR NÚMERO DE COMENSALES -->
             <div class="tarjeta">
                 <h2>¿Cuántos comensales han llegado?</h2>
@@ -60,6 +63,7 @@
             </div>
             <% if (mesas) { %>
                 <!-- RESULTADOS -->
+                <br><br>
                 <div class="titulo">
                     <h2>Mesas disponibles para <%= comensales %> comensales</h2>
                     <p>

@@ -1,10 +1,11 @@
+//DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
+const { API_URL, fetch } = require('../conexionAPI');
+
 //LA FUNCION ES ASINCRONA PORQUE VA A COMUNICARSE CON OTRO SERVIDOR
 //FUNCION separarMesaReserva QUE UTILIZARÁ SERVIDOR.JS
 
 //ESTA CLASE PERMITE PERMITE EXTRAER UN ARCHIVO CSV CON EL RESUMEN DE LAS RESERVAS PARA UNA FECHA DETERMINADA
-async function consultarBloqueos(token, fecha) {
-    //DIRECCION DE LA API DEL SERVIDOR MESALISTA
-    const { API_URL, fetch } = require('../conexionAPI');
+async function consultarBloqueos(token, fecha,ip) {
     //CONSTRUIR LOS PARAMETROS DE LA CONSULTA
     const parametros = new URLSearchParams();
     if (fecha) {
@@ -16,7 +17,8 @@ async function consultarBloqueos(token, fecha) {
         {
             method: 'GET',
             headers: {
-                'Authorization': `Bearer ${token}`
+                'Authorization': `Bearer ${token}`,
+                'X-Forwarded-For': ip
             }
         }
     );
@@ -24,9 +26,8 @@ async function consultarBloqueos(token, fecha) {
     const resultado = await respuesta.json();
     //COMPROBAR SI HA HABIDO ALGUN ERROR
     if (!respuesta.ok) {
-        const error = new Error(
-            resultado.error?.message || 'Error al consultar los bloqueos'
-        );
+        //CON LA ? DE resultado.error? NOS ASEGURAMOS Q NO HAYA ERROR EN EL CASO DE Q NO EXISTA resultado.error
+        const error = new Error(resultado.error?.message || 'Error al consultar los bloqueos');
         error.status = respuesta.status;
         error.code = resultado.error?.code;
         throw error;

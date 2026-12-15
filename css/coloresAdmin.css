@@ -20,6 +20,11 @@
     color: #F5F0E8;
 }
 
+.botonesPequeños button{
+    background-color: #294854;
+    border: 1px solid #203B45;
+}
+
 /* MENÚ MÓVIL */
 .paginaAdmin #botonMenu span {
     background-color: #F5F0E8;
@@ -44,9 +49,9 @@
 }
 
 /* CAMPOS DE FORMULARIO */
-.paginaAdmin .datos input,
-.paginaAdmin .datos select,
-.paginaAdmin .datos textarea {
+.paginaAdmin input,
+.paginaAdmin select,
+.paginaAdmin textarea {
     background-color: #EAF0F2;
     border: 1px solid #A8BEC4;
     color: #263F47;
@@ -58,6 +63,10 @@
     background-color: #294854;
     border: 1px solid #203B45;
     color: #F5F0E8;
+}
+
+.paginaAdmin .datos{
+    border-top: 1px solid #A8BEC4;
 }
 
 /* PIE DE PÁGINA */
@@ -88,6 +97,12 @@
     border: 1px solid #203B45;
     color: #F5F0E8;
 }
+
+.paginaAdmin .tarjetaAncha{
+    width: min(1100px, 95vw);
+    max-width: none;
+}
+
 
 /* TABLAS */
 .paginaAdmin .tarjeta table {
@@ -121,4 +136,58 @@
 .paginaAdmin .ficha-mesa h3,
 .paginaAdmin .formulario-mesa h2 {
     color: #263F47;
+}
+
+
+
+.fichaMesa {
+    max-width: 100%;
+
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 0.75rem 1.5rem;
+}
+
+/* Títulos y mensajes: ocupan toda la fila */
+.fichaMesa h2,
+.fichaMesa h3,
+.fichaMesa .sin-datos {
+    grid-column: 1 / -1;
+}
+
+.fichaMesa h2 {
+    margin: 0;
+}
+
+/* Cada sección nueva, con línea de separación */
+.fichaMesa h3 {
+    margin: 0.75rem 0 0;
+    padding-top: 1.25rem;
+    border-top: 1px solid rgba(0, 0, 0, 0.12);
+    font-size: 1.1rem;
+}
+
+/* Cada dato: recuadro suave */
+.fichaMesa p:not(.sin-datos) {
+    margin: 0;
+    padding: 0.75rem 1rem;
+    background: rgba(0, 0, 0, 0.04);
+    border-radius: 1rem;
+
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    overflow-wrap: anywhere;
+}
+
+/* Nombre del dato: en negrita */
+.fichaMesa p strong {
+    font-size: 0.95rem;
+    font-weight: 700;
+    opacity: 1;
+}
+
+/* Información: letra normal */
+.fichaMesa p span {
+    font-weight: 400;
 }

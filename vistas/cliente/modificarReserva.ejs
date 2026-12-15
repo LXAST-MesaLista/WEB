@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Modificar reserva - MesaLista</title>
+    <title>Modificar reserva</title>
 
     <link rel="icon" href="/imagenes/logoMesaLista.svg"/>
     <link rel="stylesheet" href="/styles.css">
@@ -64,6 +64,9 @@
             <div class="titulo">
                 <h1>Modificar reserva</h1>
             </div>
+            <% if (typeof error !== 'undefined' && error) { %>
+                <p class="mensaje"><%= error %></p>
+            <% } %>
             <div class="datos">
                 <form action="/modificarReserva/<%= reserva.id %>" method="POST">
                     <label for="fecha">Fecha:</label>
@@ -95,7 +98,7 @@
                     <br>
                     <label for="nota">Nota adicional:</label>
                     <br>
-                    <textarea id="nota" name="note" maxlength="200" rows="3" class="nota-reserva"><%= reserva.note || '' %></textarea>
+                    <textarea id="nota" name="note" maxlength="200" rows="3" class="nota-reserva" placeholder="Indica alergias, intolerancias o cualquier otra necesidad..."><%= reserva.note || '' %></textarea>
                     <br><br>
                     <label>
                         <input type="checkbox" name="consent" value="true" class="consentimiento"
@@ -106,7 +109,7 @@
                     <div class="botones">
                         <button type="submit">Guardar cambios</button>
                         <a href="/misReservas">
-                            <button type="button">Volver a mis reservas</button>
+                            <button type="button">Volver a Mis reservas</button>
                         </a>
                     </div>
 

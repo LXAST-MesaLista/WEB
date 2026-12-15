@@ -80,10 +80,8 @@
             </div>
             <h5> </h5>
             <% if (error) { %>
-                <div class="tarjeta">
                     <h2>Error al consultar las estadísticas</h2>
                     <p><%= error %></p>
-                </div>
             <% } %>
             <% if (estadisticas) { %>
                 <h2>Periodo consultado</h2>
@@ -240,7 +238,7 @@
                                             <td><%= franja.reservations %></td>
                                             <td><%= franja.people %></td>
                                             <td><%= franja.capacity %></td>
-                                            <td><%= (franja.occupancy * 100).toFixed(1) %>%</td>
+                                            <td><%= franja.occupancy != null ? franja.occupancy.toFixed(1) + '%' : '—' %></td>
                                         </tr>
                                     <% }) %>
                                 </tbody>

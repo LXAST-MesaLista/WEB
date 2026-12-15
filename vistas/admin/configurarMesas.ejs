@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Configurar mesas - MesaLista</title>
+    <title>Configurar mesas</title>
 
     <link rel="icon" href="/imagenes/logoMesaLista.svg"/>
     <link rel="stylesheet" href="/styles.css">
@@ -58,15 +58,16 @@
         </section>
 
         <!-- CREAR UNA MESA -->
-                <h2>Crear una mesa</h2>
+                
                 <% if (typeof mensaje !== 'undefined' && mensaje) { %>
-                    <p class="mensaje-mesa exito"><%= mensaje %></p>
+                    <p class="mensaje"><%= mensaje %></p>
                 <% } %>
                 <% if (typeof error !== 'undefined' && error) { %>
-                    <p class="mensaje-mesa error"><%= error %></p>
+                    <p class="mensaje"><%= error %></p>
                 <% } %>
                 <section class="centro">
                         <div class="tarjeta">
+                            <h2>Crear una mesa</h2>
                             <div class="datos">
                                 <form action="/admin/mesas" method="POST" class="formulario-ancho">                                    
                                     <label for="number">Número de la mesa</label>
@@ -88,7 +89,8 @@
                                     <label>
                                         <input type="checkbox" name="join_only">
                                         Mesa auxiliar (solo para unir)
-                                    </label>                            
+                                    </label>   
+                                    <br><br>                         
                                     <div class="botones">
                                         <button type="submit">Crear mesa</button>
                                     </div>
@@ -193,11 +195,11 @@
         </section>
 
         <!-- FICHA DE INFORMACIÓN DE LA MESA -->
-        <section class="ficha-mesa" id="fichaMesa">
+        <section class="tarjeta fichaMesa" id="fichaMesa">
             <h2>Información de la mesa</h2>
             <p class="sin-datos"> Selecciona una mesa del plano o de las mesas auxiliares para consultar su configuración. </p>
         </section>
-
+        <br>
         <!-- LISTADO DE TODAS LAS MESAS -->
         <div class="tarjeta">
             <h2>Todas las mesas</h2>
@@ -229,15 +231,17 @@
                                 <td> <%= mesa.join_only ? 'Auxiliar' : 'Normal' %> </td>
                                 <td> <%= mesa.active ? 'Activa' : 'Inactiva' %> </td>
                                 <td>
-                                    <button type="button" data-mesa-id="<%= mesa.id %>">
-                                        Ver información
-                                    </button>
-                                    <button type="button" data-modificar-mesa-id="<%= mesa.id %>">
-                                        Modificar
-                                    </button>
-                                    <form action="/admin/mesas/<%= mesa.id %>/eliminar" method="POST" onsubmit="return confirm('¿Estás seguro de que quieres eliminar esta mesa? Esta acción no se puede deshacer.');">
-                                        <button type="submit">Eliminar</button>
-                                    </form>
+                                    <div class="botonesPequeños">
+                                        <button type="button" data-mesa-id="<%= mesa.id %>">
+                                            Ver información
+                                        </button>
+                                        <button type="button" data-modificar-mesa-id="<%= mesa.id %>">
+                                            Modificar
+                                        </button>
+                                        <form action="/admin/mesas/<%= mesa.id %>/eliminar" method="POST" onsubmit="return confirm('¿Estás seguro de que quieres eliminar esta mesa? Esta acción no se puede deshacer.');">
+                                            <button type="submit">Eliminar</button>
+                                        </form>
+                                    </div>
                                 </td>
                             </tr>
                         <% }) %>
@@ -245,12 +249,13 @@
                 </table>
             <% } %>
         </div>
+        <br>
         <!-- FORMULARIO PARA MODIFICAR UNA MESA -->
         <section class="centro" id="seccionModificarMesa">
             <div class="tarjeta">
                 <h2>Modificar mesa</h2>
                 <div class="datos">  
-                    <p id="identificadorMesaModificar"></p>
+                    <p id="identificadorMesaModificar" style="display: none;"></p>
                     <form id="formularioModificarMesa" method="POST">
                         <label for="modificarNumber">Número de mesa</label>
                         <input type="number" id="modificarNumber" name="number" min="1" required>                    
@@ -268,6 +273,7 @@
                         Mesa activa
                         <input type="checkbox" id="modificarJoinOnly" name="join_only">
                         Mesa auxiliar
+                        <br><br><br>
                         <div class="botones">
                             <button type="submit">Guardar cambios</button>
                             <button type="button" id="cancelarModificarMesa">Cancelar</button>
@@ -524,6 +530,5 @@
             seccionModificarMesa.hidden = true;
         });
     </script>
-    <script src="/src/cliente/index.js"></script>
 </body>
 </html>

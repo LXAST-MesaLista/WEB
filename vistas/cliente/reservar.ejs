@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Reservar mesa - MesaLista</title>
+    <title>Reservar mesa</title>
     <link rel="icon" href="/imagenes/logoMesaLista.svg"/>
     <link rel="stylesheet" href="/styles.css">
     <link rel="stylesheet" href="/generica.css">
@@ -18,52 +18,59 @@
             </a>
             <h1>MesaLista</h1>
         </div>
-
         <button id="botonMenu">
             <span></span>
             <span></span>
             <span></span>
         </button>
-
         <div class="botones">
             <a href="/reservar">
                 <button type="button">Reservar</button>
             </a>
-
-            <a href="/misReservas">
-                <button type="button">Mis reservas</button>
-            </a>
-
-            <a href="/miPerfil">
-                <button type="button">Mi perfil</button>
-            </a>
-
-            <a href="/solicitarReservaGrupo">
-                <button type="button">Reserva de grupo</button>
-            </a>
-
-            <a href="/misSolicitudesGrupo">
-                <button type="button">Mis solicitudes</button>
-            </a>
-
-            <a href="/vincularReserva">
-                <button type="button">Vincular reserva</button>
-            </a>
-
-            <form action="/cerrarSesion" method="POST">
-                <button type="submit">Cerrar sesión</button>
-            </form>
+            <% if (typeof usuarioAutenticado !== 'undefined' && usuarioAutenticado) { %>
+                <a href="/misReservas">
+                    <button type="button">Mis reservas</button>
+                </a>
+                <a href="/miPerfil">
+                    <button type="button">Mi perfil</button>
+                </a>
+                <a href="/solicitarReservaGrupo">
+                    <button type="button">Reserva de grupo</button>
+                </a>
+                <a href="/misSolicitudesGrupo">
+                    <button type="button">Mis solicitudes</button>
+                </a>
+                <a href="/vincularReserva">
+                    <button type="button">Vincular reserva</button>
+                </a>
+                <form action="/cerrarSesion" method="POST">
+                    <button type="submit">Cerrar sesión</button>
+                </form>
+            <% } else { %>
+                <a href="/misReservas">
+                    <button type="button">Mis reservas</button>
+                </a>
+                <a href="/registro">
+                    <button type="button">Registrarse</button>
+                </a>
+                <a href="/iniciarSesion">
+                    <button type="button">Iniciar sesión</button>
+                </a>
+            <% } %>
         </div>
     </nav>
 </header>
 
 <body>
-
     <main>
         <section class="centro">
+            <% if (typeof error !== 'undefined' && error) { %>
+                <p class="mensaje"><%= error %></p>
+            <% } %>
             <div class="titulo">
                 <h1>Reservar una mesa</h1>
                 <p>Indica cuándo quieres venir y cuántas personas seréis.</p>
+                <p>Si quieres realizar una reserva de mas de 10 comensales debe ir a "Reserva de grupo"</p>
             </div>
             <!-- CONSULTAR DISPONIBILIDAD -->
             <div class="tarjeta">
@@ -73,7 +80,7 @@
                         <label for="fecha">Fecha:</label>
                         <input type="date" id="fecha" name="fecha" value="<%= fecha || '' %>" required>
                         <label for="comensales">Número de comensales:</label>
-                        <input type="number" id="comensales" name="comensales" min="1" value="<%= comensales || 2 %>" required>
+                        <input type="number" id="comensales" name="comensales" min="1" max="10" value="<%= comensales || 2 %>" required>
                         <div class="botones">
                             <button type="submit">Consultar disponibilidad</button>
                         </div>
@@ -86,33 +93,42 @@
                 <div class="tarjeta">
                     <h2>Horarios disponibles</h2>
                     <% if (horarios.length > 0) { %>
-                        <% horarios.forEach(hora => { %>
-                            <div class="datos">
-                                <form action="/confirmarReserva" method="POST">
-                                    <input type="hidden" name="fecha" value="<%= fecha %>">
-                                    <input type="hidden" name="comensales" value="<%= comensales %>">
-                                    <input type="hidden" name="hora" value="<%= hora %>">
-                                    <h2>Horario: <%= hora %></h2>
-                                    <h3>Opciones adicionales</h3>
-                                    <p> Si necesitas alguna opción especial de menú o quieres añadir una petición, puedes indicarlo a continuación. </p>
-                                    <% configuracion.menu_options.forEach(opcion => { %>
-                                        <label>
-                                            <input type="checkbox" name="menu_options" value="<%= opcion.id %>" class="opcion-menu">
-                                            <%= opcion.name %>
-                                        </label>
-                                    <% }); %>
-                                    <label for="nota">Nota o petición especial:</label>
-                                    <textarea id="nota" name="note" maxlength="200" rows="3" class="nota-reserva"></textarea>
-                                    <label>
-                                        <input type="checkbox" name="consent" value="true" class="consentimiento">
-                                        Acepto compartir mis preferencias alimentarias con el restaurante.
-                                    </label>
-                                    <div class="botones">
-                                        <button type="submit">Confirmar reserva</button>
-                                    </div>
-                                </form>
+                        <form action="/confirmarReserva" method="POST">
+                            <input type="hidden" name="fecha" value="<%= fecha %>">
+                            <input type="hidden" name="comensales" value="<%= comensales %>">
+                            <label for="hora">Selecciona una hora:</label>
+                            <select id="hora" name="hora" required>
+                                <option value="">Selecciona un horario</option>
+                                <% horarios.forEach(hora => { %>
+                                    <option value="<%= hora %>"><%= hora %></option>
+                                <% }); %>
+                            </select>
+                            <h3>Opciones adicionales</h3>
+                            <p> Si necesitas alguna opción especial de menú o quieres añadir una petición, puedes indicarlo a continuación. </p>
+                            <% configuracion.menu_options.forEach(opcion => { %>
+                                <label>
+                                    <input type="checkbox" name="menu_options" value="<%= opcion.id %>" class="opcion-menu">
+                                    <%= opcion.name %>
+                                </label>
+                                <br>
+                            <% }); %>
+                            <br>
+                            <label for="nota">Nota o petición especial:</label>
+                            <br><br>
+                            <textarea id="nota" name="note" maxlength="200"
+                                rows="3" placeholder="Indica alergias, intolerancias o cualquier otra necesidad..." class="nota-reserva"></textarea>
+                            <br><br>
+                            <label>
+                                <input type="checkbox" name="consent" value="true"
+                                    class="consentimiento">
+                                Acepto compartir mis preferencias alimentarias con el restaurante.
+                            </label>
+                            <br><br>
+                            <div class="botones">
+                                <button type="submit">Confirmar reserva</button>
                             </div>
-                        <% }); %>
+
+                        </form>
                     <% } else { %>
                         <p>No hay horarios disponibles para esta fecha.</p>
                     <% } %>
@@ -136,7 +152,7 @@
                     <% } %>
                 </div>
             <% } %>
-            <h5> </h5>
+            <br><br>
             <div class="botones">
                 <a href="/">
                     <button type="button">Volver al inicio</button>

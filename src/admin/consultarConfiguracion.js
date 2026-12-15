@@ -1,9 +1,10 @@
+//DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
+const { API_URL, fetch } = require('../conexionAPI');
+
 //LA FUNCION ES ASINCRONA PORQUE VA A COMUNICARSE CON OTRO SERVIDOR
 //FUNCION cerrarDia QUE UTILIZARÁ SERVIDOR.JS
-
 //ESTA CLASE PERMITE AL ADMIN VER LA CONFIGURACION DEL RESTAURANTE
 async function consultarConfiguracion(token, ip) {
-    const { API_URL, fetch } = require('../conexionAPI');
     const respuesta = await fetch(`${API_URL}/api/v1/admin/settings`, {
         method: 'GET',
         headers: {
@@ -13,9 +14,8 @@ async function consultarConfiguracion(token, ip) {
     });
     const resultado = await respuesta.json();
     if (!respuesta.ok) {
-        const error = new Error(
-            resultado.error?.message || 'Error al consultar la configuración.'
-        );
+        //CON LA ? DE resultado.error? NOS ASEGURAMOS Q NO HAYA ERROR EN EL CASO DE Q NO EXISTA resultado.error
+        const error = new Error(resultado.error?.message || 'Error al consultar la configuración.');
         error.status = respuesta.status;
         error.code = resultado.error?.code;
         error.field = resultado.error?.field;

@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Configurar horarios - MesaLista</title>
+    <title>Configurar horarios</title>
 
     <link rel="icon" href="/imagenes/logoMesaLista.svg"/>
     <link rel="stylesheet" href="/styles.css">
@@ -93,9 +93,9 @@
                                             <% }) %>
                                         </select>
                                     </td>
-                                    <td> <input type="time" class="hora-apertura" value="<%= franja.open %>" required> </td>
-                                    <td> <input type="time" class="hora-cierre" value="<%= franja.close %>" required> </td>
-                                    <td> <button type="button" class="eliminar-franja">Eliminar</button> </td>
+                                    <td> <input type="time" class="hora-apertura" value="<%= franja.open %>" style="border-radius: 0.5rem; padding: 0.5rem;" required> </td>
+                                    <td> <input type="time" class="hora-cierre" value="<%= franja.close %>" style="border-radius: 0.5rem; padding: 0.5rem;" required> </td>
+                                    <td> <div class="botonesPequeños"> <button type="button">Eliminar</button> </div> </td>
                                 </tr>
                             <% }) %>
                         </tbody>
@@ -106,19 +106,21 @@
                     </div>
                 </form>
             </div>
-            <h5> </h5>
+            <br><br>
             <div class="tarjeta">
                 <h2>Cerrar un día</h2>
-                <p>Selecciona la fecha en la que el restaurante permanecerá cerrado.</p>
                 <form action="/admin/horarios/cerrar" method="POST" class="datos">
+                    <p>Selecciona la fecha en la que el restaurante permanecerá cerrado.</p>
+                    <br>
                     <label for="fecha">Fecha:</label>
                     <input type="date" id="fecha" name="fecha" min="<%= new Date().toLocaleDateString('en-CA') %>" required>
+                    <br>
                     <div class="botones">
                         <button type="submit">Cerrar día</button>
                     </div>
                 </form>
             </div>
-            <h5> </h5>
+            <br><br>
             <div class="tarjeta">
                 <h2>Días cerrados</h2>
                 <% if (diasCerrados && diasCerrados.length > 0) { %>

@@ -1,8 +1,9 @@
+//DIRECCION DE LA API DEL SERVIDOR MESALISTA
+const { API_URL, fetch } = require('../conexionAPI');
+
 //LA FUNCION ES ASINCRONA PORQUE VA A COMUNICARSE CON OTRO SERVIDOR
 //FUNCION cerrarSesion QUE UTILIZARÁ SERVIDOR.JS
 async function cerrarSesion(token, ip) {
-    //DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
-    const { API_URL, fetch } = require('../conexionAPI');
     //CABECERAS DE LA PETICIÓN
     const cabeceras = {
         'Authorization': `Bearer ${token}`,
@@ -18,8 +19,7 @@ async function cerrarSesion(token, ip) {
     );
     //COMPROBAR SI EL CIERRE DE SESIÓN HA SIDO CORRECTO
     if (!respuesta.ok) {
-        const error = new Error('Error al cerrar sesión en Azure');
-
+        const error = new Error('Error al cerrar sesión');
         error.status = respuesta.status;
         throw error;
     }
