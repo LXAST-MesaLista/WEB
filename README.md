@@ -4,6 +4,10 @@ Web de clientes y panel del restaurante de MesaLista, hecha con **Node.js, Expre
 plantillas EJS**, detrás de **nginx**. No tiene base de datos: todo lo pide al servidor
 por su API `/api/v1`.
 
+La web se desarrolló aparte, en el repositorio de Miguel Martorell
+[maikimartorell/WebMesalista](https://github.com/maikimartorell/WebMesalista), y
+después se integró en este repositorio.
+
 | Parte | Repositorio |
 |---|---|
 | API REST, base de datos y nginx | [Servidor](https://github.com/LXAST-MesaLista/Servidor) |
