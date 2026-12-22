@@ -1,16 +1,11 @@
-//////////////////////////////////////////////////////////////////////////////////
-//CONEXIÓN CON LA API DE MESALISTA
-//////////////////////////////////////////////////////////////////////////////////
-//TODOS LOS ARCHIVOS DE src/ (registro.js, crearReserva.js, consultarMesas.js...) HACEN
-//    const { API_URL, fetch } = require('../conexionAPI');
-//Y SIGUEN LLAMANDO A fetch(`${API_URL}/api/v1/...`) IGUAL QUE ANTES. ESTE fetch:
-// - SACA LA DIRECCIÓN DE LA API DE config/config.json (api.base_url) O DE LA VARIABLE API_URL
-// - AÑADE X-Forwarded-For (IP DEL NAVEGADOR) Y X-Forwarded-Proto (http/https): LA API
-//   SOLO ACEPTA PETICIONES QUE HAN LLEGADO POR HTTPS Y LIMITA LOS INTENTOS POR IP
-// - SI LA API NO RESPONDE, LANZA UN ERROR CON status 503 Y UN MENSAJE EN ESPAÑOL
-// - SI LA RESPUESTA NO ES JSON (204, PÁGINA DE ERROR DE NGINX...), json() NO FALLA
-// - SI LA API RESPONDE 401 (TOKEN CADUCADO), BORRA ESE TOKEN DE LA SESIÓN PARA QUE LA
-//   SIGUIENTE PÁGINA PIDA INICIAR SESIÓN OTRA VEZ
+//TODOS LOS ARCHIVOS DE src/ (registro.js, crearReserva.js, consultarMesas.js...) HACEN:
+//const { API_URL, fetch } = require('../conexionAPI')
+//CREAMOS UN FETCH PARA AÑADIR CABECERAS ESTE fetch:
+//SACA LA DIRECCIÓN DE LA API DE config/config.json (api.base_url) O DE LA VARIABLE API_URL
+//AÑADE X-Forwarded-For (IP DEL NAVEGADOR) Y X-Forwarded-Proto (http/https): LA API SOLO ACEPTA PETICIONES QUE HAN LLEGADO POR HTTPS Y LIMITA LOS INTENTOS POR IP
+//SI LA API NO RESPONDE, LANZA UN ERROR CON status 503 Y UN MENSAJE
+//SI LA RESPUESTA NO ES JSON (204, PÁGINA DE ERROR DE NGINX...), json() NO FALLA
+//SI LA API RESPONDE 401 (TOKEN CADUCADO), BORRA ESE TOKEN DE LA SESIÓN PARA QUE LA SIGUIENTE PÁGINA PIDA INICIAR SESIÓN OTRA VEZ
 const fs = require('fs');
 const path = require('path');
 const { AsyncLocalStorage } = require('async_hooks');
@@ -23,7 +18,6 @@ function leerDireccionAPI() {
             const configuracion = JSON.parse(
                 fs.readFileSync(path.join(__dirname, '..', 'config', 'config.json'), 'utf8')
             );
-            //"api": "http://127.0.0.1:8091/api/v1" (LA QUE ESCRIBE instalar.sh) O "api": { "base_url": ... }
             direccion = typeof configuracion.api === 'string'
                 ? configuracion.api
                 : configuracion.api?.base_url;
@@ -31,7 +25,7 @@ function leerDireccionAPI() {
             //SIN config.json SE USA LA DIRECCIÓN POR DEFECTO
         }
     }
-    //EL CÓDIGO YA AÑADE /api/v1 A CADA RUTA, ASÍ QUE SE QUITA SI VIENE EN LA CONFIGURACIÓN
+    //EL CÓDIGO YA AÑADE /api/v1 A CADA RUTA, ASÍ QUE SE LO QUITAMOS SI VIENE EN LA CONFIGURACIÓN
     return (direccion || 'http://127.0.0.1:8091')
         .replace(/\/+$/, '')
         .replace(/\/api\/v1$/, '');
@@ -42,10 +36,10 @@ const API_URL = leerDireccionAPI();
 //TIEMPO MÁXIMO DE ESPERA A LA API
 const TIEMPO_MAXIMO_MS = 15000;
 
-//GUARDA LA PETICIÓN DEL NAVEGADOR QUE SE ESTÁ ATENDIENDO, PARA SABER SU IP Y SU SESIÓN
+//GUARDA LA PETICIÓN DEL NAVEGADOR QUE SE ESTA ATENDIENDO PARA SABER SU IP Y SU SESIÓN
 const peticionActual = new AsyncLocalStorage();
 
-//MIDDLEWARE PARA servidor.js: SE PONE DESPUÉS DE express-session
+//FUNCION PARA servidor.js: SE PONE DESPUES DE express-session
 function recordarPeticion(req, res, next) {
     peticionActual.run(req, next);
 }
@@ -90,12 +84,13 @@ class RespuestaAPI {
 }
 
 //fetch HACIA LA API DE MESALISTA
+//AQUI AÑADIMOS LAS CABECERAS X-Forwardeed-For y X-Forwarded-Proto
 async function fetchAPI(url, opciones = {}) {
     const req = peticionActual.getStore();
     const cabeceras = { ...(opciones.headers || {}) };
-
     if (req) {
-        //IP Y PROTOCOLO CON LOS QUE HA LLEGADO EL NAVEGADOR (CON trust proxy, LOS QUE INDICA NGINX)
+        //IP Y PROTOCOLO CON LOS QUE HA LLEGADO EL NAVEGADOR
+        
         cabeceras['X-Forwarded-For'] = req.ip;
         cabeceras['X-Forwarded-Proto'] = req.protocol;
     } else if (cabeceras['X-Forwarded-For'] == null) {
@@ -115,12 +110,9 @@ async function fetchAPI(url, opciones = {}) {
         error.status = 503;
         error.code = 'api_no_disponible';
         error.cause = causa;
-        console.error(`API ${opciones.method || 'GET'} ${url}:`, causa.message);
         throw error;
     }
-
     const contenido = Buffer.from(await respuesta.arrayBuffer());
-
     //TOKEN CADUCADO O CERRADO EN OTRO SITIO: SE OLVIDA EN LA SESIÓN DE LA WEB
     if (respuesta.status === 401 && req?.session) {
         const autorizacion = cabeceras['Authorization'] || cabeceras['authorization'] || '';
@@ -137,8 +129,4 @@ async function fetchAPI(url, opciones = {}) {
     return new RespuestaAPI(respuesta.status, respuesta.headers, contenido);
 }
 
-module.exports = {
-    API_URL,
-    fetch: fetchAPI,
-    recordarPeticion
-};
+module.exports = {API_URL, fetch: fetchAPI, recordarPeticion};

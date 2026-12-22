@@ -68,8 +68,8 @@
             <% if (typeof error !== 'undefined' && error) { %>
                 <p class="mensaje"><%= error %></p>
             <% } %>
-            <div class="tarjeta sin-relleno-superior">
-                <div class="datos sin-borde-superior">
+            <div class="tarjeta sinRellenoSuperior">
+                <div class="datos sinBordeSuperior">
                     <% if (typeof mensaje !== 'undefined') { %>
                         <h2><%= mensaje %></h2>
                         <p>Recuerda que la solicitud debe ser revisada por el restaurante.</p>
@@ -105,18 +105,14 @@
                                     <label for="comensales">Número de comensales:</label>
                                     <br>
                                     <input type="number" id="comensales" name="comensales" min="<%= configuracion.max_party + 1 %>" max="<%= configuracion.max_group_party %>" required>
-                                    <p class="nota-pequena">
+                                    <p class="notaPequena">
                                         Las solicitudes de grupo son para más de
                                         <%= configuracion.max_party %> personas y hasta
                                         <%= configuracion.max_group_party %>.
                                         <%# LA SEÑAL SALE DE LA CONFIGURACIÓN DE LA API (0 = SIN SEÑAL) %>
                                         <% if (configuracion.deposit_per_person > 0) { %>
                                             Si el restaurante acepta la solicitud, deberá pagar una
-                                            señal de <%= configuracion.deposit_per_person %> € por persona
-                                            <% if (configuracion.deposit_hold_min) { %>en los <%= configuracion.deposit_hold_min %> minutos siguientes<% } %>,
-                                            que se descontará de la cuenta.
-                                        <% } else if (configuracion.deposit_per_person === 0) { %>
-                                            Este restaurante no pide señal para las reservas de grupo.
+                                            señal de <%= configuracion.deposit_per_person %> € por persona que se descontará de la cuenta.
                                         <% } %>
                                     </p>
                                     <br>

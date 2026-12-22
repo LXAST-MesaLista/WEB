@@ -45,10 +45,10 @@
                 <p>Escanea el código QR que presenta el cliente para registrar su llegada.</p>
             </div>
             <div class="datos">
-                <!-- ZONA DONDE SE MOSTRARA LA CAMARA -->
-                <div class="lector-qr" id="lectorQR"></div>
+                <!--ZONA DONDE SE MOSTRARA LA CAMARA-->
+                <div class="lectorQR" id="lectorQR"></div>
                 <p id="mensaje"></p>
-                <!-- FORMULARIO PARA ENVIAR EL QR A LA API -->
+                <!-- FORMULARIO PARA ENVIAR EL QR A LA API-->
                 <form id="formularioQR" action="/trabajador/registrarLlegadaQR" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
                     <input type="hidden" id="qr" name="qr">
                 </form>

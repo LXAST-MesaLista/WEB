@@ -80,7 +80,7 @@
                 <h2>Parámetros del servicio</h2>
                 <% if (configuracion && Object.keys(configuracion).length > 0) { %>
                     <form action="/admin/configuracion/modificar" method="POST" id="formConfiguracion"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
-                        <div class="tabla-contenedor">
+                        <div class="tablaContenedor">
                             <table>
                                 <thead>
                                     <tr>
@@ -99,7 +99,7 @@
                                                 <%= descripciones[nombre] || 'Parámetro de configuración del servicio.' %>
                                             </td>
                                             <td>
-                                                <input class="campo-redondeado" type="number" data-parametro="<%= nombre %>" value="<%= valor %>" min="<%= rangos[nombre] ? rangos[nombre][0] : '' %>" max="<%= rangos[nombre] ? rangos[nombre][1] : '' %>" step="any" required>
+                                                <input class="campoRedondeado" type="number" data-parametro="<%= nombre %>" value="<%= valor %>" min="<%= rangos[nombre] ? rangos[nombre][0] : '' %>" max="<%= rangos[nombre] ? rangos[nombre][1] : '' %>" step="any" required>
                                             </td>
                                             <td><%= rangos[nombre] ? rangos[nombre][0] : '-' %></td>
                                             <td><%= rangos[nombre] ? rangos[nombre][1] : '-' %></td>
