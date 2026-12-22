@@ -1,9 +1,7 @@
-/* FONDO GENERAL */
 .paginaAdmin {
     background-color: #EAF0F2;
 }
 
-/* CABECERA */
 .paginaAdmin header {
     background-color: #365B68;
     border-bottom: 1px solid #294854;
@@ -13,7 +11,6 @@
     color: #F5F0E8;
 }
 
-/* BOTONES DE LA CABECERA */
 .paginaAdmin header .botones button {
     background-color: #294854;
     border: 1px solid #203B45;
@@ -25,7 +22,6 @@
     border: 1px solid #203B45;
 }
 
-/* MENÚ MÓVIL */
 .paginaAdmin #botonMenu span {
     background-color: #F5F0E8;
 }
@@ -41,14 +37,12 @@
     }
 }
 
-/* TARJETAS */
 .paginaAdmin .tarjeta {
     background-color: #DCE8EB;
     border: 1px solid #B8CDD2;
     color: #263F47;
 }
 
-/* CAMPOS DE FORMULARIO */
 .paginaAdmin input,
 .paginaAdmin select,
 .paginaAdmin textarea {
@@ -57,7 +51,6 @@
     color: #263F47;
 }
 
-/* BOTONES DE FORMULARIOS Y TARJETAS */
 .paginaAdmin .datos .botones button,
 .paginaAdmin .tarjeta .botones button {
     background-color: #294854;
@@ -69,7 +62,6 @@
     border-top: 1px solid #A8BEC4;
 }
 
-/* PIE DE PÁGINA */
 .paginaAdmin footer {
     background-color: #365B68;
     border-top: 1px solid #294854;
@@ -86,12 +78,10 @@
     color: #F5F0E8;
 }
 
-/* SEPARADORES DE LAS TARJETAS */
 .paginaAdmin .tarjeta hr {
     border-top-color: #B8CDD2;
 }
 
-/* BOTONES GENERALES */
 .paginaAdmin .botones button {
     background-color: #294854;
     border: 1px solid #203B45;
@@ -104,7 +94,6 @@
 }
 
 
-/* TABLAS */
 .paginaAdmin .tarjeta table {
     width: 100%;
     border-collapse: collapse;
@@ -148,7 +137,6 @@
     gap: 0.75rem 1.5rem;
 }
 
-/* Títulos y mensajes: ocupan toda la fila */
 .fichaMesa h2,
 .fichaMesa h3,
 .fichaMesa .sin-datos {
@@ -159,7 +147,6 @@
     margin: 0;
 }
 
-/* Cada sección nueva, con línea de separación */
 .fichaMesa h3 {
     margin: 0.75rem 0 0;
     padding-top: 1.25rem;
@@ -167,7 +154,6 @@
     font-size: 1.1rem;
 }
 
-/* Cada dato: recuadro suave */
 .fichaMesa p:not(.sin-datos) {
     margin: 0;
     padding: 0.75rem 1rem;
@@ -180,14 +166,12 @@
     overflow-wrap: anywhere;
 }
 
-/* Nombre del dato: en negrita */
 .fichaMesa p strong {
     font-size: 0.95rem;
     font-weight: 700;
     opacity: 1;
 }
 
-/* Información: letra normal */
 .fichaMesa p span {
     font-weight: 400;
 }

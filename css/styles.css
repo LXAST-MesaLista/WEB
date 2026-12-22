@@ -1,5 +1,4 @@
-/* LETRA POPPINS SERVIDA POR LA PROPIA WEB (/fuentes, DEL PAQUETE @fontsource/poppins):
-   LA CSP SOLO PERMITE ESTILOS Y LETRAS DE LA PROPIA WEB */
+
 @font-face{ font-family: 'Poppins'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fuentes/poppins-latin-400-normal.woff2') format('woff2'); }
 @font-face{ font-family: 'Poppins'; font-style: normal; font-weight: 500; font-display: swap; src: url('/fuentes/poppins-latin-500-normal.woff2') format('woff2'); }
 @font-face{ font-family: 'Poppins'; font-style: normal; font-weight: 600; font-display: swap; src: url('/fuentes/poppins-latin-600-normal.woff2') format('woff2'); }
@@ -160,55 +159,7 @@ header h1{
     }
 }
 
-/* ===== FOTOS CON MOVIMIENTO ===== */
-/*.fotosMovimiento{
-    --desplazamiento: 50px;
-    padding: 2rem;
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 12px;
-    padding-bottom: 9rem;
-}
 
-.fotosMovimiento img{
-    width: 100%;
-    aspect-ratio: 8 / 10;
-    object-fit: cover;
-    border-radius: 20px;
-    transition: transform 1.5s ease;
-}
-
-.fotosMovimiento img:nth-child(even){
-    transform: translateY(var(--desplazamiento));
-}
-
-.fotosMovimiento.is-visible img:nth-child(odd){
-    transform: translateY(var(--desplazamiento));
-}
-
-.fotosMovimiento.is-visible img:nth-child(even){
-    transform: translateY(0);
-}
-
-@media (min-width: 767px){
-    .fotosMovimiento{
-        --desplazamiento: 100px;
-    }
-}
-
-@media (max-width: 900px){
-    .fotosMovimiento{
-        padding: 1.5rem;
-        padding-bottom: 7rem;
-        gap: 8px;
-    }
-}*/
-
-
-
-
-
-/**//**//**//**//**//**//*/*//*/*//**//***//***/
 @media (max-width: 750px){
 
     #botonMenu{
@@ -298,8 +249,6 @@ footer .botones button{
 }
 
 
-
-/* PRESENTACIÓN PRINCIPAL */
 .presentacion{
     padding: 4rem 8%;
     display: flex;
@@ -338,7 +287,6 @@ footer .botones button{
     margin-top: 1rem;
 }
 
-/* INTRODUCCIÓN ANTES DE LAS FOTOS */
 .introduccion{
     padding: 2.5rem 8% 1rem;
     text-align: center;
@@ -360,7 +308,6 @@ footer .botones button{
     line-height: 1.7;
 }
 
-/* ADAPTACIÓN A MÓVIL */
 @media (max-width: 600px){
     .presentacion{
         padding: 3rem 1.5rem;

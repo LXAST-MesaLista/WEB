@@ -22,13 +22,15 @@ document.getElementById('anadirFranja').addEventListener('click', function() {
             </select>
         </td>
         <td>
-            <input type="time" class="hora-apertura" value="13:00" required>
+            <input type="time" class="hora-apertura campoRedondeado" value="13:00" required>
         </td>
         <td>
-            <input type="time" class="hora-cierre" value="16:00" required>
+            <input type="time" class="hora-cierre campoRedondeado" value="16:00" required>
         </td>
         <td>
-            <button type="button" class="eliminar-franja">Eliminar</button>
+            <div class="botonesPequeños">
+                <button type="button" class="eliminar-franja">Eliminar</button>
+            </div>
         </td>
     `;
     tablaFranjas.appendChild(fila);
